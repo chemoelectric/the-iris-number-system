@@ -317,3 +317,42 @@ incompetence of computer programmers.
 *** _Jeffreys, Cox/Jaynes Uniqueness, and Halpern’s Puzzle-Solving Misreading_: Sir Harold Jeffreys established axiomatic probability theory; Cox and Jaynes then proved uniqueness—_that no other universal system can satisfy the consistency desiderata_. Critics who claim Cox’s theorems are “flawed” either smuggle in uncountable real-line pathologies via the Axiom of Choice (Hamel-basis non-linear solutions to Cauchy’s functional equation, which cannot arise over the rationals \( \mathbb { Q } \) ) or, like Halpern (1999), construct a frozen 12-element toy Boolean algebra table—treating mathematics as tavern puzzle-solving rather than an aid to epistemology (Theory of Knowledge). To break Cox and Jaynes would not mean presenting a sealed toy counterexample, but showing that some genuine alternative universal system can satisfy the desiderata.
 
 *** Note: Gather these items later into a “perspectives” style article.
+
+
+* Locating Primes via Orthonormal Basis Geometry and Orthogonal Complement Steps.
+
+** Primorials as all-ones diagonals and orthogonal-complement projection:
+
+*** In the multiplicative linear space (with vector addition \( u \oplus v = u \cdot v \) , zero vector \( 1 \) , and inner product \( \langle n , m \rangle = \sum _ { j } a _ { j } b _ { j } \) ), let the known primes \( \{ 2 , 3 , \dots , p _ { k } \} \) span subspace \( S \) .
+
+*** The primorial \( P _ { k } = \prod _ { j = 1 } ^ { k } p _ { j } \) is the all-ones diagonal vector \( ( 1 , 1 , \dots , 1 ) \) across \( S \) . Any positive integer \( n > 1 \) strictly orthogonal to \( P _ { k } \) ( \( \langle n , P _ { k } \rangle = 0 \) , i.e., \( \gcd ( n , P _ { k } ) = 1 \) ) lies entirely in the orthogonal complement of \( S \) .
+
+*** The smallest such \( n > 1 \) is necessarily the next prime \( p _ { k + 1 } \) , and every integer \( n \) orthogonal to \( P _ { k } \) inside the window \( p _ { k } < n < p _ { k + 1 } ^ { 2 } \) is guaranteed to be a unit basis vector (prime). Geometrically, the Sieve of Eratosthenes and wheel sieves are orthogonal-complement projections.
+
+** The additive \( + 1 \) step as a mandatory \( 90 ^ { \circ } \) orthogonal kick:
+
+*** While the multiplicative linear space treats all prime axes symmetrically, ordinary addition \( + 1 \) fixes where each axis sits on the discrete number line.
+
+*** For every integer \( n \) , \( \gcd ( n , n + 1 ) = 1 \) , so \( \langle n , n + 1 \rangle = 0 \) identically—every \( + 1 \) step jumps strictly perpendicular ( \( 90 ^ { \circ } \) ) to the current vector.
+
+*** Stepping \( \pm 1 \) from \( P _ { k } \) kicks directly out of \( S \) into its orthogonal complement (Euclid’s theorem expressed as an orthogonal step). More generally, across consecutive integers \( n , n + 1 , \dots , n + r \) , any pair \( n + i \) and \( n + j \) can share prime axes only for primes dividing \( \lvert i - j \rvert \) .
+
+** Unit norm vs. linear weight for locating primes:
+
+*** Primes are precisely the unit-norm vectors ( \( \| p \| ^ { 2 } = \langle p , p \rangle = 1 \) ), whereas numerical size is a linear dot product \( \ln ( n ) = \langle n , \mathbf { w } \rangle = \sum _ { j } a _ { j } \ln ( p _ { j } ) \) against the weight vector \( \mathbf { w } = ( \ln 2 , \ln 3 , \ln 5 , \dots ) \) .
+
+*** Locating primes in an interval \( [ A , B ] \) is searching for unit-norm vectors inside the orthogonal complement of \( S \) (wheel lattices \( m P _ { k } + r \) with \( \langle r , P _ { k } \rangle = 0 \) ) whose linear projection \( \langle n , \mathbf { w } \rangle \) lies in \( [ \ln A , \ln B ] \) .
+
+** Twin primes and the single-even-number _factor sponge_ ( \( 6 k \pm 1 \) ):
+
+*** Every twin prime pair above \( ( 3 , 5 ) \) straddles a multiple of \( 6 \) : \( 6 k - 1 \) and \( 6 k + 1 \) .
+
+*** Because \( 6 k \) is strictly orthogonal to both immediate neighbors ( \( \langle 6 k , 6 k - 1 \rangle = 0 \) and \( \langle 6 k , 6 k + 1 \rangle = 0 \) ), that single even number acts as a _factor sponge_—absorbing axes \( 2 \) , \( 3 \) , and every prime factor of \( k \) , clearing all of them from both \( 6 k - 1 \) and \( 6 k + 1 \) simultaneously, while the two odd neighbors remain mutually orthogonal ( \( \langle 6 k - 1 , 6 k + 1 \rangle = 0 \) ).
+
+*** Examples: \( 30 \) clears axes \( 2 , 3 , 5 \) for \( ( 29 , 31 ) \) ; \( 2310 \) clears axes \( 2 , 3 , 5 , 7 , 11 \) for \( ( 2309 , 2311 ) \) . Twin primes separated by a single even number are therefore not an anomaly; the even number between them is what clears small prime axes from both neighbors at once.
+
+** Prior-art and originality distinction:
+
+*** The underlying arithmetic facts ( \( 6 k \pm 1 \) , \( \gcd ( n , n + 1 ) = 1 \) , wheel sieving, and the Hardy–Littlewood twin-prime factor) are classic elementary number theory.
+
+*** What is distinctive here—and worth developing further as a geometric clue for locating primes—is the linear-signals orthonormal-basis view: treating coprimality as literal \( 90 ^ { \circ } \) orthogonality in the multiplicative vector space and the additive \( + 1 \) step as a forced \( 90 ^ { \circ } \) jump into the orthogonal complement.
