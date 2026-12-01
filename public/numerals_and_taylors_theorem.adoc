@@ -1,0 +1,189 @@
+= A Taylor Theorem for Positional Numerals: Standard-Residue Polynomials and Radix Truncation
+:author: Frédéric Blondin Custer
+:doctype: article
+:toc: left
+:toc-title: Table of Contents
+:stem: latexmath
+:sectnums!:
+
+[abstract]
+== Abstract
+
+Setting aside arithmetic operations and carry propagation, a finite-precision positional numeral in integer radix \( b \ge 2 \) is a polynomial in \( x = 1 / b \) whose fractional coefficients are standard residues modulo \( b \) ( \( d _ { k } \in \{ 0 , 1 , \dots , b - 1 \} \) ). Truncating such a numeral after \( n \) radix places is described by the exact same algebraic peeling identity \( u _ { k + 1 } = ( u _ { k } - c _ { k } ) / x \) that underlies Taylor’s theorem. For any nonnegative quantity \( u \) (or any finite \( N \)-place standard-residue polynomial \( P ( x ) = \sum _ { k = 0 } ^ { N } d _ { k } x ^ { k } \) ), truncating at radix place \( n \) yields the exact Numeral Taylor Formula \( u = d _ { 0 } + d _ { 1 } x + \dots + d _ { n } x ^ { n } + \xi x ^ { n + 1 } \), where \( \xi \) is an unknown real number satisfying \( 0 \le \xi \le b \) (strictly \( 0 \le \xi < b \) for every finite \( N \)-place polynomial), giving the exact truncation remainder \( 0 \le R _ { n + 1 } ( x ) = \xi x ^ { n + 1 } \le x ^ { n } = b ^ { - n } \). Under symmetric (nearest-integer) standard residues, the identical formula holds with \( - b / 2 \le \xi \le b / 2 \) and exact rounding remainder \( \lvert R _ { n + 1 } ( x ) \rvert \le \frac { 1 } { 2 } x ^ { n } \). Thus the standard-residue bound \( 0 \le d _ { k } \le b - 1 \) plays the exact structural role of the derivative bound \( M \) in Lagrange’s remainder form of Taylor’s theorem.
+
+== Epistemological Standpoint: Truncation Before Arithmetic
+
+When positional numerals are compared with polynomials, discussions almost always get bogged down immediately in carries, borrows, and digit-by-digit arithmetic. Yet the primary mathematical question shared by positional numerals and Taylor series is not arithmetic—it is _truncation_.
+
+In a classical Taylor expansion around a base point, a quantity is represented as a polynomial in a small increment \( x \), cut off at degree \( n \), together with a remainder term \( R _ { n + 1 } ( x ) \) containing an unknown real number \( \xi \) bounded inside a known interval. In a positional numeral in radix \( b \) (for example \( b = 10 \), so implicitly \( x = 0.1 \)), a number is represented as a polynomial in \( x = 1 / b \) whose coefficients are constrained to be standard residues modulo \( b \), cut off at radix place \( n \), together with a remainder term containing an unknown real number \( \xi \) bounded inside a known interval.
+
+By setting arithmetic and carries completely aside and focusing strictly on truncation, the theory of positional numerals and Taylor’s theorem merge into a single elementary theorem.
+
+== The Common Algebraic Core: The Peeling Identity
+
+Both Taylor’s theorem and positional numeral expansion arise from repeatedly subtracting a chosen coefficient and dividing by the expansion step \( x \).
+
+[#def-peeling-recursion]
+[DEFINITION]
+.Definition: Iterative Coefficient Peeling Recursion
+====
+Let \( u \) be a real (or finite \( m \)-resolution) quantity, let \( x > 0 \) be a fixed positive step, and let \( c _ { 0 } , c _ { 1 } , \dots , c _ { n } \) be any finite sequence of chosen coefficients. Define the _peeled remainders_ \( u _ { 0 } , u _ { 1 } , \dots , u _ { n + 1 } \) inductively by:
+\[ u _ { 0 } = u , \qquad u _ { k + 1 } = \frac { u _ { k } - c _ { k } } { x } \quad ( k = 0 , 1 , \dots , n ) . \]
+====
+
+[#thm-peeling-identity]
+[THEOREM]
+.Theorem: Exact Finite Peeling Identity
+====
+For every finite integer \( n \ge 0 \), every positive step \( x > 0 \), and any choice of coefficients \( c _ { 0 } , c _ { 1 } , \dots , c _ { n } \), the recursion of xref:def-peeling-recursion[_Iterative Coefficient Peeling Recursion_] satisfies the exact algebraic identity:
+\[ u = \sum _ { k = 0 } ^ { n } c _ { k } x ^ { k } + u _ { n + 1 } x ^ { n + 1 } . \]
+
+_Proof:_
+
+. Rearranging the single-step recursion \( u _ { k + 1 } = ( u _ { k } - c _ { k } ) / x \) gives \( u _ { k } = c _ { k } + x u _ { k + 1 } \) for each \( k = 0 , 1 , \dots , n \).
+
+. Multiplying the \( k \)-th step by \( x ^ { k } \) yields
+\[ u _ { k } x ^ { k } - u _ { k + 1 } x ^ { k + 1 } = c _ { k } x ^ { k } . \]
+
+. Summing from \( k = 0 \) to \( k = n \) telescopes every interior term \( u _ { 1 } x , u _ { 2 } x ^ { 2 } , \dots , u _ { n } x ^ { n } \) identically:
+\[ u _ { 0 } - u _ { n + 1 } x ^ { n + 1 } = \sum _ { k = 0 } ^ { n } c _ { k } x ^ { k } . \]
+Since \( u _ { 0 } = u \), moving \( u _ { n + 1 } x ^ { n + 1 } \) to the right-hand side yields the exact identity. \( \square \)
+====
+
+The structural unity is immediate:
+
+* _Classical Taylor Choice_: For a function \( f ( a + x ) \) with step \( x \), selecting \( c _ { k } = f ^ { ( k ) } ( a ) / k ! \) makes the final peeled factor \( u _ { n + 1 } \) equal to \( f ^ { ( n + 1 ) } ( \xi ) / ( n + 1 ) ! \) for an unknown real number \( \xi \) between \( a \) and \( a + x \) (Lagrange’s remainder).
+* _Positional Numeral Choice_: Setting \( x = 1 / b \) (for integer radix \( b \ge 2 \) ) and selecting each coefficient \( c _ { k } = d _ { k } \) to be a standard residue modulo \( b \) turns xref:thm-peeling-identity[_Exact Finite Peeling Identity_] directly into the truncation theorem for positional numerals, with \( u _ { n + 1 } = \xi \) as the unknown real number in the remainder.
+
+== Standard-Residue Polynomials and the Numeral Taylor Theorem
+
+[#def-standard-residue-polynomial]
+[DEFINITION]
+.Definition: Standard-Residue Polynomial Modulo Radix \( b \)
+====
+Let \( b \in \mathbb { Z } \) with \( b \ge 2 \) be a fixed integer radix, and set the implicit expansion variable to \( x = 1 / b \).
+
+1. _Unsigned Standard Residues_: The _least nonnegative standard residue set_ modulo \( b \) is
+\[ \mathcal { R } _ { b } ^ { + } = \{ 0 , 1 , 2 , \dots , b - 1 \} . \]
+A _finite \( N \)-place standard-residue polynomial_ is a polynomial
+\[ P ( x ) = d _ { 0 } + \sum _ { k = 1 } ^ { N } d _ { k } x ^ { k } \]
+where \( d _ { 0 } \in \mathbb { Z } _ { \ge 0 } \) is the integer part and every fractional coefficient \( d _ { k } \in \mathcal { R } _ { b } ^ { + } \) ( \( 1 \le k \le N \) ).
+
+2. _Symmetric (Balanced) Standard Residues_: For nearest-digit rounding, define the _symmetric standard residue set_ modulo \( b \) by
+\[ \mathcal { R } _ { b } ^ { \pm } = \left \{ r \in \mathbb { Z } : - \frac { b } { 2 } \le r \le \frac { b } { 2 } \right \} , \]
+where ties at \( \pm b / 2 \) (for even \( b \) ) are resolved by any fixed tie-breaking convention.
+====
+
+[#thm-numeral-taylor-truncation]
+[THEOREM]
+.Theorem: Taylor Theorem for Standard-Residue Polynomials (Radix Truncation)
+====
+Let \( b \ge 2 \) be an integer radix and set \( x = 1 / b \).
+
+1. _Finite Polynomial Form_: Let \( P ( x ) = d _ { 0 } + \sum _ { k = 1 } ^ { N } d _ { k } x ^ { k } \) be any \( N \)-place standard-residue polynomial with \( d _ { k } \in \mathcal { R } _ { b } ^ { + } \) for \( 1 \le k \le N \). For every truncation place \( n \) with \( 0 \le n < N \), there exists an unknown real number \( \xi \) such that:
+\[ P ( x ) = d _ { 0 } + d _ { 1 } x + d _ { 2 } x ^ { 2 } + \dots + d _ { n } x ^ { n } + \xi x ^ { n + 1 } , \]
+where \( \xi \) is bounded strictly by
+\[ 0 \le \xi \le b \left ( 1 - b ^ { - ( N - n ) } \right ) < b . \]
+Consequently, the truncation remainder \( R _ { n + 1 } ( x ) = \xi x ^ { n + 1 } \) satisfies
+\[ 0 \le R _ { n + 1 } ( x ) < x ^ { n } = b ^ { - n } . \]
+
+2. _General Real / \( m \)-Resolution Form_: For any nonnegative real (or \( m \)-res) quantity \( u \ge 0 \) peeled by \( d _ { k } = \lfloor u _ { k } \rfloor \) with \( u _ { k + 1 } = b ( u _ { k } - d _ { k } ) \), every digit \( d _ { k } \) for \( k \ge 1 \) belongs to \( \mathcal { R } _ { b } ^ { + } \), and for every finite truncation place \( n \ge 0 \),
+\[ u = d _ { 0 } + d _ { 1 } x + d _ { 2 } x ^ { 2 } + \dots + d _ { n } x ^ { n } + \xi x ^ { n + 1 } , \]
+where the unknown real number \( \xi = u _ { n + 1 } \) satisfies \( 0 \le \xi < b \) (or \( 0 \le \xi \le b \) on closed truncation intervals), giving \( 0 \le R _ { n + 1 } ( x ) \le x ^ { n } = b ^ { - n } \).
+
+_Proof:_
+
+. _Finite Polynomial Remainder_: Splitting the finite sum at index \( n \) and factoring \( x ^ { n + 1 } \) from the truncated tail gives
+\[ P ( x ) = \sum _ { k = 0 } ^ { n } d _ { k } x ^ { k } + x ^ { n + 1 } \sum _ { j = 0 } ^ { N - n - 1 } d _ { n + 1 + j } x ^ { j } . \]
+Define the shifted tail polynomial evaluated at \( x = 1 / b \):
+\[ \xi = \sum _ { j = 0 } ^ { N - n - 1 } d _ { n + 1 + j } x ^ { j } . \]
+Because every coefficient satisfies \( 0 \le d _ { n + 1 + j } \le b - 1 \) and \( x = 1 / b \), termwise comparison with the finite geometric series gives
+\[ 0 \le \xi \le ( b - 1 ) \sum _ { j = 0 } ^ { N - n - 1 } b ^ { - j } = ( b - 1 ) \cdot \frac { 1 - b ^ { - ( N - n ) } } { 1 - b ^ { - 1 } } = b \left ( 1 - b ^ { - ( N - n ) } \right ) < b . \]
+Multiplying through by \( x ^ { n + 1 } = b ^ { - ( n + 1 ) } \) yields \( 0 \le R _ { n + 1 } ( x ) = \xi x ^ { n + 1 } < b \cdot b ^ { - ( n + 1 ) } = b ^ { - n } = x ^ { n } \).
+
+. _General Peeled Form_: Starting from \( u _ { 0 } = u \ge 0 \), setting \( d _ { 0 } = \lfloor u _ { 0 } \rfloor \) leaves \( 0 \le u _ { 0 } - d _ { 0 } < 1 \), so \( u _ { 1 } = b ( u _ { 0 } - d _ { 0 } ) \) satisfies \( 0 \le u _ { 1 } < b \). By finite induction, if \( 0 \le u _ { k } < b \), then \( d _ { k } = \lfloor u _ { k } \rfloor \in \{ 0 , 1 , \dots , b - 1 \} = \mathcal { R } _ { b } ^ { + } \), leaving \( 0 \le u _ { k } - d _ { k } < 1 \) and hence \( 0 \le u _ { k + 1 } = b ( u _ { k } - d _ { k } ) < b \). Applying xref:thm-peeling-identity[_Exact Finite Peeling Identity_] at step \( n \) with \( \xi = u _ { n + 1 } \in [ 0 , b ) \) completes the proof. \( \square \)
+====
+
+The identical argument extends immediately from floor truncation to nearest-digit rounding by switching the coefficient set from \( \mathcal { R } _ { b } ^ { + } \) to the symmetric standard residues \( \mathcal { R } _ { b } ^ { \pm } \).
+
+[#thm-numeral-taylor-rounding]
+[THEOREM]
+.Theorem: Symmetric-Residue (Rounded) Numeral Taylor Theorem
+====
+Let \( b \ge 2 \) be an integer radix and \( x = 1 / b \). For any real (or \( m \)-res) quantity \( u \) peeled by choosing \( d _ { k } = \operatorname { round } ( u _ { k } ) \) (nearest integer to \( u _ { k } \) ) and \( u _ { k + 1 } = b ( u _ { k } - d _ { k } ) \), every fractional coefficient \( d _ { k } \) ( \( k \ge 1 \) ) belongs to the symmetric standard residue set \( \mathcal { R } _ { b } ^ { \pm } \), and for every finite place \( n \ge 0 \):
+\[ u = d _ { 0 } + d _ { 1 } x + d _ { 2 } x ^ { 2 } + \dots + d _ { n } x ^ { n } + \xi x ^ { n + 1 } , \]
+where the unknown real number \( \xi = u _ { n + 1 } \) satisfies
+\[ - \frac { b } { 2 } \le \xi \le \frac { b } { 2 } , \]
+yielding the exact symmetric rounding remainder bound
+\[ \lvert R _ { n + 1 } ( x ) \rvert = \lvert \xi \rvert x ^ { n + 1 } \le \frac { 1 } { 2 } x ^ { n } = \frac { 1 } { 2 } b ^ { - n } . \]
+
+_Proof:_
+
+. At step \( k = 0 \), selecting \( d _ { 0 } = \operatorname { round } ( u _ { 0 } ) \) enforces \( \lvert u _ { 0 } - d _ { 0 } \rvert \le 1 / 2 \), hence \( \lvert u _ { 1 } \rvert = b \lvert u _ { 0 } - d _ { 0 } \rvert \le b / 2 \).
+
+. Inductively, whenever \( \lvert u _ { k } \rvert \le b / 2 \), its nearest integer \( d _ { k } = \operatorname { round } ( u _ { k } ) \) lies in \( \mathcal { R } _ { b } ^ { \pm } \) and satisfies \( \lvert u _ { k } - d _ { k } \rvert \le 1 / 2 \), forcing \( \lvert u _ { k + 1 } \rvert = b \lvert u _ { k } - d _ { k } \rvert \le b / 2 \).
+
+. Applying xref:thm-peeling-identity[_Exact Finite Peeling Identity_] with \( \xi = u _ { n + 1 } \in [ - b / 2 , b / 2 ] \) gives \( \lvert R _ { n + 1 } ( x ) \rvert = \lvert \xi \rvert b ^ { - ( n + 1 ) } \le \frac { b } { 2 } b ^ { - ( n + 1 ) } = \frac { 1 } { 2 } b ^ { - n } \). \( \square \)
+====
+
+== Structural Comparison with Classical Taylor’s Theorem
+
+The direct correspondence between classical Taylor’s theorem (Lagrange remainder) and the Numeral Taylor Theorem is summarized below:
+
+[cols="2,3,3", options="header"]
+|===
+| Structural Component | Classical Taylor’s Theorem | Numeral Taylor Theorem (Radix \( b \) )
+| Expansion variable | Small step \( x \) around center \( a \) | Implicit reciprocal radix \( x = 1 / b \) (e.g., \( x = 0.1 \) )
+| Polynomial terms | \( \sum _ { k = 0 } ^ { n } c _ { k } x ^ { k } \) | \( d _ { 0 } + \sum _ { k = 1 } ^ { n } d _ { k } x ^ { k } \)
+| Coefficient rule | \( c _ { k } = f ^ { ( k ) } ( a ) / k ! \) | Standard residue \( d _ { k } = \lfloor u _ { k } \rfloor \in \{ 0 , \dots , b - 1 \} \) (or \( \operatorname { round } ( u _ { k } ) \in \mathcal { R } _ { b } ^ { \pm } \) )
+| Truncation point | Degree \( n \) | Radix place \( n \) (precision \( b ^ { - n } \) )
+| Remainder form | \( R _ { n + 1 } ( x ) = \frac { f ^ { ( n + 1 ) } ( \xi ) } { ( n + 1 ) ! } x ^ { n + 1 } \) | \( R _ { n + 1 } ( x ) = \xi x ^ { n + 1 } \)
+| Unknown real number | \( \xi \) between \( a \) and \( a + x \) | \( \xi \in [ 0 , b ) \) (truncation) or \( \xi \in [ - b / 2 , b / 2 ] \) (rounding)
+| Source of error bound | Bounded \( ( n + 1 ) \)-th derivative \( \lvert f ^ { ( n + 1 ) } \rvert \le M \) | Standard-residue digit bound \( 0 \le d _ { k } \le b - 1 \)
+|===
+
+In regular Taylor’s theorem, truncating at degree \( n \) is only useful once a bound \( M \) on the \( ( n + 1 ) \)-th derivative guarantees that the Lagrange remainder \( \frac { f ^ { ( n + 1 ) } ( \xi ) } { ( n + 1 ) ! } x ^ { n + 1 } \) cannot blow up. In the Numeral Taylor Theorem, requiring every fractional coefficient \( d _ { k } \) to be a standard residue modulo \( b \) supplies that bound automatically: no derivatives are needed, because confining every digit to \( \{ 0 , 1 , \dots , b - 1 \} \) traps the entire unknown tail factor \( \xi \) inside \( [ 0 , b ) \).
+
+== Worked Discrete Examples in Base 10 and Base 2
+
+=== Example 1: Base-10 Truncation of \( \pi \) ( \( x = 0.1 \) )
+
+Set \( b = 10 \), so \( x = 1 / 10 = 0.1 \), and peel \( u = \pi = 3.14159265\dots \) via \( d _ { k } = \lfloor u _ { k } \rfloor \) and \( u _ { k + 1 } = 10 ( u _ { k } - d _ { k } ) \):
+
+[cols="1,2,2,2,2", options="header"]
+|===
+| Place \( n \) | Truncated Polynomial \( \sum _ { k = 0 } ^ { n } d _ { k } ( 0.1 ) ^ { k } \) | Unknown Real \( \xi = u _ { n + 1 } \in [ 0 , 10 ) \) | Exact Remainder \( \xi ( 0.1 ) ^ { n + 1 } \) | Bound \( ( 0.1 ) ^ { n } \)
+| \( 0 \) | \( 3 \) | \( 1.4159265\dots \) | \( 0.14159265\dots \) | \( 1 \)
+| \( 1 \) | \( 3 + 1 ( 0.1 ) = 3.1 \) | \( 4.1592653\dots \) | \( 0.04159265\dots \) | \( 0.1 \)
+| \( 2 \) | \( 3 + 1 ( 0.1 ) + 4 ( 0.1 ) ^ { 2 } = 3.14 \) | \( 1.5926535\dots \) | \( 0.00159265\dots \) | \( 0.01 \)
+| \( 3 \) | \( 3.141 \) | \( 5.9265358\dots \) | \( 0.00059265\dots \) | \( 0.001 \)
+| \( 4 \) | \( 3.1415 \) | \( 9.2653589\dots \) | \( 0.00009265\dots \) | \( 0.0001 \)
+|===
+
+At every truncation place \( n \), \( \pi \) equals its degree-\( n \) standard-residue polynomial in \( x = 0.1 \) plus \( \xi x ^ { n + 1 } \), with \( 0 \le \xi < 10 \).
+
+=== Example 2: Truncating a Finite 6-Bit Standard-Residue Polynomial ( \( b = 2 , \; x = 1 / 2 \) )
+
+Consider the exact finite 6-place binary standard-residue polynomial
+\[ P ( x ) = 1 + 0 x + 1 x ^ { 2 } + 1 x ^ { 3 } + 1 x ^ { 4 } + 0 x ^ { 5 } + 1 x ^ { 6 } , \qquad x = \frac { 1 } { 2 } , \]
+whose exact rational value is \( 1 + \frac { 1 } { 4 } + \frac { 1 } { 8 } + \frac { 1 } { 16 } + \frac { 1 } { 64 } = \frac { 93 } { 64 } = 1.453125 \). Truncating at place \( n = 3 \) gives
+\[ P ( x ) = \left ( 1 + 0 x + 1 x ^ { 2 } + 1 x ^ { 3 } \right ) + \xi x ^ { 4 } , \]
+where the truncated polynomial evaluates to \( 1 + \frac { 1 } { 4 } + \frac { 1 } { 8 } = \frac { 11 } { 8 } = 1.375 \), and the unknown real remainder factor is the shifted tail polynomial
+\[ \xi = 1 + 0 x + 1 x ^ { 2 } = 1 + \frac { 1 } { 4 } = 1.25 . \]
+Verify the finite polynomial bound from xref:thm-numeral-taylor-truncation[_Taylor Theorem for Standard-Residue Polynomials (Radix Truncation)_]:
+\[ 0 \le \xi = 1.25 \le 2 \left ( 1 - 2 ^ { - ( 6 - 3 ) } \right ) = 2 \cdot \frac { 7 } { 8 } = 1.75 < 2 , \]
+and the remainder is \( R _ { 4 } ( 1 / 2 ) = 1.25 \cdot ( 1 / 2 ) ^ { 4 } = \frac { 5 } { 64 } = 0.078125 < \frac { 1 } { 8 } = 0.125 \), confirming \( 1.375 + 0.078125 = 1.453125 \) identically.
+
+== Connection to Multiscale Resolution and the Projection Operator
+
+Within the Counting-Iris multiscale framework, every finite resolution grid \( \mathcal { G } _ { n } \) with cell width \( h _ { n } = b ^ { - n } \) carries a Main Scale Projection operator \( ( \downarrow _ { n } ) \) that retains grades up to scale \( n \) and discards sub-resolution tails beyond \( b ^ { - n } \). Applying \( ( \downarrow _ { n } ) \) to the Numeral Taylor Formula
+\[ u = \sum _ { k = 0 } ^ { n } d _ { k } x ^ { k } + \xi x ^ { n + 1 } \]
+annihilates the remainder \( \xi x ^ { n + 1 } \) cleanly while leaving the exact finite standard-residue polynomial \( \sum _ { k = 0 } ^ { n } d _ { k } x ^ { k } \) intact. In this precise sense, positional numeral truncation and Taylor-jet truncation are not merely analogous procedures—they are two instances of the same finite peeling expansion followed by scale projection.
+
+== Index of Formal Statements
+
+* xref:def-peeling-recursion[_Definition: Iterative Coefficient Peeling Recursion_] -- Section: _The Common Algebraic Core: The Peeling Identity_
+* xref:thm-peeling-identity[_Theorem: Exact Finite Peeling Identity_] -- Section: _The Common Algebraic Core: The Peeling Identity_
+* xref:def-standard-residue-polynomial[_Definition: Standard-Residue Polynomial Modulo Radix \( b \)_] -- Section: _Standard-Residue Polynomials and the Numeral Taylor Theorem_
+* xref:thm-numeral-taylor-truncation[_Theorem: Taylor Theorem for Standard-Residue Polynomials (Radix Truncation)_] -- Section: _Standard-Residue Polynomials and the Numeral Taylor Theorem_
+* xref:thm-numeral-taylor-rounding[_Theorem: Symmetric-Residue (Rounded) Numeral Taylor Theorem_] -- Section: _Standard-Residue Polynomials and the Numeral Taylor Theorem_
