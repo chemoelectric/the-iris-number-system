@@ -1,0 +1,291 @@
+= Mathematics Founded on Proportions: Eliminating the Primacy of Numbers
+:author: Frédéric Blondin Custer
+:doctype: article
+:toc: left
+:toc-title: Table of Contents
+:stem: latexmath
+:sectnums!:
+
+[abstract]
+== Abstract
+
+Conventional mathematics places _numbers_ at its foundation and then struggles to force geometric invariants, physical laws, and algebraic operators into numerical form—inventing infinite decimals, Dedekind cuts, Cauchy sequences, and “irrational numbers” to bridge the resulting mismatch. This paper formulates a mathematical framework in which four-term _proportions_ ( \( a : b \mathrel{::} c : d \) ), rather than numbers, are the fundamental primitive objects, restoring Euclid’s Book V from historical footnote to primary architecture. Within this system, set-theoretic relations need not exist as primitives, and where functions are admitted, a function returns a proportion \( a : b \mathrel{::} c : d \) directly. Consequently, \( \pi \) ( \( C _ { 1 } : D _ { 1 } \mathrel{::} C _ { 2 } : D _ { 2 } \) ), the golden section ( \( ( a + b ) : a \mathrel{::} a : b \) ), and the square diagonal ( \( d _ { 1 } : s _ { 1 } \mathrel{::} d _ { 2 } : s _ { 2 } \) , with area proportion \( A ( d ) : A ( s ) \mathrel{::} 2 : 1 \) ) are stated exactly and finitely and are never mistaken for numbers. Counting and measured numbers emerge only secondarily once an arbitrary physical unit standard \( U \) is chosen ( \( x : U \mathrel{::} n : 1 \) ), rendering proportion-based statements automatically unit-free and dimensionally invariant. The scalar proportion calculus extends naturally to directed blade proportions (versors and spinor quotients \( \mathbf { b } \mathbf { a } ^ { - 1 } = \mathbf { d } \mathbf { c } ^ { - 1 } \) ) in 6D Conformal Geometric Algebra, unifies physical laws (wave refraction, gravitational pace deceleration \( c ( r ) : c _ { 0 } \mathrel{::} d t _ { p } : d t \) , and circuit proportions) with Jaynesian inference (Bayes’ rule \( P ( A \mid B ) : P ( B \mid A ) \mathrel{::} P ( A ) : P ( B ) \) ), and admits exact finite computation via Stern–Brocot mediants and symbolic arithmetic on discrete grids \( \mathcal { G } _ { N } \) .
+
+== Cultural Provincialism and the Overrating of Numbers
+
+Modern mathematical culture treats numbers as if they were the bedrock of nature itself. That assumption is so deeply ingrained that even thoughtful popularizers of science have projected it blindly onto the entire universe. In _Cosmos_ and _Contact_, Carl Sagan took it for granted that any advanced civilization anywhere in the cosmos must share humanity’s preoccupation with bare numbers—broadcasting sequences of prime numbers as an assumed universal greeting, and even imagining a cosmic message hidden deep inside the base-11 digits of \( \pi \) .
+
+Such assumptions reveal a failure to comprehend the depth of possible differences between cultures. An advanced technical culture grounded in direct geometric proportion, wave resonance, acoustics, optics, and physical comparison could design lenses, antennas, ships, and celestial navigation while treating bare counting numbers as minor clerical tools. To members of such a culture, searching for meaning inside “the base-11 digits of \( \pi \) ” would be unintelligible—not because they lacked intelligence, but because they never committed the category error of mistaking the circle proportion \( C _ { 1 } : D _ { 1 } \mathrel{::} C _ { 2 } : D _ { 2 } \) for a radix string of digits.
+
+Once that cultural blind spot is seen clearly, a sharper realization follows at home: our own inherited mathematics is a botch at its base, because we have systematically overrated the importance of numbers. That honest critique applies not only to conventional set-theoretic real analysis, but even to earlier formulations of the Iris system, which inherited the word “Number” in its very name and organization despite already resting on Euclid’s drafting instruments and locked calipers. Under the scientific method, whenever a cleaner structural fact comes to light, prior conclusions and frameworks—including one’s own—must be re-evaluated without attachment. The present paper lays out the foundations of a mathematics in which _proportions_, not numbers, come first.
+
+== Four-Term Proportions as the Primitive Object
+
+In a workshop or drafting room, one does not begin by attaching decimal coordinates to objects. One sets a pair of dividers or locked calipers to one span, steps it against another, and checks whether the same comparative relationship holds between a second pair of magnitudes. Euclid’s Book V (attributed to Eudoxus) formalized that direct physical comparison rigorously—two millennia before nineteenth-century analysts buried it under uncountable sets of infinite decimals.
+
+[#def-magnitude-domain]
+[DEFINITION]
+.Definition: Caliper Magnitude Domain
+====
+A _caliper magnitude domain_ \( \mathcal { M } \) of a fixed physical or geometric kind (such as Euclidean line segments, planar areas, finite durations, phase lags, or directed wave amplitudes) is a collection of finite nonzero entities equipped with:
+
+1. _Direct contact combination_ \( a + b \in \mathcal { M } \) (placing two magnitudes end-to-end or combining two disjoint spans of the same kind), which is commutative and associative;
+2. _Strict caliper ordering_ \( a < b \) , \( a = b \) , or \( a > b \) at the resolution of measurement;
+3. _Finite integer replication_ \( m \cdot a = \underbrace { a + a + \dots + a } _ { m \text { times} } \) for every finite positive integer \( m \in \mathbb { Z } ^ { + } \) (stepping locked calipers \( m \) times along a straightedge or counting \( m \) equal discrete grid cells on \( \mathcal { G } _ { N } \) ).
+====
+
+Notice what xref:def-magnitude-domain[_Definition: Caliper Magnitude Domain_] does _not_ require: it does not require a unit length, a coordinate origin, a division operation between arbitrary magnitudes, or an uncountable “real line.” The integer \( m \) in \( m \cdot a \) is merely a finite count of caliper steps—an operational repetition count, not an ontological primitive floating independently of physical comparison.
+
+[#def-four-term-proportion]
+[DEFINITION]
+.Definition: Four-Term Proportion (Eudoxan Finite-Resolution Form)
+====
+Let \( a , b \in \mathcal { M } _ { 1 } \) be two magnitudes of a first kind and let \( c , d \in \mathcal { M } _ { 2 } \) be two magnitudes of a second kind (which may be the same kind as \( \mathcal { M } _ { 1 } \) or an entirely different physical kind). The four-term _proportion_
+\[ a : b \mathrel{::} c : d \]
+(read “ \( a \) is to \( b \) as \( c \) is to \( d \) ”) holds up to finite resolution ceiling \( N \in \mathbb { Z } ^ { + } \) if and only if, for every pair of finite positive integers \( m , n \in \{ 1 , 2 , \dots , N \} \) :
+\[ m \cdot a < n \cdot b \iff m \cdot c < n \cdot d , \]
+\[ m \cdot a = n \cdot b \iff m \cdot c = n \cdot d , \]
+\[ m \cdot a > n \cdot b \iff m \cdot c > n \cdot d . \]
+When the equivalence holds for every finite positive integer pair \( ( m , n ) \) without bound (as in exact geometric constructions), the proportion is an _exact proportion_.
+====
+
+[#post-proportion-primacy]
+[POSTULATE]
+.Postulate: Primacy of Proportions and Proportion-Valued Functions
+====
+In a proportion-founded mathematical system:
+
+1. Four-term proportions \( a : b \mathrel{::} c : d \) are the fundamental structural objects, rather than bare numbers.
+2. Abstract set-theoretic binary relations (sets of ordered pairs) are not assumed as primitives.
+3. Wherever operational mappings (functions) are introduced to model physical or geometric dependencies, a function returns a proportion \( a : b \mathrel{::} c : d \) directly—expressing how output magnitudes stand to one another as input magnitudes stand to one another—rather than returning a freestanding dimensionless scalar.
+====
+
+Because xref:def-four-term-proportion[_Definition: Four-Term Proportion (Eudoxan Finite-Resolution Form)_] uses only finite caliper stepping and trichotomy, the complete algebra of proportions follows deductively without ever defining division or “real numbers.”
+
+[#thm-proportion-calculus]
+[THEOREM]
+.Theorem: Algebraic Calculus of Proportions
+====
+For any magnitudes satisfying xref:def-magnitude-domain[_Definition: Caliper Magnitude Domain_] and exact proportions under xref:def-four-term-proportion[_Definition: Four-Term Proportion (Eudoxan Finite-Resolution Form)_], the following five rules hold without invoking numerical division:
+
+1. _Symmetry and Transitivity_: \( a : b \mathrel{::} c : d \iff c : d \mathrel{::} a : b \) ; and if \( a : b \mathrel{::} c : d \) and \( c : d \mathrel{::} e : f \) , then \( a : b \mathrel{::} e : f \) .
+2. _Inversion_: \( a : b \mathrel{::} c : d \implies b : a \mathrel{::} d : c \) .
+3. _Alternation_ (for four magnitudes of the same kind \( \mathcal { M } \) ): \( a : b \mathrel{::} c : d \implies a : c \mathrel{::} b : d \) .
+4. _Composition_: \( a : b \mathrel{::} c : d \implies ( a + b ) : b \mathrel{::} ( c + d ) : d \) .
+5. _Ex Aequali Compounding_: If \( a : b \mathrel{::} d : e \) and \( b : c \mathrel{::} e : f \) (with \( a , b , c \in \mathcal { M } _ { 1 } \) and \( d , e , f \in \mathcal { M } _ { 2 } \) ), then \( a : c \mathrel{::} d : f \) .
+
+_Proof:_
+
+. _Symmetry and Transitivity_: Biconditional equivalence \( \iff \) in xref:def-four-term-proportion[_Definition: Four-Term Proportion (Eudoxan Finite-Resolution Form)_] is symmetric and transitive for every finite integer pair \( ( m , n ) \) .
+
+. _Inversion_: Swapping \( ( a , b ) \mapsto ( b , a ) \) and \( ( c , d ) \mapsto ( d , c ) \) merely exchanges the roles of \( m \) and \( n \) and reverses \( < \) with \( > \) simultaneously on both sides of the biconditional.
+
+. _Alternation_: Suppose \( a , b , c , d \in \mathcal { M } \) satisfy \( a : b \mathrel{::} c : d \) , and fix any finite positive integers \( m , n \) . Because replicating both terms of a pair by the same positive integer preserves every equimultiple comparison, \( ( m \cdot a ) : ( m \cdot b ) \mathrel{::} a : b \mathrel{::} c : d \mathrel{::} ( n \cdot c ) : ( n \cdot d ) \) . Suppose \( m \cdot a > n \cdot c \) , and assume for contradiction that \( m \cdot b \le n \cdot d \) . Setting \( \delta = m \cdot a - n \cdot c \in \mathcal { M } \) , choose a finite integer \( p \ge 1 \) large enough that \( p \cdot \delta > m \cdot b \) ; then some finite integer multiple \( q \cdot ( m \cdot b ) \) falls strictly between \( p \cdot ( n \cdot c ) \) and \( p \cdot ( m \cdot a ) \) , giving \( p \cdot ( m \cdot a ) > q \cdot ( m \cdot b ) > p \cdot ( n \cdot c ) \) . Since \( m \cdot b \le n \cdot d \) , we also have \( q \cdot ( n \cdot d ) \ge q \cdot ( m \cdot b ) > p \cdot ( n \cdot c ) \) , contradicting \( ( m \cdot a ) : ( m \cdot b ) \mathrel{::} ( n \cdot c ) : ( n \cdot d ) \) . Hence \( m \cdot a > n \cdot c \implies m \cdot b > n \cdot d \) . Applying _Inversion_ yields the converse \( m \cdot b > n \cdot d \implies m \cdot a > n \cdot c \) , and _Symmetry_ yields \( m \cdot a < n \cdot c \iff m \cdot b < n \cdot d \) (and thus equality as well), proving \( a : c \mathrel{::} b : d \) .
+
+. _Composition_: For any finite positive integers \( m , n \) , if \( n \le m \) then \( m \cdot ( a + b ) = m \cdot a + m \cdot b > n \cdot b \) and simultaneously \( m \cdot ( c + d ) = m \cdot c + m \cdot d > n \cdot d \) . If \( n > m \) , set \( k = n - m \in \mathbb { Z } ^ { + } \) ; then \( m \cdot ( a + b ) \lesseqgtr n \cdot b \iff m \cdot a \lesseqgtr k \cdot b \iff m \cdot c \lesseqgtr k \cdot d \iff m \cdot ( c + d ) \lesseqgtr n \cdot d \) , proving \( ( a + b ) : b \mathrel{::} ( c + d ) : d \) .
+
+. _Ex Aequali Compounding_: Fix any finite positive integers \( m , n \) . Suppose \( m \cdot a > n \cdot c \) . Since \( m \cdot a - n \cdot c \) is a positive magnitude in \( \mathcal { M } _ { 1 } \) , choose a finite integer \( k \) large enough that \( k \cdot ( m \cdot a - n \cdot c ) > b \) , so some integer multiple \( r \cdot b \) falls strictly between \( ( k n ) \cdot c \) and \( ( k m ) \cdot a \) : \( ( k m ) \cdot a > r \cdot b > ( k n ) \cdot c \) . Applying \( a : b \mathrel{::} d : e \) to the left inequality gives \( ( k m ) \cdot d > r \cdot e \) , and applying \( b : c \mathrel{::} e : f \) to the right inequality gives \( r \cdot e > ( k n ) \cdot f \) . Hence \( ( k m ) \cdot d > ( k n ) \cdot f \) , which cancels \( k \) to give \( m \cdot d > n \cdot f \) . By symmetry \( m \cdot a < n \cdot c \iff m \cdot d < n \cdot f \) , and therefore \( m \cdot a = n \cdot c \iff m \cdot d = n \cdot f \) , proving \( a : c \mathrel{::} d : f \) . \( \square \)
+====
+
+== Classical Geometric Invariants Restored Without “Irrational Numbers”
+
+The historical crisis of “irrational numbers” was never a crisis in geometry. It was a self-inflicted wound caused by demanding that every geometric proportion be renamed a single counting fraction \( p / q \) , and then—when that demand failed—patching over the failure with uncountable sets of infinite decimals. Once proportions are fundamental, every classical geometric invariant returns to exact, finite form.
+
+[#thm-circle-golden-diagonal]
+[THEOREM]
+.Theorem: Exact Finite Specification of Circle, Golden, and Diagonal Proportions
+====
+Within a proportion-founded Euclidean geometry, the classical invariants require neither infinite decimals nor radical “irrational numbers”:
+
+1. _Circle Proportion ( \( \pi \) and \( 2 \pi \) )_: For any two Euclidean circles of circumferences \( C _ { 1 } , C _ { 2 } \) , diameters \( D _ { 1 } , D _ { 2 } \) , and radii \( R _ { 1 } , R _ { 2 } \) , the exact invariants are the four-term proportions
+\[ C _ { 1 } : D _ { 1 } \mathrel{::} C _ { 2 } : D _ { 2 } \qquad \text {and} \qquad C _ { 1 } : R _ { 1 } \mathrel{::} C _ { 2 } : R _ { 2 } . \]
+2. _Golden Section_: Dividing a finite segment \( a + b \) into major part \( a \) and minor part \( b \) in extreme and mean proportion is completely specified by
+\[ ( a + b ) : a \mathrel{::} a : b , \]
+which generates by finite separation the exact self-similar descent chain
+\[ ( a + b ) : a \mathrel{::} a : b \mathrel{::} b : ( a - b ) . \]
+3. _Square Diagonal Proportion_: For any two Euclidean squares of sides \( s _ { 1 } , s _ { 2 } \) and diagonals \( d _ { 1 } , d _ { 2 } \) , their linear spans satisfy \( d _ { 1 } : s _ { 1 } \mathrel{::} d _ { 2 } : s _ { 2 } \) while the square area constructed on the diagonal stands to the square area constructed on the side in the exact finite integer proportion
+\[ A ( d ) : A ( s ) \mathrel{::} 2 : 1 . \]
+4. _Trigonometric and Projective Invariants_: For any two similar right triangles \( ( o _ { 1 } , a _ { 1 } , h _ { 1 } ) \) and \( ( o _ { 2 } , a _ { 2 } , h _ { 2 } ) \) sharing angle \( \theta \) , trigonometric invariants are the direct proportions \( o _ { 1 } : h _ { 1 } \mathrel{::} o _ { 2 } : h _ { 2 } \) and \( a _ { 1 } : h _ { 1 } \mathrel{::} a _ { 2 } : h _ { 2 } \) ; and for four collinear points \( A , B , C , D \) under central projection to \( A ^ { \prime } , B ^ { \prime } , C ^ { \prime } , D ^ { \prime } \) , the projective cross-ratio invariant is a compounded proportion of segment proportions.
+
+_Proof:_
+
+. _Circle Proportion_: Uniform Euclidean dilation scales every inscribed and circumscribed \( k \)-gon perimeter in the exact same proportion as diameter and radius: \( P _ { k , 1 } : D _ { 1 } \mathrel{::} P _ { k , 2 } : D _ { 2 } \) for every finite \( k \ge 3 \) . By finite caliper bracketing of the circular arc between inscribed and circumscribed polygon perimeters at arbitrary finite resolution \( N \) , \( m \cdot C _ { 1 } \lesseqgtr n \cdot D _ { 1 } \iff m \cdot C _ { 2 } \lesseqgtr n \cdot D _ { 2 } \) , yielding \( C _ { 1 } : D _ { 1 } \mathrel{::} C _ { 2 } : D _ { 2 } \) without ever assigning a decimal numeral to \( \pi \) . Since \( D _ { i } = 2 \cdot R _ { i } \) , doubling the second and fourth terms gives \( C _ { 1 } : R _ { 1 } \mathrel{::} C _ { 2 } : R _ { 2 } \) .
+
+. _Golden Section_: Given \( ( a + b ) : a \mathrel{::} a : b \) , notice that \( a > b \) (since \( a + b > a \) ). Separating one copy of the second term from the first (the exact converse of Composition in xref:thm-proportion-calculus[_Theorem: Algebraic Calculus of Proportions_]) subtracts \( a \) from \( a + b \) and \( b \) from \( a \) , yielding \( b : a \mathrel{::} ( a - b ) : b \) . Applying Inversion gives \( a : b \mathrel{::} b : ( a - b ) \) . Transitivity connects all three pairs without ever invoking \( \sqrt { 5 } \) .
+
+. _Square Diagonal_: Constructing a square directly on the diagonal \( d \) of a square of side \( s \) divides the diagonal square into four congruent right isosceles triangles, while the side square consists of two identical triangles; hence \( A ( d ) = 2 \cdot A ( s ) \) , giving \( A ( d ) : A ( s ) \mathrel{::} 2 : 1 \) directly by congruent dissection. Uniform scaling of any two squares preserves \( d _ { 1 } : s _ { 1 } \mathrel{::} d _ { 2 } : s _ { 2 } \) .
+
+. _Similar Triangles and Cross-Ratio_: Parallel-line dissection of similar triangles directly preserves equimultiple stepping of corresponding sides (Euclid Book VI Proposition 4), and composing two area proportions of triangles sharing a common vertex yields invariance of the four-point cross-ratio under central projection without introducing coordinates. \( \square \)
+====
+
+In every one of these cases, the symbols \( \pi \) , \( \phi \) , and \( \sqrt { 2 } \) are properly understood as _names for equivalence classes of proportions_, never as mysterious numbers hiding an infinite sequence of base-10 or base-11 digits.
+
+== Numbers as Derived Conveniences Relative to a Unit Standard
+
+Rejecting the primacy of numbers does not mean forbidding counting or numerical engineering tables. It places numbers in their true, subordinate role: a number is what you get _after_ you pick an arbitrary physical artifact \( U \) as a reference standard and compare another magnitude against it.
+
+[#def-unit-anchored-number]
+[DEFINITION]
+.Definition: Unit-Anchored Numerical Measurement
+====
+Let \( U \in \mathcal { M } \) be an arbitrarily chosen nonzero calibration standard of a magnitude kind (such as a locked caliper span, a standard bar, or a monatomic hydrogen wavelength). A _rational numerical measure_ \( p / q \) of a magnitude \( x \in \mathcal { M } \) relative to \( U \) is a shorthand notation for the unit-anchored proportion
+\[ x : U \mathrel{::} p : q \qquad ( p , q \in \mathbb { Z } ^ { + } ) , \]
+and an _integer measure_ \( n \) is the special case \( x : U \mathrel{::} n : 1 \) (meaning \( x = n \cdot U \) within caliper resolution).
+====
+
+A direct precursor to this standpoint already appeared in constructing the integers geometrically from the radius of a circle alongside \( 2 \pi \) : choosing an arbitrary circle, designating its radius \( R \) as the locked caliper standard \( U = 1 \) , stepping off the integers \( 1 , 2 , 3 , \dots \) by direct physical contact, and leaving the circumference designated \( 2 \pi \) without assigning any prior numerical value to \( \pi \) . Viewed clearly, that construction was already treating \( C : R \) as a primitive geometric proportion and deriving the integers secondarily as caliper multiples of a chosen standard \( R \) .
+
+[#thm-unit-invariance]
+[THEOREM]
+.Theorem: Automatic Dimensional Honesty and Unit Invariance
+====
+Let \( a , b \in \mathcal { M } _ { 1 } \) and \( c , d \in \mathcal { M } _ { 2 } \) satisfy the homogeneous proportion \( a : b \mathrel{::} c : d \) . Suppose an observer adopts arbitrary calibration standards \( U \in \mathcal { M } _ { 1 } \) and \( V \in \mathcal { M } _ { 2 } \) , and later replaces them with any rescaled standards \( U ^ { \prime } \) and \( V ^ { \prime } \) (such as converting meters to inches or seconds to atomic cycles). Then:
+
+1. The proportion \( a : b \mathrel{::} c : d \) itself undergoes zero change—it does not even mention \( U \) or \( V \) .
+2. If unit-anchored numerical measures \( ( \tilde { a } , \tilde { b } ) \) relative to \( U \) and \( ( \tilde { c } , \tilde { d } ) \) relative to \( V \) are formed, every dimensional scaling factor cancels identically across \( a : b \) and across \( c : d \) .
+3. Conversely, any equation equating a bare unit-anchored number \( \tilde { a } \) directly to a bare number \( \tilde { c } \) of a different kind fails whenever \( U \) and \( V \) are rescaled independently.
+
+_Proof:_
+
+. By xref:def-four-term-proportion[_Definition: Four-Term Proportion (Eudoxan Finite-Resolution Form)_], the truth of \( a : b \mathrel{::} c : d \) depends solely on finite integer equimultiples \( m \cdot a \) vs. \( n \cdot b \) in \( \mathcal { M } _ { 1 } \) and \( m \cdot c \) vs. \( n \cdot d \) in \( \mathcal { M } _ { 2 } \) ; neither \( U \) nor \( V \) enters the definition.
+
+. If \( U : U ^ { \prime } \mathrel{::} r _ { 1 } : s _ { 1 } \) and \( a : U \mathrel{::} p _ { a } : q _ { a } \) , \( b : U \mathrel{::} p _ { b } : q _ { b } \) , then by _Ex Aequali Compounding_ in xref:thm-proportion-calculus[_Theorem: Algebraic Calculus of Proportions_], changing from \( U \) to \( U ^ { \prime } \) multiplies both numerical measures of \( a \) and \( b \) by the exact same proportion \( r _ { 1 } : s _ { 1 } \) , leaving \( \tilde { a } ^ { \prime } : \tilde { b } ^ { \prime } \mathrel{::} \tilde { a } : \tilde { b } \) identically invariant (and likewise for \( c , d \) under \( V \mapsto V ^ { \prime } \) ).
+
+. By contrast, a bare numerical equality \( \tilde { a } = \tilde { c } \) requires \( a : U \mathrel{::} c : V \) , which is destroyed immediately if \( U \) is doubled while \( V \) is held fixed. \( \square \)
+====
+
+The structural contrast between number-first arithmetic and proportion-first mathematics is summarized below:
+
+[cols="2,3,3", options="header"]
+|===
+| Structural Aspect | Number-First Mathematics | Proportion-First Mathematics
+| Primitive object | Freestanding numbers (integers, then rationals, then Dedekind “reals”) | Four-term proportions \( a : b \mathrel{::} c : d \) over physical/geometric magnitudes
+| Role of relations and functions | Set-theoretic ordered pairs returning bare scalars | No primitive set-theoretic relations required; functions return proportions \( a : b \mathrel{::} c : d \)
+| Status of \( \pi \) and golden section | Forced into infinite non-repeating decimals (“irrational numbers”) | Exact finite proportions \( C _ { 1 } : D _ { 1 } \mathrel{::} C _ { 2 } : D _ { 2 } \) and \( ( a + b ) : a \mathrel{::} a : b \)
+| Role of ordinary numbers | Assumed foundational to all of nature | Secondary bookkeeping shorthands anchored to an arbitrary unit \( U \) ( \( x : U \mathrel{::} n : 1 \) )
+| Dimensional analysis | Bolted on afterward to catch unit mismatches | Built in automatically; every homogeneous proportion is unit-invariant
+| Cultural assumption | Projects human numeral-accounting onto all possible minds | Grounded directly in geometry, calipers, and wave comparison
+|===
+
+== Directed Proportions in Conformal Geometric Algebra
+
+Scalars compare magnitudes along a single line; real geometry compares _directed_ magnitudes—segments, areas, and volumes with spatial orientation. When William Rowan Hamilton introduced quaternions and Hermann Grassmann introduced exterior algebra, both conceived the quotient of two vectors not as a mysterious matrix trick, but as a _directed proportion_: the combined scaling and turning that carries one directed segment onto another.
+
+Within 6D Conformal Geometric Algebra over canonical generators \( \{ e _ { 1 } , e _ { 2 } , e _ { 3 } , e _ { 4 } , e _ { \odot } , e _ { \infty } \} \) (where \( e _ { 1 } ^ { 2 } = e _ { 2 } ^ { 2 } = e _ { 3 } ^ { 2 } = 1 \) , null causal time \( e _ { 4 } ^ { 2 } = 0 \) , and null conformal boundary pair \( e _ { \odot } ^ { 2 } = e _ { \infty } ^ { 2 } = 0 \) with \( e _ { \odot } \cdot e _ { \infty } = - 1 \) ), this directed proportion becomes an exact, first-class algebraic object.
+
+[#def-directed-proportion]
+[DEFINITION]
+.Definition: Directed Blade Proportion and Spinor Equivalence
+====
+Let \( \mathbf { a } , \mathbf { b } , \mathbf { c } , \mathbf { d } \) be nonzero Euclidean spatial vectors in the spatial subalgebra spanned by \( \{ e _ { 1 } , e _ { 2 } , e _ { 3 } \} \) . The two pairs \( ( \mathbf { a } , \mathbf { b } ) \) and \( ( \mathbf { c } , \mathbf { d } ) \) stand in the _same directed proportion_, written
+\[ \mathbf { a } : \mathbf { b } \mathrel{::} \mathbf { c } : \mathbf { d } , \]
+if and only if their geometric quotients (even-grade spinors, combining scalar scaling with bivector rotation) coincide:
+\[ \mathbf { b } \mathbf { a } ^ { - 1 } = \mathbf { d } \mathbf { c } ^ { - 1 } , \]
+where \( \mathbf { a } ^ { - 1 } = \mathbf { a } / ( \mathbf { a } \cdot \mathbf { a } ) \) and \( \mathbf { c } ^ { - 1 } = \mathbf { c } / ( \mathbf { c } \cdot \mathbf { c } ) \) .
+====
+
+Decomposing the geometric product \( \mathbf { b } \mathbf { a } ^ { - 1 } = \frac { \mathbf { b } \cdot \mathbf { a } } { \mathbf { a } \cdot \mathbf { a } } + \frac { \mathbf { b } \wedge \mathbf { a } } { \mathbf { a } \cdot \mathbf { a } } \) shows that \( \mathbf { a } : \mathbf { b } \mathrel{::} \mathbf { c } : \mathbf { d } \) simultaneously encodes three geometric facts in one object:
+
+* The lengths stand in the ordinary scalar proportion \( \| \mathbf { a } \| : \| \mathbf { b } \| \mathrel{::} \| \mathbf { c } \| : \| \mathbf { d } \| \) ;
+* The turning angle from \( \mathbf { a } \) to \( \mathbf { b } \) equals the turning angle from \( \mathbf { c } \) to \( \mathbf { d } \) ;
+* The oriented rotation plane \( \mathbf { b } \wedge \mathbf { a } \) coincides with \( \mathbf { d } \wedge \mathbf { c } \) .
+
+When \( \mathbf { a } \) and \( \mathbf { b } \) are collinear ( \( \mathbf { b } \wedge \mathbf { a } = 0 \) ), the bivector part vanishes and xref:def-directed-proportion[_Definition: Directed Blade Proportion and Spinor Equivalence_] collapses identically to the classical four-term scalar proportion of Euclid’s Book V.
+
+[#thm-cga-versor-proportion]
+[THEOREM]
+.Theorem: Conformal Versor Action as Directed Proportion Preservation
+====
+Let \( V \) be any invertible conformal versor generated by Euclidean spatial rotors ( \( R = \exp ( - \frac { 1 } { 2 } \theta B ) \) with unit spatial bivector \( B ^ { 2 } = - 1 \) ), conformal translations \( T _ { \mathbf { t } } = 1 - \frac { 1 } { 2 } \mathbf { t } e _ { \infty } \) , or uniform null-boundary dilators \( D _ { \lambda } = \exp ( \frac { 1 } { 2 } \ln \lambda \, e _ { \odot } \wedge e _ { \infty } ) \) acting by sandwich product \( X \mapsto V X V ^ { - 1 } \) . For any four coplanar spatial vectors satisfying the directed proportion \( \mathbf { a } : \mathbf { b } \mathrel{::} \mathbf { c } : \mathbf { d } \) , their transformed images \( \mathbf { a } ^ { \prime } = V \mathbf { a } V ^ { - 1 } \) , \( \mathbf { b } ^ { \prime } = V \mathbf { b } V ^ { - 1 } \) , \( \mathbf { c } ^ { \prime } = V \mathbf { c } V ^ { - 1 } \) , and \( \mathbf { d } ^ { \prime } = V \mathbf { d } V ^ { - 1 } \) satisfy the exact same directed proportion:
+\[ \mathbf { a } ^ { \prime } : \mathbf { b } ^ { \prime } \mathrel{::} \mathbf { c } ^ { \prime } : \mathbf { d } ^ { \prime } . \]
+
+_Proof:_
+
+. Because the sandwich product \( X \mapsto V X V ^ { - 1 } \) is an algebra automorphism of the geometric product ( \( ( V X V ^ { - 1 } ) ( V Y V ^ { - 1 } ) = V ( X Y ) V ^ { - 1 } \) ) and preserves inverses ( \( ( V X V ^ { - 1 } ) ^ { - 1 } = V X ^ { - 1 } V ^ { - 1 } \) ), compute the transformed directed quotient directly:
+\[ \mathbf { b } ^ { \prime } ( \mathbf { a } ^ { \prime } ) ^ { - 1 } = ( V \mathbf { b } V ^ { - 1 } ) ( V \mathbf { a } ^ { - 1 } V ^ { - 1 } ) = V ( \mathbf { b } \mathbf { a } ^ { - 1 } ) V ^ { - 1 } . \]
+
+. Since \( \mathbf { a } : \mathbf { b } \mathrel{::} \mathbf { c } : \mathbf { d } \) holds by hypothesis, \( \mathbf { b } \mathbf { a } ^ { - 1 } = \mathbf { d } \mathbf { c } ^ { - 1 } \) . Substituting this equality into the transformed quotient gives
+\[ \mathbf { b } ^ { \prime } ( \mathbf { a } ^ { \prime } ) ^ { - 1 } = V ( \mathbf { b } \mathbf { a } ^ { - 1 } ) V ^ { - 1 } = V ( \mathbf { d } \mathbf { c } ^ { - 1 } ) V ^ { - 1 } = \mathbf { d } ^ { \prime } ( \mathbf { c } ^ { \prime } ) ^ { - 1 } . \]
+
+. Therefore \( \mathbf { a } ^ { \prime } : \mathbf { b } ^ { \prime } \mathrel{::} \mathbf { c } ^ { \prime } : \mathbf { d } ^ { \prime } \) holds identically under every spatial rotation, translation, and conformal dilation. \( \square \)
+====
+
+In this view, Geometric Algebra is not an appendage glued onto real numbers; it is the direct multidimensional generalization of Euclid’s theory of proportions.
+
+== Physical Laws and Jaynesian Inference as Native Proportions
+
+Nature does not use meters, kilograms, or seconds. Every physical law in the real world—before human metrology attaches arbitrary calibration units—expresses a proportion between measurable quantities, and the fundamental identity of logical inference is likewise a symmetric four-term proportion.
+
+=== Wave Refraction and Gravitational Pace Deceleration
+
+Consider an electromagnetic wave packet described by the Master Field Equation \( D F = J \) on discrete lattice \( \mathcal { G } _ { N } \) crossing between two regions of different local propagation speeds \( v _ { 1 } \) and \( v _ { 2 } \) . Snell’s refraction law is natively a four-term proportion relating the wave speeds to the boundary sine spans \( s _ { 1 } , s _ { 2 } \) :
+\[ v _ { 1 } : v _ { 2 } \mathrel{::} s _ { 1 } : s _ { 2 } . \]
+
+Similarly, near a mass-energy concentration in the universal electromagnetic field, the reduced local wave speed \( c ( r ) \) slows the internal moving parts and wave circulations of every physical clock relative to the invariant progression coordinate (pace) \( t _ { p } \) . That physical relationship is directly a proportion between wave speed and clock increment:
+\[ c ( r ) : c _ { 0 } \mathrel{::} d t _ { p } : d t . \]
+Writing it as a proportion immediately blocks the Korzybskian objectification of “time dilation”: no physical substance called “time” is stretching; the physical oscillation rate of a clock stands to invariant pace in the exact same proportion as local wave speed \( c ( r ) \) stands to free-field wave speed \( c _ { 0 } \) .
+
+=== Mechanical, Electrical, and Structural Field Proportions
+
+The foundational laws of laboratory engineering and physical structure take their cleanest, unit-free shape as proportions:
+
+* _Linear Elasticity (Hooke’s Law)_: Applied contact load stands to deformation span as \( F _ { 1 } : F _ { 2 } \mathrel{::} \Delta x _ { 1 } : \Delta x _ { 2 } \) .
+* _Linear Circuits (Ohm’s Law)_: Potential difference stands to current as \( V _ { 1 } : V _ { 2 } \mathrel{::} I _ { 1 } : I _ { 2 } \) .
+* _Structural Field Constants_: Fundamental dimensionless physical invariants—such as the proton-to-electron mass proportion \( m _ { p } : m _ { e } \) and the fine-structure impedance proportion \( Z _ { 0 } : 2 R _ { K } \) linking free-space radiation impedance to localized vortex circulation impedance—are genuine scale-invariant proportions of the discrete electromagnetic field, analogous in structure to the circle proportion \( C : D \) .
+
+=== Bayes’ Rule as a Symmetric Four-Term Proportion
+
+In Jaynesian probability theory (extended logic), textbook presentations often distort Bayes’ rule into a lopsided procedural formula (“prior” pushed into “posterior” through “likelihood”). That asymmetry vanishes once we focus on the invariant joint occurrence \( P ( A B ) \) :
+\[ P ( A \mid B ) P ( B ) = P ( A B ) = P ( B \mid A ) P ( A ) . \]
+Expressed directly in the language of proportions, Bayes’ rule is the symmetric four-term balance:
+\[ P ( A \mid B ) : P ( B \mid A ) \mathrel{::} P ( A ) : P ( B ) . \]
+Writing Bayes’ rule as a proportion makes two logical facts unmistakable at a glance:
+
+1. Conditional plausibility \( P ( A \mid B ) \) is strictly a statement of symmetric logical inference, never one-way physical causation; switching \( A \) and \( B \) simply applies Inversion (xref:thm-proportion-calculus[_Theorem: Algebraic Calculus of Proportions_]).
+2. Any normalization constant attached to an arbitrary probability scale cancels automatically across the two sides of the proportion.
+
+== Exact Finite Computation and Symbolic Proportion Arithmetic
+
+A proportion-founded mathematics is not merely philosophical; it computes cleanly and exactly on finite digital hardware without floating-point infinite-divisibility assumptions.
+
+We are leaving geometric algebra here to perform a discrete numerical step.
+
+In exact computation on discrete grids \( \mathcal { G } _ { N } \) , a scalar proportion \( a : b \) need never be collapsed into a truncated floating-point decimal. Instead, it is handled in two exact ways:
+
+1. _Symbolic Proportion Algebra_: In a symbolic calculator or code generator (for example, using exact rational congruence diagonalization and symbolic component parameters), proportions such as \( C : D \) or \( ( a + b ) : a \) remain exact symbolic objects, cancelling identically through algebraic rearrangements with zero rounding error.
+2. _Finite Caliper Bracketing via Stern–Brocot Mediants_: Whenever a physical fabrication or caliper setting requires a finite rational realization \( p : q \) of a proportion \( a : b \) within a finite caliper tolerance \( \tau = 1 / N \) , the Eudoxan equimultiple test \( m \cdot a \lesseqgtr n \cdot b \) of xref:def-four-term-proportion[_Definition: Four-Term Proportion (Eudoxan Finite-Resolution Form)_] drives an exact binary bracketing search. Starting from two exact integer brackets \( p _ { L } : q _ { L } \) (below \( a : b \) ) and \( p _ { R } : q _ { R } \) (above \( a : b \) ), form the exact integer mediant
+\[ ( p _ { L } + p _ { R } ) : ( q _ { L } + q _ { R } ) \]
+and test a single finite caliper comparison \( ( q _ { L } + q _ { R } ) \cdot a \lesseqgtr ( p _ { L } + p _ { R } ) \cdot b \) to tighten the bracket—requiring zero division and zero square roots.
+
+=== Worked Discrete Example: Finite Caliper Realization of the Golden Section
+
+Consider realizing the golden section proportion \( ( a + b ) : a \mathrel{::} a : b \) strictly by finite integer caliper stepping, with zero radicals and zero decimal strings. By xref:thm-circle-golden-diagonal[_Theorem: Exact Finite Specification of Circle, Golden, and Diagonal Proportions_], any candidate integer pair \( ( p , q ) \) representing \( a : b \) is tested directly against the defining proportion \( ( p + q ) : p \mathrel{::} p : q \) via the exact integer cross-comparison \( q ( p + q ) \) versus \( p ^ { 2 } \) :
+
+[cols="1,2,2,2,2", options="header"]
+|===
+| Step \( k \) | Caliper Pair \( p _ { k } : q _ { k } \) | Left Comparison \( q _ { k } ( p _ { k } + q _ { k } ) \) | Right Comparison \( p _ { k } ^ { 2 } \) | Exact Imbalance \( p _ { k } ^ { 2 } - q _ { k } ( p _ { k } + q _ { k } ) \)
+| \( 1 \) | \( 3 : 2 \) | \( 2 \cdot 5 = 10 \) | \( 9 \) | \( - 1 \)
+| \( 2 \) | \( 5 : 3 \) | \( 3 \cdot 8 = 24 \) | \( 25 \) | \( + 1 \)
+| \( 3 \) | \( 8 : 5 \) | \( 5 \cdot 13 = 65 \) | \( 64 \) | \( - 1 \)
+| \( 4 \) | \( 13 : 8 \) | \( 8 \cdot 21 = 168 \) | \( 169 \) | \( + 1 \)
+| \( 5 \) | \( 21 : 13 \) | \( 13 \cdot 34 = 442 \) | \( 441 \) | \( - 1 \)
+| \( 6 \) | \( 34 : 21 \) | \( 21 \cdot 55 = 1155 \) | \( 1156 \) | \( + 1 \)
+|===
+
+At every finite step \( k \) , the exact integer discrepancy \( p _ { k } ^ { 2 } - q _ { k } ( p _ { k } + q _ { k } ) = ( - 1 ) ^ { k } \) stays pinned at \( \pm 1 \) while the caliper denominator \( q _ { k } \) grows exponentially (Cassini’s identity). Thus \( 21 : 13 \) and \( 34 : 21 \) bracket the exact golden section proportion from below and above within \( 1 \) part in \( 273 \) , using nothing but finite integer addition and multiplication. At no stage is \( \sqrt { 5 } \) computed, and at no stage is the golden section mistaken for a decimal number.
+
+== Epistemological Conclusion
+
+Rebuilding mathematics with four-term proportions \( a : b \mathrel{::} c : d \) at the base—and demoting numbers to unit-anchored secondary conveniences—eliminates an entire museum of artificial paradoxes in one stroke. Incommensurability ceases to be a paradox; \( \pi \) and the golden section return to their exact finite geometric meaning; dimensional honesty becomes automatic; Conformal Geometric Algebra emerges cleanly as the directed generalization of proportion; physical laws and Jaynesian inference take their native unit-free form; and finite computation stays exact. Whether any future revision of the Iris system adopts proportions directly at its foundational layer remains an open program of active inquiry, conditioned—as every real-world intellectual judgment must be—on further deduction and physical verification.
+
+== Index of Formal Statements
+
+* xref:def-magnitude-domain[_Definition: Caliper Magnitude Domain_] -- Section: _Four-Term Proportions as the Primitive Object_
+* xref:def-four-term-proportion[_Definition: Four-Term Proportion (Eudoxan Finite-Resolution Form)_] -- Section: _Four-Term Proportions as the Primitive Object_
+* xref:post-proportion-primacy[_Postulate: Primacy of Proportions and Proportion-Valued Functions_] -- Section: _Four-Term Proportions as the Primitive Object_
+* xref:thm-proportion-calculus[_Theorem: Algebraic Calculus of Proportions_] -- Section: _Four-Term Proportions as the Primitive Object_
+* xref:thm-circle-golden-diagonal[_Theorem: Exact Finite Specification of Circle, Golden, and Diagonal Proportions_] -- Section: _Classical Geometric Invariants Restored Without “Irrational Numbers”_
+* xref:def-unit-anchored-number[_Definition: Unit-Anchored Numerical Measurement_] -- Section: _Numbers as Derived Conveniences Relative to a Unit Standard_
+* xref:thm-unit-invariance[_Theorem: Automatic Dimensional Honesty and Unit Invariance_] -- Section: _Numbers as Derived Conveniences Relative to a Unit Standard_
+* xref:def-directed-proportion[_Definition: Directed Blade Proportion and Spinor Equivalence_] -- Section: _Directed Proportions in Conformal Geometric Algebra_
+* xref:thm-cga-versor-proportion[_Theorem: Conformal Versor Action as Directed Proportion Preservation_] -- Section: _Directed Proportions in Conformal Geometric Algebra_
