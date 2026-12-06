@@ -356,3 +356,24 @@ incompetence of computer programmers.
 *** The underlying arithmetic facts ( \( 6 k \pm 1 \) , \( \gcd ( n , n + 1 ) = 1 \) , wheel sieving, and the Hardy–Littlewood twin-prime factor) are classic elementary number theory.
 
 *** What is distinctive here—and worth developing further as a geometric clue for locating primes—is the linear-signals orthonormal-basis view: treating coprimality as literal \( 90 ^ { \circ } \) orthogonality in the multiplicative vector space and the additive \( + 1 \) step as a forced \( 90 ^ { \circ } \) jump into the orthogonal complement.
+
+
+* Mathematics Founded on Proportions Rather Than Numbers.
+
+** Proportions \( a : b \mathrel{::} c : d \) as the fundamental primitive:
+
+*** Investigate a system of mathematics in which _numbers_ are not fundamental; instead, four-term _proportions_ ( \( a : b \mathrel{::} c : d \) ) are fundamental.
+
+*** Even relations might not exist as primitives in the system—and if they do, a function returns a proportion \( a : b \mathrel{::} c : d \) directly rather than a bare number.
+
+** Eliminating category errors around \( \pi \) and the golden section:
+
+*** Because proportions are primitive, \( \pi \) ( \( C _ { 1 } : D _ { 1 } \mathrel{::} C _ { 2 } : D _ { 2 } \) ) is never mistaken for a number, nor is the golden section ( \( ( a + b ) : a \mathrel{::} a : b \) ).
+
+*** Neither is ever forced into an infinite decimal or Dedekind cut, and the apparatus of “irrational numbers” is never needed.
+
+** Secondary status of numbers, physical scale, and geometric algebra:
+
+*** Ordinary numbers arise only secondarily when a fixed unit standard \( U \) is chosen and a magnitude is placed in proportion against it ( \( x : U \mathrel{::} n : 1 \) ).
+
+*** Functions returning proportions are automatically unit-free and dimensionally sound, directly matching Euclid’s Book V magnitude proportions, caliper/divider comparisons, physical laws, and directed multivector quotients (versors) in geometric algebra.
