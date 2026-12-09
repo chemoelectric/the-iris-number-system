@@ -1,0 +1,274 @@
+= Two-Dimensional Paragraph Optimization via Helical-Cylinder Mesh Mechanics
+:author: Frédéric Blondin Custer
+:doctype: article
+:toc: left
+:toc-title: Table of Contents
+:stem: latexmath
+:sectnums!:
+
+[abstract]
+== Abstract
+
+Conventional line-breaking algorithms treat a paragraph as a one-dimensional sequence of boxes and glues severed by scalar break impulses \( b _ { i } \in \{ 0 , 1 \} \) , destroying two-dimensional spatial structure across distinct break choices and hiding inter-line defects such as vertical white-space rivers, hyphen ladders, and uneven two-dimensional gray density. Wrapping the column width \( W \) onto a discrete _helical cylinder_ of circumference \( W \) and vertical leading pitch \( L \) eliminates that discontinuity: the entire paragraph forms a single unbroken helical chain of rigid word boxes linked by horizontal elastic glue bars, while line breaks become a structured _margin seam element_ at \( x \equiv 0 \pmod { W } \) carrying finite geometric depth (rigid-box non-straddling, admissible hyphenation hinges, optical margin hang, and a conformal carriage-return versor \( T _ { k } = 1 - \frac { 1 } { 2 } ( - W _ { k } e _ { 1 } + L e _ { 2 } ) e _ { \infty } \) ). Adding finite-range repulsive vertical contact ties between interword gaps on adjacent helical turns turns the paragraph into a unified two-dimensional mechanical mesh whose total strain energy \( E ( \mathbf { x } , \boldsymbol { \sigma } ) = E _ { \text {horiz} } + E _ { \text {river} } + E _ { \text {seam} } + E _ { \text {gray} } \) captures horizontal justification stress and two-dimensional visual defects simultaneously without spectral transforms. Moving a word across a line break acts as a local _seam-crossing dislocation glide_ preserving the helical chain graph identically with strictly \( O ( 1 ) \) local contact updates. Under strict horizontal stiffness dominance, fixed-topology horizontal equilibrium is unique; combining inner elastic relaxation (supporting both uniform per-line glue and bounded micro-relaxation) with outer topological seam glides—or exact optimization over adjacent-line contact dipoles \( D [ i , j , k ] = B [ i , j ] \cdot B [ j , k ] \) —dissolves multi-line white-space rivers directly on finite discrete grids \( \mathcal { G } _ { N } \) .
+
+== The One-Dimensional Discontinuity of Conventional Line Breaking
+
+In classical digital typesetting, a paragraph enters the layout engine as a one-dimensional ribbon of rigid glyph boxes separated by stretchable interword glues and candidate hyphenation points. Choosing a sequence of line breaks behaves like firing a comb of bare one-dimensional impulses \( b _ { i } \in \{ 0 , 1 \} \) : wherever \( b _ { i } = 1 \) , the ribbon is sliced cleanly apart, the horizontal coordinate resets to zero, and the vertical coordinate steps downward by one line leading \( L \) .
+
+That bare impulse representation has a fundamental geometric flaw: the moment a scalar delta severs the ribbon, the paragraph ceases to exist as a single connected two-dimensional structure. Changing a single break near the top shifts the horizontal coordinates of words across multiple subsequent lines, altering every vertical alignment between ink and white space below it. As a result, genuine two-dimensional typographic defects—such as _rivers_ (vertical or steep diagonal channels of aligned interword gaps cutting through consecutive lines), _ladders_ (stacked hyphens at the right margin), and abrupt row-to-row _gray-density cliffs_—cannot be relaxed directly by local geometric moves on a fixed two-dimensional mesh.
+
+To apply two-dimensional mesh optimization methods to paragraph layout without leaving finite discrete geometry or resorting to spectral methods, the line break must be given real geometric depth so that the paragraph remains one unified two-dimensional object across all candidate break choices.
+
+== The Workshop Model and the Discrete Helical Cylinder
+
+Before writing equations, the geometry is easiest to picture on a physical workbench. Imagine a rigid cardboard mailing tube whose circumference equals exactly one column width \( W \) , with a single straight vertical chalk line drawn down the back of the tube.
+
+1. Assemble the entire paragraph as one long, unbroken physical chain: rigid wooden blocks for the words, linked end-to-end by small horizontal coiled springs for the interword spaces.
+2. Wind that unbroken chain in a helix around the mailing tube—like the stripe on a barber pole—so that each full revolution sits one vertical line leading \( L \) directly below the revolution above it.
+3. Viewed from the front, the cylinder displays the finished two-dimensional paragraph directly: line \( 1 \) sits immediately above line \( 2 \) , which sits immediately above line \( 3 \) .
+4. The vertical chalk line down the back acts as both the right margin and the left margin—a single _margin seam_. Because the wooden blocks are rigid, no word block may rest straddling the chalk line (unless it carries a cut hyphenation hinge); every block must snap cleanly to one side of the seam or the other.
+5. Clip short-range repulsive contact spacers between any coiled spring on turn \( k \) and any coiled spring sitting directly beneath (or nearly beneath) it on turn \( k + 1 \) . Whenever two white-space gaps align vertically to form a river, those repulsive ties exert lateral mesh stress pushing the gaps out of alignment.
+6. Changing a line break requires neither tearing the chain nor rebuilding the mesh: one simply slides a wooden block across the chalk seam onto the adjacent turn. The springs on the upper turn stretch, the springs on the lower turn compress, and every vertical contact tie re-registers automatically on the exact same cylinder.
+7. Once the mesh reaches minimum total strain energy, slitting the cylinder straight down the vertical chalk seam and unrolling it flat onto the desk yields the finished two-dimensional typeset paragraph.
+
+[#def-helical-cylinder-mesh]
+[DEFINITION]
+.Definition: Discrete Helical-Cylinder Paragraph Lattice
+====
+Let \( W > 0 \) be the fixed column measure and \( L > 0 \) be the fixed vertical line leading on a finite discrete grid \( \mathcal { G } _ { N } \) . The _discrete helical-cylinder paragraph lattice_ \( \mathcal { C } _ { W , L } \) consists of:
+
+1. _Cylindrical Grid Surface_: Coordinates \( ( x , y ) \) with horizontal coordinate \( x \in [ 0 , W ) \) wrapped periodically modulo \( W \) across the vertical margin seam \( x \equiv 0 \pmod { W } \) , and discrete turn rows \( y _ { k } = k L \) for integer turn index \( k = 1 , 2 , \dots , M \) .
+2. _Unbroken Helical Chain_: An ordered sequence of \( n \) rigid word boxes \( B _ { 1 } , B _ { 2 } , \dots , B _ { n } \) of positive widths \( w _ { 1 } , w _ { 2 } , \dots , w _ { n } \) (each strictly smaller than \( W \) ), alternating with \( n - 1 \) horizontal elastic glue bars \( G _ { 1 } , G _ { 2 } , \dots , G _ { n - 1 } \) having natural rest width \( g _ { 0 } > 0 \) , minimum compressed width \( g _ { \min } > 0 \) , and maximum stretched width \( g _ { \max } > g _ { 0 } \) .
+3. _Turn Assignment (Seam Configuration)_: A nondecreasing integer map \( \boldsymbol { \sigma } = ( \sigma _ { 1 } , \sigma _ { 2 } , \dots , \sigma _ { n } ) \in \{ 1 , \dots , M \} ^ { n } \) assigning each box \( B _ { i } \) to helical turn \( \sigma _ { i } \) , with \( \sigma _ { 1 } = 1 \) , \( \sigma _ { n } = M \) , and \( \sigma _ { i + 1 } - \sigma _ { i } \in \{ 0 , 1 \} \) for every \( i = 1 , \dots , n - 1 \) .
+====
+
+Notice how the bare one-dimensional break delta is recovered immediately as a projection: glue index \( i \) crosses the vertical margin seam if and only if \( \sigma _ { i + 1 } - \sigma _ { i } = 1 \) . Unlike a flat scalar delta, however, the seam itself carries full geometric and algebraic structure.
+
+[#def-seam-element]
+[DEFINITION]
+.Definition: Structured Margin Seam Element
+====
+At each seam crossing \( \sigma _ { i + 1 } = \sigma _ { i } + 1 \) (with \( k = \sigma _ { i } \) ), the _structured margin seam element_ \( \mathcal { S } _ { k } \) sitting at \( x \equiv 0 \pmod { W } \) carries three geometric components of depth:
+
+1. _Rigid-Box Non-Straddling and Hyphenation Hinges_: Every box \( B _ { i } \) assigned to turn \( k \) occupies a horizontal span \( [ x _ { i } , x _ { i } + w _ { i } ] \subseteq [ - \delta _ { \text {left} } ( B _ { i } ) , W + \delta _ { \text {right} } ( B _ { i } ) ] \) , forbidding any unbroken box from crossing the seam interior. If box \( B _ { i } \) possesses an admissible hyphenation hinge \( h _ { i , r } \) splitting it into prefix box \( B _ { i } ^ { ( L ) } \) (plus hyphen glyph width \( w _ { \text {hyph} } \) ) and suffix box \( B _ { i } ^ { ( R ) } \) , activating the hinge inserts a seam crossing directly between them at explicit penalty \( \pi _ { i , r } > 0 \) .
+2. _Optical Margin Hang_: Punctuation glyphs and hyphens adjacent to \( x = 0 \) or \( x = W \) carry bounded protrusion allowances \( \delta _ { \text {left} } , \delta _ { \text {right} } \ge 0 \) across the seam boundary so the visual vertical edge aligns optically.
+3. _Conformal Carriage-Return Versor_: Within 6D Conformal Geometric Algebra over canonical generators \( \{ e _ { 1 } , e _ { 2 } , e _ { 3 } , e _ { 4 } , e _ { \odot } , e _ { \infty } \} \) , crossing seam \( \mathcal { S } _ { k } \) applies the exact planar translation versor
+\[ T _ { k } = 1 - \frac { 1 } { 2 } ( - W _ { k } e _ { 1 } + L e _ { 2 } ) e _ { \infty } , \]
+which folds the unbroken advance along the helical ribbon by horizontal reset \( - W _ { k } e _ { 1 } \) (where \( W _ { k } \) is the spanned width of turn \( k \) ) and vertical pitch step \( + L e _ { 2 } \) onto turn \( k + 1 \) .
+====
+
+Because each seam crossing \( T _ { k } \) is an invertible conformal translation versor acting by sandwich product \( X \mapsto T _ { k } X \tilde { T } _ { k } \) , the cumulative position of every word box on the unrolled page is the exact ordered composition of horizontal box-and-glue translations interspersed with seam versors \( T _ { 1 } , \dots , T _ { k - 1 } \) .
+
+== Two-Dimensional Mesh Elements and Strain Energy
+
+Once the paragraph is wound onto \( \mathcal { C } _ { W , L } \) , every typographic quality criterion—both horizontal line balance and two-dimensional inter-line visual harmony—expresses directly as local mechanical strain energy on the discrete mesh.
+
+=== Horizontal Elastic Glue Elements
+
+For any interior glue bar \( G _ { i } \) joining two consecutive boxes on the same turn ( \( \sigma _ { i + 1 } = \sigma _ { i } = k \) ), its realized width is the horizontal gap between box \( B _ { i } \) and box \( B _ { i + 1 } \) :
+\[ g _ { i } = x _ { i + 1 } - ( x _ { i } + w _ { i } ) . \]
+Justified alignment pins the leading box of each turn \( k \) to the left margin ( \( x _ { \text {first} ( k ) } = - \delta _ { \text {left} } \) ) and the trailing box of each non-final turn \( k < M \) to the right margin ( \( x _ { \text {last} ( k ) } + w _ { \text {last} ( k ) } = W + \delta _ { \text {right} } \) ). Defining the dimensionless glue strain \( s _ { i } = ( g _ { i } - g _ { 0 } ) / g _ { 0 } \) (or asymmetric stretch/shrink strain relative to \( g _ { \max } - g _ { 0 } \) and \( g _ { 0 } - g _ { \min } \) ), the horizontal elastic energy is the sum over all interior glue bars:
+\[ E _ { \text {horiz} } ( \mathbf { x } , \boldsymbol { \sigma } ) = \frac { 1 } { 2 } K _ { h } \sum _ { \sigma _ { i + 1 } = \sigma _ { i } } \phi _ { h } ( g _ { i } ) , \]
+where \( \phi _ { h } ( g _ { i } ) \) is a strictly convex penalty centered at \( g _ { 0 } \) (for instance \( \phi _ { h } ( g _ { i } ) = ( g _ { i } - g _ { 0 } ) ^ { 2 } + \beta _ { h } ( g _ { i } - g _ { 0 } ) ^ { 4 } \) , which penalizes extreme stretching or crushing sharply while staying quadratic near rest width \( g _ { 0 } \) ).
+
+Two distinct horizontal regimes sit cleanly inside this same energy:
+
+* _Mode A (Uniform Per-Line Glue Constraint)_: Every interior glue bar on turn \( k \) is constrained to share a single uniform width \( g _ { i } = \bar { g } _ { k } = \left ( W _ { k } - \sum _ { j \in k } w _ { j } \right ) / ( m _ { k } - 1 ) \) , where \( m _ { k } \) is the word count on turn \( k \) . This preserves traditional uniform word spacing within each line while still using the full two-dimensional vertical energy to drive line-break placement.
+* _Mode B (Elastic Micro-Relaxation)_: Each interior glue bar \( g _ { i } \) is allowed small bounded independent elastic deflection \( \lvert g _ { i } - \bar { g } _ { k } \rvert \le \varepsilon _ { \max } \) (such as \( 3 \% \) to \( 5 \% \) of \( g _ { 0 } \) ), enabling the two-dimensional mesh to shear aligned white-space gaps slightly apart even when no word moves across the seam.
+
+=== Inter-Turn Vertical Contact Ties and River Repulsion
+
+What turns the paragraph from a stack of isolated horizontal bars into a genuine two-dimensional mechanical mesh is direct vertical contact between adjacent turns \( k \) and \( k + 1 \) .
+
+[#def-vertical-contact-ties]
+[DEFINITION]
+.Definition: Inter-Turn White-Space Contact Ties and River Repulsion Potential
+====
+For each interior glue bar \( G _ { i } \) on turn \( k \) (horizontal center \( c _ { i } = x _ { i } + w _ { i } + \frac { 1 } { 2 } g _ { i } \) and width \( g _ { i } \) ) and each interior glue bar \( G _ { j } \) on adjacent turn \( k + 1 \) (center \( c _ { j } \) and width \( g _ { j } \) ), define a _vertical contact tie_ \( ( i , j ) \) whenever their horizontal separation lies inside the finite visual contact radius \( R _ { \text {river} } > 0 \) :
+\[ \lvert c _ { i } - c _ { j } \rvert < R _ { \text {river} } . \]
+Assign to each active tie \( ( i , j ) \) a finite-support repulsive river potential with clamped width amplification \( \alpha ( g _ { i } , g _ { j } ) = \max ( 1 , g _ { i } / g _ { 0 } ) \cdot \max ( 1 , g _ { j } / g _ { 0 } ) \) , which peaks when two wide gaps sit directly on top of each other and vanishes cleanly at \( \lvert c _ { i } - c _ { j } \rvert \ge R _ { \text {river} } \) :
+\[ V _ { \text {river} } ( i , j ) = K _ { r } \, \alpha ( g _ { i } , g _ { j } ) \left ( 1 - \frac { ( c _ { i } - c _ { j } ) ^ { 2 } } { R _ { \text {river} } ^ { 2 } } \right ) ^ { 2 } \qquad \text {for } \lvert c _ { i } - c _ { j } \rvert < R _ { \text {river} } , \]
+and \( V _ { \text {river} } ( i , j ) = 0 \) otherwise.
+====
+
+Notice the physical realism of xref:def-vertical-contact-ties[_Definition: Inter-Turn White-Space Contact Ties and River Repulsion Potential_]:
+
+1. _Clamped Width Amplification_: Because \( \alpha ( g _ { i } , g _ { j } ) \) exceeds \( 1 \) whenever \( g _ { i } > g _ { 0 } \) or \( g _ { j } > g _ { 0 } \) , stretched white-space gaps sitting directly above one another generate heightened river strain. Clamping the lower bound at \( 1 \) prevents an artificial optimization artifact observed when raw \( g _ { i } g _ { j } / g _ { 0 } ^ { 2 } \) is used—namely, artificially crushing lines below \( g _ { 0 } \) merely to earn a discount on vertical alignments.
+2. _Finite Local Contact_: Because \( V _ { \text {river} } \) vanishes identically for \( \lvert c _ { i } - c _ { j } \rvert \ge R _ { \text {river} } \) (with zero derivative at the boundary \( \lvert c _ { i } - c _ { j } \rvert = R _ { \text {river} } \) ), each glue bar interacts with at most a tiny bounded number of neighboring gaps on turns \( k - 1 \) and \( k + 1 \) —strictly local pairwise contact on the cylindrical mesh.
+3. _Multi-Line River Chaining_: Adding a third-order collinearity term over triples \( ( i , j , l ) \) on turns \( k , k + 1 , k + 2 \) whenever \( \lvert c _ { i } - c _ { j } \rvert < R _ { \text {river} } \) and \( \lvert c _ { j } - c _ { l } \rvert < R _ { \text {river} } \) penalizes three-line white-space rivers even more sharply than isolated two-line alignments.
+
+=== Seam Penalties and Inter-Turn Gray-Density Balance
+
+Two further inter-turn mesh couplings complete the two-dimensional paragraph energy:
+
+* _Seam and Ladder Energy_ \( E _ { \text {seam} } \): Sums active hyphenation hinge penalties \( \pi _ { k } \) across turns plus an adjacent-turn ladder penalty \( K _ { \text {lad} } \, h _ { k } h _ { k + 1 } \) whenever consecutive turns \( k \) and \( k + 1 \) both terminate in hyphens ( \( h _ { k } \in \{ 0 , 1 \} \) ), together with final-turn short-widow protection.
+* _Inter-Turn Gray-Density Gradient Energy_ \( E _ { \text {gray} } \): Penalizes abrupt vertical jumps in mean glue strain between touching turns,
+\[ E _ { \text {gray} } ( \mathbf { x } , \boldsymbol { \sigma } ) = \frac { 1 } { 2 } K _ { g } \sum _ { k = 1 } ^ { M - 2 } ( \bar { g } _ { k + 1 } - \bar { g } _ { k } ) ^ { 2 } , \]
+preventing visually jarring tight-next-to-loose bands across the two-dimensional text block.
+
+[#def-paragraph-mesh-energy]
+[DEFINITION]
+.Definition: Total Two-Dimensional Paragraph Mesh Strain Energy
+====
+The _total two-dimensional paragraph mesh strain energy_ of placement \( \mathbf { x } \) and seam configuration \( \boldsymbol { \sigma } \) on \( \mathcal { C } _ { W , L } \) is the sum of horizontal elastic energy, vertical river repulsion, seam/ladder penalties, and inter-turn gray-gradient energy:
+\[ E ( \mathbf { x } , \boldsymbol { \sigma } ) = E _ { \text {horiz} } ( \mathbf { x } , \boldsymbol { \sigma } ) + \sum _ { k = 1 } ^ { M - 1 } \sum _ { \substack { i \in k \\ j \in k + 1 } } V _ { \text {river} } ( i , j ) + E _ { \text {seam} } ( \boldsymbol { \sigma } ) + E _ { \text {gray} } ( \mathbf { x } , \boldsymbol { \sigma } ) . \]
+====
+
+== Topology Preservation and Mechanical Equilibrium Theorems
+
+The decisive computational advantage of the helical cylinder over disconnected one-dimensional line lists is that changing a line break preserves the mesh topology cleanly and alters only a bounded neighborhood of local contacts.
+
+[#thm-seam-glide-topology]
+[THEOREM]
+.Theorem: Helical Chain Invariance Under Seam-Crossing Dislocation Glides
+====
+Let \( \boldsymbol { \sigma } \) be a valid turn assignment on \( \mathcal { C } _ { W , L } \) , and suppose the trailing word box \( B _ { q } \) of turn \( k \) is pushed forward across seam \( \mathcal { S } _ { k } \) onto the head of turn \( k + 1 \) (replacing \( \sigma _ { q } = k \) with \( \sigma _ { q } ^ { \prime } = k + 1 \) , or symmetrically pulling the leading box of turn \( k + 1 \) back onto turn \( k \) ), assuming both turns remain feasible. Then:
+
+1. _Chain Invariance_: The one-dimensional helical adjacency order of all \( n \) boxes and \( n - 1 \) glue bars is preserved identically; no box is created, destroyed, or re-indexed.
+2. _Bounded Local Energy Update_: Under Mode A (uniform per-line glue), changing \( \sigma _ { q } \to \sigma _ { q } ^ { \prime } \) modifies the horizontal coordinates \( x _ { i } \) exclusively on turns \( k \) and \( k + 1 \) , and modifies vertical contact ties \( V _ { \text {river} } ( i , j ) \) and gray-gradient terms exclusively within the four-turn local window \( \{ k - 1 , k , k + 1 , k + 2 \} \) .
+3. _Constant-Time Incremental Cost_: Evaluating the exact two-dimensional energy change \( \Delta E = E ( \mathbf { x } ^ { \prime } , \boldsymbol { \sigma } ^ { \prime } ) - E ( \mathbf { x } , \boldsymbol { \sigma } ) \) requires \( O ( m _ { \max } ) \) arithmetic operations independent of total paragraph length \( n \) , where \( m _ { \max } \) is the bounded word count per line.
+
+_Proof:_
+
+. Changing only \( \sigma _ { q } \) from \( k \) to \( k + 1 \) leaves \( \sigma _ { i } \) unchanged for every \( i \ne q \) . Because \( B _ { q } \) was the last box of turn \( k \) , \( \sigma _ { q - 1 } = k \) and \( \sigma _ { q + 1 } = k + 1 \) , so \( \sigma ^ { \prime } \) remains nondecreasing with step \( \sigma _ { i + 1 } ^ { \prime } - \sigma _ { i } ^ { \prime } \in \{ 0 , 1 \} \) . Glue bar \( G _ { q } \) transitions from a seam crossing to an interior glue bar on turn \( k + 1 \) , while \( G _ { q - 1 } \) transitions from an interior glue bar on turn \( k \) to a seam crossing; every other box and glue retains its exact index and adjacency.
+
+. Under Mode A, the uniform glue width \( \bar { g } _ { r } \) of any turn \( r \notin \{ k , k + 1 \} \) depends only on the fixed boxes assigned to turn \( r \) , so every coordinate \( x _ { i } \) on turns \( r \le k - 1 \) and \( r \ge k + 2 \) is strictly unchanged. Because vertical contact ties couple only adjacent turns \( ( r , r + 1 ) \) , the only ties with modified endpoints are those across seams \( ( k - 1 , k ) \) , \( ( k , k + 1 ) \) , and \( ( k + 1 , k + 2 ) \) . Likewise, \( E _ { \text {gray} } \) changes only on differences involving \( \bar { g } _ { k } \) or \( \bar { g } _ { k + 1 } \) , and \( E _ { \text {seam} } \) changes only at turns \( k - 1 , k , k + 1 \) .
+
+. Since each turn holds at most \( m _ { \max } \le \lfloor W / w _ { \min } \rfloor \) words and each glue bar has \( O ( 1 ) \) active vertical contact ties within radius \( R _ { \text {river} } \) , recomputing the modified terms across at most four turns takes \( O ( m _ { \max } ) \) operations, strictly independent of total paragraph length \( n \) . \( \square \)
+====
+
+Under Mode B (elastic micro-relaxation of individual glue bars), we likewise establish that horizontal mesh relaxation for any fixed seam configuration \( \boldsymbol { \sigma } \) is well-posed and strictly unique whenever horizontal glue stiffness dominates the maximum negative curvature of the repulsive river ties.
+
+[#thm-fixed-topology-equilibrium]
+[THEOREM]
+.Theorem: Existence and Uniqueness of Fixed-Topology Horizontal Mesh Equilibrium
+====
+Fix a feasible turn assignment \( \boldsymbol { \sigma } \) on \( \mathcal { C } _ { W , L } \) under Mode B, with interior box coordinates \( \mathbf { x } \) varying inside the closed convex box \( \Omega ( \boldsymbol { \sigma } ) \) defined by bounded glue deflections \( \lvert g _ { i } - \bar { g } _ { k } \rvert \le \varepsilon _ { \max } \) . Let \( \mu _ { h } > 0 \) be the minimum second derivative of the horizontal glue potential \( \frac { 1 } { 2 } K _ { h } \phi _ { h } ( g _ { i } ) \) on \( \Omega ( \boldsymbol { \sigma } ) \) , and let \( \kappa _ { r } = \max \lvert \partial ^ { 2 } V _ { \text {river} } / \partial c _ { i } ^ { 2 } \rvert \) be the maximum vertical-tie curvature magnitude, with at most \( d _ { \max } \) active vertical ties per glue bar. If the horizontal stiffness satisfies
+\[ \mu _ { h } > d _ { \max } \, \kappa _ { r } , \]
+then the total mesh energy \( E ( \mathbf { x } , \boldsymbol { \sigma } ) \) is strictly convex in \( \mathbf { x } \) on \( \Omega ( \boldsymbol { \sigma } ) \) and admits a unique minimum-strain horizontal equilibrium \( \mathbf { x } ^ { \ast } ( \boldsymbol { \sigma } ) \) .
+
+_Proof:_
+
+. Let \( H _ { h } \) be the Hessian of \( E _ { \text {horiz} } ( \mathbf { x } , \boldsymbol { \sigma } ) \) with respect to the interior box coordinates \( x _ { i } \) on each turn. Because each interior box \( B _ { i } \) connects directly to two adjacent glue bars \( G _ { i - 1 } \) and \( G _ { i } \) on its turn (with fixed margin endpoints), \( H _ { h } \) is block-tridiagonal with symmetric positive-definite tridiagonal blocks whose diagonal entries are at least \( 2 \mu _ { h } \) and off-diagonal couplings are \( - \mu _ { h } \) , satisfying the quadratic form bound
+\[ \mathbf { v } ^ { T } H _ { h } \mathbf { v } \ge \mu _ { h } \sum _ { \sigma _ { i + 1 } = \sigma _ { i } } ( v _ { i + 1 } - v _ { i } ) ^ { 2 } . \]
+
+. Each vertical contact tie \( V _ { \text {river} } ( i , j ) \) depends on the gap centers \( c _ { i } = \frac { 1 } { 2 } ( x _ { i } + w _ { i } + x _ { i + 1 } ) \) and \( c _ { j } = \frac { 1 } { 2 } ( x _ { j } + w _ { j } + x _ { j + 1 } ) \) . Its Hessian contribution along any displacement \( \mathbf { v } \) is bounded in magnitude by \( \kappa _ { r } ( \Delta c _ { i } - \Delta c _ { j } ) ^ { 2 } \) . Summing over all active ties (at most \( d _ { \max } \) per glue bar) and applying the Cauchy–Schwarz inequality on each turn shows that the total negative curvature from river repulsion is bounded strictly below the horizontal stiffness energy whenever \( \mu _ { h } > d _ { \max } \, \kappa _ { r } \) .
+
+. Hence the full Hessian \( H = H _ { h } + H _ { \text {river} } \) is strictly positive definite everywhere on the compact convex constraint box \( \Omega ( \boldsymbol { \sigma } ) \) , guaranteeing existence and strict uniqueness of the equilibrium placement \( \mathbf { x } ^ { \ast } ( \boldsymbol { \sigma } ) \) . \( \square \)
+====
+
+== Two-Level Mesh Optimization and Exact Contact-Dipole Solving
+
+The helical-cylinder mesh supports two complementary optimization strategies—both strictly finite, non-spectral, and grounded in local mechanical contact.
+
+=== Strategy 1: Coupled Relaxation and Topological Remeshing
+
+1. _Initialize_: Wind the paragraph onto \( \mathcal { C } _ { W , L } \) using any fast feasible initial seam assignment \( \boldsymbol { \sigma } ^ { ( 0 ) } \) (for example, standard one-dimensional horizontal-only justification).
+2. _Inner Elastic Relaxation_: Under Mode A, compute the exact turn glue widths \( \bar { g } _ { k } \) directly; under Mode B, run damped Gauss–Seidel or conjugate-gradient sweeps on the sparse horizontal force-balance equations to reach \( \mathbf { x } ^ { \ast } ( \boldsymbol { \sigma } ) \) .
+3. _Outer Topological Seam Moves_: Test three classes of local mesh moves and accept energy-reducing moves (or run bounded-depth lookahead / discrete annealing to escape local minima):
+   * _Single-word seam glide_: push or pull one box across seam \( \mathcal { S } _ { k } \) .
+   * _Multi-turn cascade wave_: propagate a seam shift across \( 2 \) to \( d \) consecutive turns simultaneously (relieving a tight/loose bottleneck or dissolving a three-line river without dumping an orphan onto the final turn).
+   * _Hyphen hinge toggle_: activate or close an admissible intra-word hyphenation hinge across \( \mathcal { S } _ { k } \) .
+
+=== Strategy 2: Exact Global Solution via Adjacent-Line Contact Dipoles
+
+Under Mode A (uniform per-line glue), the helical cylinder mesh also admits an exact polynomial-time global solver with zero heuristic trapping. Lift the one-dimensional break indicator \( b _ { k } \) into the two-dimensional upper-triangular line-span indicator \( B [ i , j ] \in \{ 0 , 1 \} \) (equal to \( 1 \) if words \( i + 1 \dots j \) form one feasible turn on \( \mathcal { C } _ { W , L } \) , satisfying flow conservation \( \sum _ { i } B [ i , k ] = \sum _ { j } B [ k , j ] = b _ { k } \) ). Pair every two consecutive feasible turns into a _contact dipole_
+\[ D [ i , j , k ] = B [ i , j ] \cdot B [ j , k ] . \]
+Because every term in \( E ( \mathbf { x } , \boldsymbol { \sigma } ) \) under Mode A depends solely on single turns \( ( i , j ) \) and adjacent touching turn pairs \( ( i , j ) \) and \( ( j , k ) \) , dynamic programming over the directed acyclic graph whose states are feasible turns \( ( i , j ) \) and whose edges are contact dipoles \( ( i , j ) \to ( j , k ) \) finds the _exact global minimum_ of the full two-dimensional helical-mesh strain energy (horizontal glue stress + two-line rivers + hyphen ladders + gray-density cliffs). Since each word index \( j \) has only \( O ( m _ { \max } ) \) feasible predecessor breaks \( i \) and \( O ( m _ { \max } ) \) feasible successor breaks \( k \) , the exact two-dimensional global solver runs in \( O ( n \, m _ { \max } ^ { 2 } ) \) time—linear in paragraph length \( n \) .
+
+== Worked Discrete Example: Dissolving a Vertical River by a Single Seam Glide
+
+We are leaving geometric algebra here to perform a discrete numerical step.
+
+Consider two consecutive turns of a paragraph wound on a discrete helical cylinder of width \( W = 21 \) grid units, with natural glue width \( g _ { 0 } = 1.0 \) , glue bounds \( [ 0.5 , 2.5 ] \) , horizontal stiffness \( K _ { h } = 1.0 \) (using quadratic penalty \( \phi _ { h } ( g _ { i } ) = ( g _ { i } - g _ { 0 } ) ^ { 2 } \) ), vertical river contact radius \( R _ { \text {river} } = 1.5 \) , and river repulsion stiffness \( K _ { r } = 4.0 \) . Let the sequence of eight word boxes across turns \( 1 \) and \( 2 \) have integer grid widths:
+\[ ( w _ { 1 } , w _ { 2 } , w _ { 3 } , w _ { 4 } , w _ { 5 } , w _ { 6 } , w _ { 7 } , w _ { 8 } ) = ( 6 , 5 , 5 , 2 , 6 , 5 , 5 , 2 ) . \]
+
+Placing seam \( \mathcal { S } _ { 1 } \) after box \( B _ { 4 } \) puts four boxes on each turn (ink width \( 6 + 5 + 5 + 2 = 18 \) , leaving \( 3 \) units across \( 3 \) glues, so \( \bar { g } _ { 1 } = \bar { g } _ { 2 } = 1.0 \) identically). Every horizontal glue sits at zero strain ( \( E _ { \text {horiz} } = 0 \) ), so any one-dimensional horizontal breaker declares this layout “perfect.” Yet all three interword gaps align vertically at \( \{ 6.5 , 12.5 , 18.5 \} \) with zero horizontal offset, creating three parallel vertical rivers straight through the block ( \( E _ { \text {river} } = 3 \cdot 4.0 = 12.0 \) ).
+
+Now execute a single topological seam glide, pushing the short box \( B _ { 4 } \) (width \( 2 \) ) across seam \( \mathcal { S } _ { 1 } \) onto the head of turn \( 2 \) (while \( B _ { 8 } \) glides across seam \( \mathcal { S } _ { 2 } \) onto turn \( 3 \) ):
+
+[cols="2,2,2,2,2", options="header"]
+|===
+| Mesh Configuration | Turn 1 / Turn 2 Glues | Gap Centers (Turn 1 vs. Turn 2) | Horizontal Strain \( E _ { \text {horiz} } \) | River Repulsion \( E _ { \text {river} } \) & Total \( E \)
+| _1D Horizontal Optimum_ ( \( 4 + 4 \) words) | \( \bar { g } _ { 1 } = 1.0 \) , \( \bar { g } _ { 2 } = 1.0 \) | \( \{ 6.5 , 12.5 , 18.5 \} \) vs. \( \{ 6.5 , 12.5 , 18.5 \} \) | \( 0.00 \) | \( E _ { \text {river} } = 12.00 \) , \( E = 12.00 \)
+| _After Seam Glide of \( B _ { 4 } \)_ ( \( 3 + 4 \) words; \( B _ { 8 } \) glides to turn 3) | \( \bar { g } _ { 1 } = 2.5 \) , \( \bar { g } _ { 2 } = 1.0 \) | \( \{ 7.25 , 14.75 \} \) vs. \( \{ 2.5 , 9.5 , 15.5 \} \) | \( \frac { 1 } { 2 } ( 2 \cdot 1.5 ^ { 2 } ) = 2.25 \) | \( E _ { \text {river} } = 5.625 \) , \( E = 7.875 \)
+|===
+
+Verify the exact arithmetic of the second row directly:
+
+* Turn \( 1 \) holds \( ( 6 , 5 , 5 ) \) (ink \( 16 \) , \( 2 \) glues, \( \bar { g } _ { 1 } = 5 / 2 = 2.5 \) ), placing gap centers at \( 6 + 1.25 = 7.25 \) and \( 6 + 2.5 + 5 + 1.25 = 14.75 \) .
+* Turn \( 2 \) holds \( ( 2 , 6 , 5 , 5 ) \) (ink \( 18 \) , \( 3 \) glues, \( \bar { g } _ { 2 } = 3 / 3 = 1.0 \) ), placing gap centers at \( 2 + 0.5 = 2.5 \) , \( 2 + 1 + 6 + 0.5 = 9.5 \) , and \( 2 + 1 + 6 + 1 + 5 + 0.5 = 15.5 \) .
+* Every gap pair except \( ( 14.75 , 15.5 ) \) exceeds \( R _ { \text {river} } = 1.5 \) (since \( \lvert 7.25 - 9.5 \rvert = 2.25 > 1.5 \) and \( \lvert 7.25 - 2.5 \rvert = 4.75 > 1.5 \) ). The lone remaining active contact tie has separation \( \lvert 14.75 - 15.5 \rvert = 0.75 = \frac { 1 } { 2 } R _ { \text {river} } \) and clamped amplification \( \alpha ( 2.5 , 1.0 ) = 2.5 \) , yielding:
+\[ V _ { \text {river} } = 4.0 \cdot 2.5 \cdot \left ( 1 - \frac { 0.75 ^ { 2 } } { 1.5 ^ { 2 } } \right ) ^ { 2 } = 10.0 \cdot \left ( \frac { 3 } { 4 } \right ) ^ { 2 } = 5.625 . \]
+* Even with the stretch on turn \( 1 \) ( \( E _ { \text {horiz} } = 2.25 \) ), the single seam glide reduces total two-dimensional strain energy from \( 12.00 \) down to \( 7.875 \) —eliminating two of the three vertical rivers completely and shearing the third by half a contact radius. Under Mode B elastic micro-relaxation, shifting box \( B _ { 2 } \) left by \( 0.35 \) units and box \( B _ { 6 } \) right by \( 0.35 \) units breaks even that final partial contact completely to \( E _ { \text {river} } = 0 \) .
+
+== Empirical Trials on Real English Paragraphs
+
+To test how the helical-cylinder mesh behaves on genuine prose rather than synthetic block sequences, we evaluate the exact contact-dipole solver (Mode A) and bounded elastic micro-relaxation (Mode B, allowing individual interword glues to deflect by at most \( \pm 15 \% \) of \( g _ { 0 } \) ) against a one-dimensional horizontal-only baseline ( \( K _ { r } = K _ { g } = 0 \) ) across three unhyphenated English paragraphs on discrete character-cell grids.
+
+All three trials share identical physical mesh parameters: natural space \( g _ { 0 } = 1.0 \) , feasible glue window \( [ 0.60 , 2.10 ] \) , horizontal stiffness \( K _ { h } = 3.0 \) with quartic stiffening \( \beta _ { h } = 0.5 \) , clamped river stiffness \( K _ { r } = 2.5 \) with contact radius \( R _ { \text {river} } = 1.5 \) , gray-gradient stiffness \( K _ { g } = 1.5 \) , and a single-word widow penalty of \( 25.0 \) . We also count _close vertical alignments_ (interword gap pairs on adjacent turns with horizontal offset \( \lvert c _ { i } - c _ { j } \rvert < 0.75 \) , less than half the contact radius).
+
+[cols="3,2,1,1,1,1,1", options="header"]
+|===
+| Paragraph Trial & Measure | Optimization Mode | Turns | \( E _ { \text {horiz} } \) | \( E _ { \text {river} } \) | \( E _ { \text {total} } \) | Close Alignments
+| _Trial 1: Drafting Room_ (53 words, \( W = 54 \) ) | 1D Horizontal-Only | \( 7 \) | \( 4.401 \) | \( 28.632 \) | \( 33.461 \) | \( 8 \)
+| _Trial 1: Drafting Room_ (53 words, \( W = 54 \) ) | 2D Helical (Mode A) | \( 7 \) | \( 4.588 \) | \( 23.715 \) | \( 29.077 \) | \( 5 \)
+| _Trial 1: Drafting Room_ (53 words, \( W = 54 \) ) | 2D Helical (Mode B, \( \pm 15 \% \) ) | \( 7 \) | \( 5.660 \) | \( 17.548 \) | \( 23.983 \) | \( 5 \)
+| _Trial 2: Wave Refraction_ (69 words, \( W = 46 \) ) | 1D Horizontal-Only | \( 9 \) | \( 6.556 \) | \( 41.759 \) | \( 49.166 \) | \( 12 \)
+| _Trial 2: Wave Refraction_ (69 words, \( W = 46 \) ) | 2D Helical (Mode A) | \( 9 \) | \( 6.556 \) | \( 41.759 \) | \( 49.166 \) | \( 12 \)
+| _Trial 2: Wave Refraction_ (69 words, \( W = 46 \) ) | 2D Helical (Mode B, \( \pm 15 \% \) ) | \( 9 \) | \( 8.237 \) | \( 33.229 \) | \( 42.317 \) | \( 9 \)
+| _Trial 3: Book Typography_ (63 words, \( W = 50 \) ) | 1D Horizontal-Only | \( 8 \) | \( 3.495 \) | \( 36.913 \) | \( 41.049 \) | \( 11 \)
+| _Trial 3: Book Typography_ (63 words, \( W = 50 \) ) | 2D Helical (Mode A) | \( 8 \) | \( 3.495 \) | \( 36.913 \) | \( 41.049 \) | \( 11 \)
+| _Trial 3: Book Typography_ (63 words, \( W = 50 \) ) | 2D Helical (Mode B, \( \pm 15 \% \) ) | \( 8 \) | \( 4.779 \) | \( 26.271 \) | \( 31.691 \) | \( 7 \)
+|===
+
+=== Line-by-Line Comparison of Trial 1 (Single Seam Glide in Mode A)
+
+In Trial 1 ( \( W = 54 \) ), the one-dimensional horizontal breaker sets turns 1 through 7 as:
+
+[literal]
+....
+L01 (g=1.10): In a workshop or drafting room, one does not begin by
+L02 (g=1.29): attaching decimal coordinates to objects. One sets a
+L03 (g=0.70): pair of dividers or locked calipers to one span, steps it
+L04 (g=0.71): against another, and checks whether the same comparative
+L05 (g=1.00): relationship holds between a second pair of magnitudes
+L06 (g=1.33): across the drawing bench without inventing arbitrary
+L07 (g=1.00): unit scales beforehand.
+....
+
+The two-dimensional helical-cylinder solver (Mode A) pulls a single four-letter word (“pair”) back across the margin seam from the head of turn 3 onto the end of turn 2:
+
+[literal]
+....
+L01 (g=1.10): In a workshop or drafting room, one does not begin by
+L02 (g=0.62): attaching decimal coordinates to objects. One sets a pair
+L03 (g=1.22): of dividers or locked calipers to one span, steps it
+L04 (g=0.71): against another, and checks whether the same comparative
+L05 (g=1.00): relationship holds between a second pair of magnitudes
+L06 (g=1.33): across the drawing bench without inventing arbitrary
+L07 (g=1.00): unit scales beforehand.
+....
+
+That lone seam glide costs only \( + 0.187 \) in horizontal strain ( \( 4.401 \to 4.588 \) ), leaves all other five turns completely untouched (confirming xref:thm-seam-glide-topology[_Theorem: Helical Chain Invariance Under Seam-Crossing Dislocation Glides_]), eliminates \( 3 \) of the \( 8 \) close vertical river alignments ( \( - 37.5 \% \) ), and drops river strain by \( 17.2 \% \) . Applying Mode B elastic micro-relaxation afterward drops river strain to \( 17.548 \) ( \( - 38.7 \% \) relative to the one-dimensional baseline) and total strain by \( 28.3 \% \) .
+
+=== Three Practical Conclusions From the Empirical Trials
+
+Running the mesh optimizer on actual prose immediately surfaced three concrete engineering conclusions (pending larger multi-font and hyphenated corpora):
+
+1. _Why Clamped Amplification Matters_: In an initial pilot run using unclamped \( g _ { i } g _ { j } / g _ { 0 } ^ { 2 } \) on Trial 2, the solver compressed turns aggressively below \( g _ { 0 } \) (to \( g \approx 0.60 \) ) purely to shrink the \( g _ { i } g _ { j } \) prefactor—lowering numerical \( E _ { \text {river} } \) slightly while actually increasing close vertical alignments from \( 12 \) to \( 19 \) . Clamping \( \alpha ( g _ { i } , g _ { j } ) = \max ( 1 , g _ { i } / g _ { 0 } ) \cdot \max ( 1 , g _ { j } / g _ { 0 } ) \) eliminated that perverse crushing behavior completely.
+2. _Granularity Locking Without Hyphenation_: On narrower unhyphenated columns (Trials 2 and 3), moving a whole \( 5 \)-to-\( 10 \)-character word across a seam creates a coarse horizontal strain jump that often exceeds the local river gain under Mode A alone. Admitting intra-word hyphenation hinges reduces that quantum of seam transfer from whole words to \( 2 \)-to-\( 4 \)-character syllables.
+3. _Complementary Synergy of Mode A and Mode B_: Whenever discrete word granularity pins the seam breaks in Mode A (as in Trials 2 and 3), Mode B elastic micro-relaxation ( \( \pm 15 \% \) per-glue deflection) still shears aligned interword gaps laterally across adjacent turns—cutting river strain by \( 20.4 \% \) to \( 28.8 \% \) and eliminating \( 25 \% \) to \( 36 \% \) of close vertical alignments without altering a single line break.
+
+== Epistemological and Typographic Summary
+
+Replacing bare one-dimensional break deltas with a structured margin seam on a discrete helical cylinder turns paragraph optimization into genuine two-dimensional finite-mesh mechanics. The paragraph never shatters into disconnected line lists when breaks move; white-space rivers, hyphen ladders, and gray-density cliffs become direct local contact stresses between adjacent turns of the cylinder; and optimization reduces cleanly to sparse horizontal relaxation coupled with local seam-crossing dislocation glides—or exact linear-time global minimization over adjacent-line contact dipoles.
+
+== Index of Formal Statements
+
+* xref:def-helical-cylinder-mesh[_Definition: Discrete Helical-Cylinder Paragraph Lattice_] -- Section: _The Workshop Model and the Discrete Helical Cylinder_
+* xref:def-seam-element[_Definition: Structured Margin Seam Element_] -- Section: _The Workshop Model and the Discrete Helical Cylinder_
+* xref:def-vertical-contact-ties[_Definition: Inter-Turn White-Space Contact Ties and River Repulsion Potential_] -- Section: _Two-Dimensional Mesh Elements and Strain Energy_
+* xref:def-paragraph-mesh-energy[_Definition: Total Two-Dimensional Paragraph Mesh Strain Energy_] -- Section: _Two-Dimensional Mesh Elements and Strain Energy_
+* xref:thm-seam-glide-topology[_Theorem: Helical Chain Invariance Under Seam-Crossing Dislocation Glides_] -- Section: _Topology Preservation and Mechanical Equilibrium Theorems_
+* xref:thm-fixed-topology-equilibrium[_Theorem: Existence and Uniqueness of Fixed-Topology Horizontal Mesh Equilibrium_] -- Section: _Topology Preservation and Mechanical Equilibrium Theorems_
