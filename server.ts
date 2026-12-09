@@ -3,7 +3,6 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
-import { generateFullAsciiDoc } from "./src/data/textbookData";
 import {
   getGitHubStatus,
   previewWorkspaceChanges,
@@ -207,8 +206,9 @@ Return JSON format:
   });
 
   // API endpoint for dynamic synchronized AsciiDoc textbook download
-  app.get(["/Iris_Number_System.adoc", "/public/Iris_Number_System.adoc"], (req, res) => {
+  app.get(["/Iris_Number_System.adoc", "/public/Iris_Number_System.adoc"], async (req, res) => {
     try {
+      const { generateFullAsciiDoc } = await import("./src/data/textbookData");
       const adoc = generateFullAsciiDoc();
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
       res.setHeader("Content-Disposition", 'inline; filename="Iris_Number_System.adoc"');
