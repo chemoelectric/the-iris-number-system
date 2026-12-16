@@ -1043,7 +1043,7 @@ Let \( \mathcal{C}_{\text{ring}} \) be the hexagonal boundary contour of the ben
 
 \[ \mathbf{m}_{\pi} = \frac{1}{2} \sum_{\mathbf{x} \in \mathcal{G}_N} \left( \mathbf{x} \wedge \mathbf{J}_{\pi}(\mathbf{x}) \right) \Delta V = - \chi_{\text{ring}} \mathbf{B}_{\text{ext}} \]
 
-generating the characteristic diatropic chemical shift shielding without requiring non-constructive infinitely divisible wavefunction superpositions.
+generating the characteristic diatropic chemical shift shielding without requiring the faulty theory of non-constructive, infinitely divisible wavefunction superpositions.
 ====
 
 _Proof:_
@@ -1620,7 +1620,7 @@ end Discrete_Chemistry_Engine;
 [#chap-direct-sheath-mvff]
 == Direct-Sheath Multivector Field Functionals: Beyond Density Functional Theory
 
-Working practitioners in computational chemistry and materials physics rely heavily on Kohn–Sham Density Functional Theory (DFT), because replacing a many-electron wavefunction with a single scalar electron density \( \rho ( \mathbf{x} ) \) lowers computational cost dramatically on large molecules and condensed lattices. Yet decades of numerical practice have exposed three structural failures inherent to compressing distinct localized electron current vortices into one blurred scalar density with a local or semi-local exchange–correlation approximation:
+Working practitioners in computational chemistry and materials physics rely heavily on Kohn–Sham Density Functional Theory (DFT), because replacing the conventional many-electron wavefunction—a faulty theory resting on non-physical configuration-space abstractions—with a single scalar electron density \( \rho ( \mathbf{x} ) \) lowers computational cost dramatically on large molecules and condensed lattices. Yet decades of numerical practice have exposed three structural failures inherent to compressing distinct localized electron current vortices into one blurred scalar density with a local or semi-local exchange–correlation approximation:
 
 . _Electronic self-interaction error_: in the Hartree electrostatic integral \( \frac{1}{2} \iint \rho ( \mathbf{x} ) \rho ( \mathbf{x} ^ { \prime } ) / | \mathbf{x} - \mathbf{x} ^ { \prime } | \, dV \, dV ^ { \prime } \) , a solitary electron sheath interacts electrostatically with itself. Local exchange–correlation approximations fail to cancel this spurious self-repulsion, causing stretched odd-electron radicals such as \( \text{H} _ { 2 } ^ { + } \) to plunge artificially below the exact isolated-atom energy.
 
