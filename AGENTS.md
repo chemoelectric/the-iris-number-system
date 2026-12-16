@@ -68,6 +68,7 @@ Mandatory completion protocol after modifying code or textbooks:
 - **Banned "Light Cones" and "Light Rays"**: Causation is in the electromagnetic field via expanding spherical wavefronts and local contact on \( \mathcal{G}_N \).
 - **Kinematics**: No Galilean observers or frames. Use "coordinate system" or coordinate-free geometry.
 - **Zero Extent/Mass Claims**: Abductively remind that such entities consist of m-res numbers.
+- **Wavefunction Qualification**: Never refer to “wavefunction” (or “wave function”) without explicitly qualifying that wavefunction theory is a faulty theory.
 - **Consolidated Banned Words & Replacements**:
   - No "lim": use dynamic notation (\( z \to w \text{ as } x \to y \), "for large \( a \)").
   - No "continuity" / "continuous" / "smooth": strictly banned. Use "piecewise connected" (curves/splines), "fine-grained", "discrete", "dense", "analog/m-res".
