@@ -1,31 +1,38 @@
-# Iris Direct-Sheath Multivector Field Functional (MV-FF) Suite
+# Iris Pure Unified Field Theory + Jaynesian MaxEnt MV-FF Suite
 
 Standalone, zero-dependency C99 implementation of the parameter-free
-Iris Direct-Sheath Multivector Field Functional (MV-FF), benchmarked
-head-to-head against standard Restricted Kohn-Sham LDA (Slater exchange
-+ VWN5 correlation on a 3D Becke-partitioned spherical quadrature grid)
-and Restricted Hartree-Fock (RHF).
+Iris Direct-Sheath Multivector Field Functional (MV-FF), constructed
+strictly from the Unified Field Theory (`D F = J` in 6D CGA on discrete
+grid `G_N`, Heaviside's Maxwell equations, Gauss's law, direct-contact
+helicity topology) and Jaynesian Maximum Entropy (MaxEnt), with zero
+wavefunctions (a faulty theory), zero determinant postulates, and zero
+speculative spacetime postulates. Benchmarked head-to-head against
+external Restricted Kohn-Sham LDA (Slater exchange + VWN5 correlation on
+a 3D Becke spherical quadrature grid) and Restricted Hartree-Fock (RHF).
 
 ## Included Programs
 
-1. `iris_mvff_benchmark` (`iris_mvff_benchmark.c`):
-   Canonical 1- to 4-electron diatomic failure benchmarks:
-   - `H2+` dissociation (self-interaction error)
-   - `H2` dissociation (equilibrium correlation and covalent breaking)
-   - `He2` van der Waals curve (first-principles Maxwell dispersion)
-   - `LiH` polar bond breaking and permanent dipole turnaround
+1. `iris_mvff_benchmark` (`iris_mvff_benchmark.c`, `mvff_integrals.c`,
+   `mvff_scf.c`, `mvff_uft.c`, `mvff_types.h`):
+   Canonical 1- to 4-electron diatomic benchmarks:
+   - `H2+` dissociation (`6-31G**`, exact zero self-interaction error)
+   - `H2` covalent stretch (`6-31G**`, `0.00 kcal/mol` asymptotic error)
+   - `He2` counterpoise van der Waals dispersion (`6-31+G**`)
+   - `LiH` polar bond breaking and dipole turnaround (`6-31G**`)
 
 2. `iris_mvff_poly` (`iris_mvff_poly.c`, `mvff_integrals.c`,
-   `mvff_scf.c`, `mvff_cluster.c`, `mvff_types.h`):
-   General 3D polyatomic and open-shell Direct-Sheath MV-FF engine for
-   elements H-Ne with contracted `6-31G(d,p)` and `6-31+G(d,p)` basis
-   sets, Schwarz-screened Obara-Saika integrals, Pulay-DIIS RHF and
-   Becke-grid RKS-LDA, Foster-Boys localization with minimal-valence
-   virtual projection, exact active-cluster CI/MCSCF, exact
-   orbital-rotation-invariant 2-RDM external dynamic fluctuation
-   correlation, analytical 3D magnetic current-bivector `(J, B)`
-   spin-spin zero-field splitting, Cartesian nuclear forces, and
-   geometry optimization.
+   `mvff_scf.c`, `mvff_uft.c`, `mvff_types.h`):
+   General 3D polyatomic, open-shell paramagnetic, nuclear-force, and
+   finite-temperature Jaynesian MaxEnt engine for elements H-Ne with
+   contracted `6-31G(d,p)` and `6-31+G(d,p)` basis sets, analytical
+   Obara-Saika integrals, neutral-atom SAD initial guess with bipartite
+   helicity coloring, dual-channel DIIS, exact Jaynesian MaxEnt
+   direct-contact pair distribution `P_2^|| = rho_s rho_s - Gamma_s^2`,
+   classical Maxwell Casimir-Polder coupled-oscillator fluctuation
+   energy `E_fluct`, corresponding-sheath unpaired extractor, 3D
+   Heaviside-Maxwell Biot-Savart magnetic dipolar splitting `D_SS`,
+   Barzilai-Borwein Cartesian nuclear-force geometry optimization, and
+   discrete MaxEnt thermodynamics (`Z`, `<E>`, `F`, `S`, `C_V`).
 
 ## Build and Run
 
@@ -38,46 +45,51 @@ make
 ### Standard `.xyz` CLI Mode
 
 ```bash
-./iris_mvff_poly examples/n2.xyz --active 6,6
-./iris_mvff_poly examples/o2.xyz --mult 3 --active 8,6
-./iris_mvff_poly examples/ch4.xyz
-./iris_mvff_poly examples/h2o_distorted.xyz --active 4,4 --forces
-./iris_mvff_poly examples/h2o_distorted.xyz --active 4,4 --opt
+./iris_mvff_poly examples/n2.xyz
+./iris_mvff_poly examples/o2.xyz --unpaired 2
+./iris_mvff_poly examples/ch4.xyz --paired
+./iris_mvff_poly examples/h2o_distorted.xyz --paired --forces --maxent 298.15
+./iris_mvff_poly examples/h2o_distorted.xyz --paired --opt
 ```
 
 Options:
+- `--unpaired K`: excess parallel-helicity sheaths `N_+ - N_-` (default `0`)
+- `--paired`: enforce identical spatial channels `u^(+) = u^(-)`
 - `--diffuse`: use `6-31+G(d,p)` diffuse shells
-- `--charge Q`: net molecular charge (default `0`)
-- `--mult M`: spin multiplicity `2S+1` (default `1`)
-- `--active E,O`: active cluster electron and orbital count
 - `--forces`: compute Cartesian nuclear forces (`Ha/a0`)
-- `--opt`: optimize Cartesian geometry under MV-FF forces
+- `--opt`: optimize Cartesian geometry under UFT nuclear forces
+- `--maxent T`: compute discrete Jaynesian MaxEnt thermodynamics at `T` (K)
 
-## Verified Polyatomic and Open-Shell Benchmark Highlights
+## Verified Benchmark Highlights (Zero Empirical Parameters)
 
-- `N2` triple-bond breaking (`6-31G*`, `6e/6o`):
-  At `R = 2.074 a0`, `E_MVFF = -109.168140 Ha` (`dE = -196.57 kcal/mol`).
-  At `R = 7.000 a0`, RHF and RKS-LDA fail by `+553` and `+394 kcal/mol`,
-  while MV-FF dissociates to `2 * N(^4S)` with `-0.02 kcal/mol` error.
-- `H2O` bent geometry, dipole, double O-H breaking, and optimization:
-  - Angle scan (`6-31+G**`, `4e/4o`): minimum at `104.5 deg`
-    (`-76.193916 Ha`, dipole `2.261 D`).
-  - Double O-H stretch (`6-31G**`, `4e/4o`): dissociates to
-    `O(^3P) + 2 H(^2S)` at `6.00 a0` within `-0.04 kcal/mol` (RHF and
-    RKS-LDA fail by `+272` and `+311 kcal/mol`).
-  - Geometry optimization from distorted guess (`R_OH = 2.1500 a0`,
-    `theta = 122.00 deg`) converges in 5 steps to `R_OH = 1.8032 a0`
-    (`0.9542 A`, exp `0.9572 A`) and `theta = 104.63 deg` (exp
-    `104.52 deg`).
-- `O2` open-shell triplet/singlet & 3D magnetic `(J, B)` coupling
-  (`6-31G*`, `8e/6o`):
-  - Triplet `^3Sigma_g^-`: `-149.850553 Ha` (`<S^2> = 2.0000`).
-  - Singlet `^1Delta_g`: `-149.820213 Ha` (`<S^2> = 0.0000`).
-  - Gap: `+19.04 kcal/mol` (exp `22.5 kcal/mol`).
-  - Exact analytical Biot-Savart current-bivector `(J, B)` spin-spin
-    zero-field splitting: `D_SS = +1.313 cm^-1` (CBS ref `+1.44 cm^-1`).
-- `(H2O)2` counterpoise-corrected hydrogen bond (`6-31+G**`, BSSE-free):
-  At `R_OO = 5.50 a0`, RKS-LDA severely overbinds (`-8.38 kcal/mol`,
-  peaking at `-8.48` at `5.00 a0`), RHF underbinds (`-4.17 kcal/mol`,
-  shifting the minimum outward to `6.00 a0`), and Iris MV-FF places the
-  minimum at `5.50 a0` with `-4.56 kcal/mol` (CBS ref `-5.02 kcal/mol`).
+- `H2+` (`6-31G**`): exact zero self-interaction (`E_fluct = 0.000000 Ha`),
+  `R = 2.00 a0 -> -60.32 kcal/mol`, `R = 10.00 a0 -> -0.08 kcal/mol`.
+- `H2` (`6-31G**`): `R = 1.40 a0 -> -101.13 kcal/mol`, `R = 10.00 a0 ->
+  0.00 kcal/mol` (RHF `+155.87`, LDA `+73.30 kcal/mol`).
+- `He2` (`6-31+G**`, counterpoise): repulsive static steric wall
+  (`+130.79 K` at `4.50 a0`), Casimir-Polder dispersion well `-3.86 K`
+  at `6.00 a0`, `-0.36 K` at `10.00 a0` (RHF purely repulsive).
+- `LiH` (`6-31G**`): equilibrium dipole `5.937 D` (exp `5.88 D`),
+  dissociates cleanly to neutral `Li + H` at `12.00 a0` (`-0.03 kcal/mol`,
+  `0.004 D`, vs RHF `+89.36 kcal/mol`).
+- `N2` triple-bond stretch (`6-31G*`): `-213.41 kcal/mol` at `2.074 a0`
+  (exp `-225 kcal/mol`), `-0.16 kcal/mol` at `7.000 a0` (vs RHF
+  `+676.71`, LDA `+569.47 kcal/mol`).
+- `H2O` (`6-31G**`):
+  - Geometry opt from `(1.90 a0, 96 deg)` -> `R_OH = 1.8149 a0`
+    (`0.9604 A`, exp `0.9572 A`), `theta = 103.79 deg` (exp `104.52 deg`).
+  - Symmetric double O-H stretch: `-215.84 kcal/mol` at `1.8089 a0`,
+    `-0.02 kcal/mol` and `0.006 D` at `6.0000 a0` (RHF `+293.27`,
+    LDA `+332.27 kcal/mol`).
+  - Discrete Jaynesian MaxEnt bending (11 states, `298.15 K`):
+    `Z = 2.14763`, `<dE> = 0.2971 kcal/mol`, `S = 2.5153 cal/(mol K)`,
+    `Cv = 1.0008 cal/(mol K)`.
+- `O2` (`6-31G*`, `R = 2.282 a0`): parallel `(9+, 7-)` ground state
+  lies `+32.84 kcal/mol` below paired `(8+, 8-)`; 3D Heaviside-Maxwell
+  Biot-Savart dipolar splitting `D_SS = +1.5614 cm^-1` (measured direct
+  dipolar `+1.44 cm^-1`).
+- `CH4` (`6-31G**`): `E_UFT = -40.369838 Ha`, atomization `-401.86 kcal/mol`,
+  dipole `0.0000 D`.
+- `(H2O)2` counterpoise hydrogen bond (`6-31+G**`): `-4.40 kcal/mol`
+  minimum near `5.50-6.00 a0` (`-4.35` at `5.50`, `-4.40` at `6.00`),
+  `-0.93 kcal/mol` at `10.00 a0`.

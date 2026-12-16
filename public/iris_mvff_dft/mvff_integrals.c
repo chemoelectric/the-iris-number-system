@@ -677,7 +677,16 @@ static void add_atom_basis(MvffMol *mol, int idx, int add_diff) {
     static const double he_c1[3] = {
         0.02376600, 0.15467900, 0.46963200
     };
-    static const HeavyBasis tbl[5] = {
+    static const HeavyBasis tbl[6] = {
+        {3,
+         {642.41892, 96.798515, 22.091121,
+          6.2010703, 1.9351177, 0.6367358},
+         {0.0021426, 0.0162089, 0.0773156,
+          0.2457861, 0.4701890, 0.3454708},
+         {2.3249184, 0.6324304, 0.0790534},
+         {-0.0350917, -0.1912328, 1.0839878},
+         {0.0089415, 0.1410095, 0.9453637},
+         0.0285650, 0.20, 0.0074},
         {6,
          {3047.5249, 457.36951, 103.94869,
           29.210155, 9.2866630, 3.1639270},
@@ -728,6 +737,7 @@ static void add_atom_basis(MvffMol *mol, int idx, int add_diff) {
     int k;
     double e2[1];
     double ep[1];
+    double ed[1];
     double c1[1];
     z_val = mol->atoms[idx].z_nuc;
     c1[0] = 1.0;
@@ -743,9 +753,15 @@ static void add_atom_basis(MvffMol *mol, int idx, int add_diff) {
         add_shell(mol, idx, 3, he_e1, he_c1, 0);
         add_shell(mol, idx, 1, e2, c1, 0);
         add_shell(mol, idx, 1, ep, c1, 1);
+        if (add_diff) {
+            ed[0] = 0.0820;
+            add_shell(mol, idx, 1, ed, c1, 0);
+            ed[0] = 0.2500;
+            add_shell(mol, idx, 1, ed, c1, 1);
+        }
     } else {
         k = 0;
-        while (k < 5) {
+        while (k < 6) {
             if (tbl[k].z_num == z_val) {
                 add_heavy_basis(mol, idx, &tbl[k], add_diff);
             }
