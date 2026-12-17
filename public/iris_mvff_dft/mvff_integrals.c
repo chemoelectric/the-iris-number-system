@@ -47,7 +47,7 @@ static double prim_norm(double a, int lx, int ly, int lz) {
     return num / den;
 }
 
-static double boys_series(int m, double t_val) {
+static double boys_series_et(int m, double t_val, double et) {
     double term;
     double sum;
     int k;
@@ -62,41 +62,45 @@ static double boys_series(int m, double t_val) {
         }
         k = k + 1;
     }
-    return exp(-t_val) * sum;
+    return et * sum;
 }
 
-static double boys_upward(int m, double t_val) {
-    double f;
-    double et;
-    int k;
-    f = 0.5 * sqrt(MVFF_PI / t_val) * erf(sqrt(t_val));
-    et = exp(-t_val);
-    k = 1;
-    while (k <= m) {
-        f = ((2.0 * k - 1.0) * f - et) / (2.0 * t_val);
-        k = k + 1;
-    }
-    return f;
-}
-
-static double boys_fn(int m, double t_val) {
-    double res;
-    int k;
+static void boys_table(int m_max, double t_val, double *out) {
+    int m;
     if (t_val < 1e-10) {
-        res = 1.0 / (2.0 * m + 1.0);
+        m = 0;
+        while (m <= m_max) {
+            out[m] = 1.0 / (2.0 * m + 1.0);
+            m = m + 1;
+        }
     } else if (t_val > 35.0) {
-        res = 0.5 * sqrt(MVFF_PI / t_val);
-        k = 1;
-        while (k <= m) {
-            res = res * (k - 0.5) / t_val;
-            k = k + 1;
+        out[0] = 0.5 * sqrt(MVFF_PI / t_val);
+        m = 1;
+        while (m <= m_max) {
+            out[m] = out[m - 1] * ((double)m - 0.5) / t_val;
+            m = m + 1;
         }
     } else if (t_val < 18.0) {
-        res = boys_series(m, t_val);
+        double et;
+        et = exp(-t_val);
+        out[m_max] = boys_series_et(m_max, t_val, et);
+        m = m_max;
+        while (m > 0) {
+            out[m - 1] = (2.0 * t_val * out[m] + et)
+                         / (2.0 * (double)m - 1.0);
+            m = m - 1;
+        }
     } else {
-        res = boys_upward(m, t_val);
+        double et;
+        et = exp(-t_val);
+        out[0] = 0.5 * sqrt(MVFF_PI / t_val) * erf(sqrt(t_val));
+        m = 1;
+        while (m <= m_max) {
+            out[m] = ((2.0 * (double)m - 1.0) * out[m - 1] - et)
+                     / (2.0 * t_val);
+            m = m + 1;
+        }
     }
-    return res;
 }
 
 static double ov1d(int l1, int l2, double pa, double pb, double g) {
@@ -295,9 +299,10 @@ static double nuc_prim(
     ctx.inv2g = 0.5 / g;
     pre = (2.0 * MVFF_PI / g) * exp(-a * b * d2 / g);
     ltot = la[0] + la[1] + la[2] + lb[0] + lb[1] + lb[2];
+    boys_table(ltot, g * pc2, ctx.fm);
     m = 0;
     while (m <= ltot) {
-        ctx.fm[m] = pre * boys_fn(m, g * pc2);
+        ctx.fm[m] = pre * ctx.fm[m];
         m = m + 1;
     }
     return nuc_vrr(&ctx, la, lb, 0);
@@ -502,16 +507,17 @@ double mvff_eri_prim(
     ctx.inv2pq = 0.5 / (p + q);
     ctx.rp = alpha / p;
     ctx.rq = alpha / q;
-    pre = 2.0 * pow(MVFF_PI, 2.5) / (p * q * sqrt(p + q))
+    pre = 34.986836655249725693 / (p * q * sqrt(p + q))
           * exp(-a * b * ab2 / p - cc * dd * cd2 / q);
     if (pre < 1e-16) {
         res = 0.0;
     } else {
         ltot = la[0] + la[1] + la[2] + lb[0] + lb[1] + lb[2]
                + lc[0] + lc[1] + lc[2] + ld[0] + ld[1] + ld[2];
+        boys_table(ltot, alpha * pq2, ctx.fm);
         m = 0;
         while (m <= ltot) {
-            ctx.fm[m] = pre * boys_fn(m, alpha * pq2);
+            ctx.fm[m] = pre * ctx.fm[m];
             m = m + 1;
         }
         res = eri_vrr(&ctx, la, lb, lc, ld, 0);
@@ -519,36 +525,78 @@ double mvff_eri_prim(
     return res;
 }
 
+static double pair_dist2(const double a[3], const double b[3]) {
+    double dx;
+    double dy;
+    double dz;
+    dx = a[0] - b[0];
+    dy = a[1] - b[1];
+    dz = a[2] - b[2];
+    return dx * dx + dy * dy + dz * dz;
+}
+
+static double eri_cbf_kl(
+    const MvffBasis *ba, const MvffBasis *bb,
+    const MvffBasis *bc, const MvffBasis *bd,
+    int i, int j, double cab, double cd2)
+{
+    double sum;
+    int k;
+    int l;
+    sum = 0.0;
+    k = 0;
+    while (k < bc->nprim) {
+        l = 0;
+        while (l < bd->nprim) {
+            double ec;
+            double ed;
+            double kcd;
+            ec = bc->expn[k];
+            ed = bd->expn[l];
+            kcd = exp(-ec * ed * cd2 / (ec + ed));
+            if (kcd >= 1e-16) {
+                double cc;
+                cc = cab * bc->coef[k] * bd->coef[l];
+                sum = sum + cc * mvff_eri_prim(
+                    ba->expn[i], ba->ctr, ba->ang,
+                    bb->expn[j], bb->ctr, bb->ang,
+                    ec, bc->ctr, bc->ang,
+                    ed, bd->ctr, bd->ang);
+            }
+            l = l + 1;
+        }
+        k = k + 1;
+    }
+    return sum;
+}
+
 static double eri_cbf(
     const MvffBasis *ba, const MvffBasis *bb,
     const MvffBasis *bc, const MvffBasis *bd)
 {
+    double ab2;
+    double cd2;
     double sum;
     int i;
     int j;
-    int k;
-    int l;
+    ab2 = pair_dist2(ba->ctr, bb->ctr);
+    cd2 = pair_dist2(bc->ctr, bd->ctr);
     sum = 0.0;
     i = 0;
     while (i < ba->nprim) {
         j = 0;
         while (j < bb->nprim) {
-            double cab;
-            cab = ba->coef[i] * bb->coef[j];
-            k = 0;
-            while (k < bc->nprim) {
-                l = 0;
-                while (l < bd->nprim) {
-                    double cc;
-                    cc = cab * bc->coef[k] * bd->coef[l];
-                    sum = sum + cc * mvff_eri_prim(
-                        ba->expn[i], ba->ctr, ba->ang,
-                        bb->expn[j], bb->ctr, bb->ang,
-                        bc->expn[k], bc->ctr, bc->ang,
-                        bd->expn[l], bd->ctr, bd->ang);
-                    l = l + 1;
-                }
-                k = k + 1;
+            double ea;
+            double eb;
+            double kab;
+            ea = ba->expn[i];
+            eb = bb->expn[j];
+            kab = exp(-ea * eb * ab2 / (ea + eb));
+            if (kab >= 1e-16) {
+                double cab;
+                cab = ba->coef[i] * bb->coef[j];
+                sum = sum + eri_cbf_kl(ba, bb, bc, bd,
+                                       i, j, cab, cd2);
             }
             j = j + 1;
         }
@@ -914,15 +962,11 @@ static void eval_eri_pair_block(
     }
 }
 
-static void fill_two_electron(MvffMol *mol) {
+void mvff_compute_qscr(const MvffMol *mol, double *q_scr) {
     int n;
-    size_t n2;
-    double *q_scr;
     int i;
     int j;
     n = mol->nbf;
-    n2 = (size_t)n * (size_t)n;
-    q_scr = (double *)calloc(n2, sizeof(double));
     i = 0;
     while (i < n) {
         j = i;
@@ -938,6 +982,18 @@ static void fill_two_electron(MvffMol *mol) {
         }
         i = i + 1;
     }
+}
+
+static void fill_two_electron(MvffMol *mol) {
+    int n;
+    size_t n2;
+    double *q_scr;
+    int i;
+    int j;
+    n = mol->nbf;
+    n2 = (size_t)n * (size_t)n;
+    q_scr = (double *)calloc(n2, sizeof(double));
+    mvff_compute_qscr(mol, q_scr);
     i = 0;
     while (i < n) {
         j = i;
@@ -950,6 +1006,26 @@ static void fill_two_electron(MvffMol *mol) {
         i = i + 1;
     }
     free(q_scr);
+}
+
+int mvff_count_bf(const MvffMol *mol, int add_diffuse) {
+    int cnt;
+    int a;
+    cnt = 0;
+    a = 0;
+    while (a < mol->natoms) {
+        int z;
+        z = mol->atoms[a].z_nuc;
+        if (z == 1) {
+            cnt = cnt + 5;
+        } else if (z == 2) {
+            cnt = cnt + (add_diffuse ? 9 : 5);
+        } else if (z == 3 || (z >= 6 && z <= 10)) {
+            cnt = cnt + (add_diffuse ? 19 : 15);
+        }
+        a = a + 1;
+    }
+    return cnt;
 }
 
 void mvff_init_mol(MvffMol *mol, int add_diffuse,
@@ -983,6 +1059,217 @@ void mvff_init_mol(MvffMol *mol, int add_diffuse,
         }
     }
     fill_two_electron(mol);
+}
+
+void mvff_alloc_mol_clone(const MvffMol *base, MvffMol *dst) {
+    size_t n2;
+    *dst = *base;
+    n2 = (size_t)base->nbf * (size_t)base->nbf;
+    dst->s_mat = (double *)malloc(n2 * sizeof(double));
+    dst->t_mat = (double *)malloc(n2 * sizeof(double));
+    dst->v_mat = (double *)malloc(n2 * sizeof(double));
+    dst->h_mat = (double *)malloc(n2 * sizeof(double));
+    dst->dx_mat = (double *)malloc(n2 * sizeof(double));
+    dst->dy_mat = (double *)malloc(n2 * sizeof(double));
+    dst->dz_mat = (double *)malloc(n2 * sizeof(double));
+    dst->eri = (double *)malloc(n2 * n2 * sizeof(double));
+}
+
+static void update_1e_pair_shift(
+    MvffMol *dst, int i, int j, int hit_ij)
+{
+    const MvffBasis *ba;
+    const MvffBasis *bb;
+    int n;
+    int p;
+    int q;
+    double sv;
+    double tv;
+    double vv;
+    double dxv;
+    double dyv;
+    double dzv;
+    n = dst->nbf;
+    ba = &dst->bf[i];
+    bb = &dst->bf[j];
+    sv = 0.0;
+    tv = 0.0;
+    vv = 0.0;
+    dxv = 0.0;
+    dyv = 0.0;
+    dzv = 0.0;
+    p = 0;
+    while (p < ba->nprim) {
+        q = 0;
+        while (q < bb->nprim) {
+            double cc;
+            int a;
+            cc = ba->coef[p] * bb->coef[q];
+            if (hit_ij) {
+                sv = sv + cc * ov_prim(
+                    ba->expn[p], ba->ctr, ba->ang,
+                    bb->expn[q], bb->ctr, bb->ang);
+                tv = tv + cc * kin_prim(
+                    ba->expn[p], ba->ctr, ba->ang,
+                    bb->expn[q], bb->ctr, bb->ang);
+                dxv = dxv + cc * dip_prim(
+                    ba->expn[p], ba->ctr, ba->ang,
+                    bb->expn[q], bb->ctr, bb->ang, 0);
+                dyv = dyv + cc * dip_prim(
+                    ba->expn[p], ba->ctr, ba->ang,
+                    bb->expn[q], bb->ctr, bb->ang, 1);
+                dzv = dzv + cc * dip_prim(
+                    ba->expn[p], ba->ctr, ba->ang,
+                    bb->expn[q], bb->ctr, bb->ang, 2);
+            }
+            a = 0;
+            while (a < dst->natoms) {
+                double cpos[3];
+                cpos[0] = dst->atoms[a].x;
+                cpos[1] = dst->atoms[a].y;
+                cpos[2] = dst->atoms[a].z;
+                vv = vv - (double)dst->atoms[a].z_nuc * cc
+                     * nuc_prim(ba->expn[p], ba->ctr, ba->ang,
+                                bb->expn[q], bb->ctr, bb->ang,
+                                cpos);
+                a = a + 1;
+            }
+            q = q + 1;
+        }
+        p = p + 1;
+    }
+    if (hit_ij) {
+        dst->s_mat[i * n + j] = sv;
+        dst->s_mat[j * n + i] = sv;
+        dst->t_mat[i * n + j] = tv;
+        dst->t_mat[j * n + i] = tv;
+        dst->dx_mat[i * n + j] = dxv;
+        dst->dx_mat[j * n + i] = dxv;
+        dst->dy_mat[i * n + j] = dyv;
+        dst->dy_mat[j * n + i] = dyv;
+        dst->dz_mat[i * n + j] = dzv;
+        dst->dz_mat[j * n + i] = dzv;
+    }
+    dst->v_mat[i * n + j] = vv;
+    dst->v_mat[j * n + i] = vv;
+    dst->h_mat[i * n + j] = dst->t_mat[i * n + j] + vv;
+    dst->h_mat[j * n + i] = dst->h_mat[i * n + j];
+}
+
+static void update_eri_shift_pair(
+    MvffMol *dst, const double *q_scr, int atom_a, int i, int j)
+{
+    int n;
+    int ij;
+    int hit_ij;
+    double qij;
+    int k;
+    int l;
+    n = dst->nbf;
+    ij = i * n + j;
+    qij = q_scr[ij];
+    hit_ij = (dst->bf[i].atom_idx == atom_a
+              || dst->bf[j].atom_idx == atom_a) ? 1 : 0;
+    k = 0;
+    while (k < n) {
+        l = k;
+        while (l < n) {
+            int kl;
+            int hit;
+            kl = k * n + l;
+            hit = hit_ij || dst->bf[k].atom_idx == atom_a
+                  || dst->bf[l].atom_idx == atom_a;
+            if (ij <= kl && hit) {
+                double v;
+                v = 0.0;
+                if (qij * q_scr[kl] >= 1e-11) {
+                    v = eri_cbf(&dst->bf[i], &dst->bf[j],
+                                &dst->bf[k], &dst->bf[l]);
+                }
+                store_eri_sym(dst->eri, n, i, j, k, l, v);
+            }
+            l = l + 1;
+        }
+        k = k + 1;
+    }
+}
+
+void mvff_update_atom_shift(
+    const MvffMol *base, const double *q_base,
+    int atom_a, int axis, double delta, MvffMol *dst)
+{
+    int n;
+    size_t n2;
+    double *q_cur;
+    int i;
+    int j;
+    n = base->nbf;
+    n2 = (size_t)n * (size_t)n;
+    memcpy(dst->atoms, base->atoms,
+           (size_t)base->natoms * sizeof(MvffAtom));
+    memcpy(dst->bf, base->bf, (size_t)n * sizeof(MvffBasis));
+    if (axis == 0) {
+        dst->atoms[atom_a].x = dst->atoms[atom_a].x + delta;
+    } else if (axis == 1) {
+        dst->atoms[atom_a].y = dst->atoms[atom_a].y + delta;
+    } else {
+        dst->atoms[atom_a].z = dst->atoms[atom_a].z + delta;
+    }
+    i = 0;
+    while (i < n) {
+        if (dst->bf[i].atom_idx == atom_a) {
+            dst->bf[i].ctr[axis] = dst->bf[i].ctr[axis] + delta;
+        }
+        i = i + 1;
+    }
+    memcpy(dst->s_mat, base->s_mat, n2 * sizeof(double));
+    memcpy(dst->t_mat, base->t_mat, n2 * sizeof(double));
+    memcpy(dst->dx_mat, base->dx_mat, n2 * sizeof(double));
+    memcpy(dst->dy_mat, base->dy_mat, n2 * sizeof(double));
+    memcpy(dst->dz_mat, base->dz_mat, n2 * sizeof(double));
+    memcpy(dst->eri, base->eri, n2 * n2 * sizeof(double));
+    i = 0;
+    while (i < n) {
+        j = i;
+        while (j < n) {
+            int hit_ij;
+            hit_ij = (dst->bf[i].atom_idx == atom_a
+                      || dst->bf[j].atom_idx == atom_a) ? 1 : 0;
+            update_1e_pair_shift(dst, i, j, hit_ij);
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    q_cur = (double *)malloc(n2 * sizeof(double));
+    memcpy(q_cur, q_base, n2 * sizeof(double));
+    i = 0;
+    while (i < n) {
+        j = i;
+        while (j < n) {
+            if (dst->bf[i].atom_idx == atom_a
+                || dst->bf[j].atom_idx == atom_a) {
+                double val;
+                double sq;
+                val = eri_cbf(&dst->bf[i], &dst->bf[j],
+                              &dst->bf[i], &dst->bf[j]);
+                sq = (val > 0.0) ? sqrt(val) : 0.0;
+                q_cur[i * n + j] = sq;
+                q_cur[j * n + i] = sq;
+            }
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    i = 0;
+    while (i < n) {
+        j = i;
+        while (j < n) {
+            update_eri_shift_pair(dst, q_cur, atom_a, i, j);
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    free(q_cur);
 }
 
 void mvff_free_mol(MvffMol *mol) {

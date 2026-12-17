@@ -49,16 +49,20 @@ make
 ./iris_mvff_poly examples/o2.xyz --unpaired 2
 ./iris_mvff_poly examples/ch4.xyz --paired
 ./iris_mvff_poly examples/h2o_distorted.xyz --paired --forces --maxent 298.15
-./iris_mvff_poly examples/h2o_distorted.xyz --paired --opt
+./iris_mvff_poly --opt examples/h2o_distorted.xyz --opt-out h2o_opt.xyz
 ```
 
-Options:
+Options (may appear before or after `<file.xyz>`):
 - `--unpaired K`: excess parallel-helicity sheaths `N_+ - N_-` (default `0`)
 - `--paired`: enforce identical spatial channels `u^(+) = u^(-)`
 - `--diffuse`: use `6-31+G(d,p)` diffuse shells
 - `--forces`: compute Cartesian nuclear forces (`Ha/a0`)
-- `--opt`: optimize Cartesian geometry under UFT nuclear forces
+- `--opt`: optimize Cartesian geometry under UFT nuclear forces, printing
+  step-by-step progress, final coordinates (Angstrom), and bond distances
+- `--opt-steps N`: maximum geometry optimization steps (default `20`)
+- `--opt-out FILE`: write the optimized geometry to a standard `.xyz` file
 - `--maxent T`: compute discrete Jaynesian MaxEnt thermodynamics at `T` (K)
+- `--help`, `-h`: show usage summary
 
 ## Verified Benchmark Highlights (Zero Empirical Parameters)
 

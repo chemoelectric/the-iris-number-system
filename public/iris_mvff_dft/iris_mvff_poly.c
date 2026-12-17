@@ -9,74 +9,135 @@
  *   ./iris_mvff_poly --benchmark
  *   ./iris_mvff_poly <file.xyz> [--unpaired <k>] [--paired]
  *                    [--diffuse] [--forces] [--opt]
+ *                    [--opt-steps <n>] [--opt-out <out.xyz>]
  *                    [--maxent <T_K>]
  */
 
 #include "mvff_types.h"
+#include <ctype.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+static int eq_nocase(const char *a, const char *b) {
+    int i;
+    int same;
+    i = 0;
+    same = 1;
+    while (same && (a[i] != '\0' || b[i] != '\0')) {
+        int ca;
+        int cb;
+        ca = tolower((unsigned char)a[i]);
+        cb = tolower((unsigned char)b[i]);
+        if (ca != cb) {
+            same = 0;
+        }
+        i = i + 1;
+    }
+    return same;
+}
+
 static int elem_to_z(const char *sym) {
+    static const char *names[8] = {
+        "H", "He", "Li", "C", "N", "O", "F", "Ne"
+    };
+    static const int zvals[8] = {1, 2, 3, 6, 7, 8, 9, 10};
+    int i;
     int z;
     z = 0;
-    if (strcmp(sym, "H") == 0) {
-        z = 1;
-    } else if (strcmp(sym, "He") == 0) {
-        z = 2;
-    } else if (strcmp(sym, "Li") == 0) {
-        z = 3;
-    } else if (strcmp(sym, "C") == 0) {
-        z = 6;
-    } else if (strcmp(sym, "N") == 0) {
-        z = 7;
-    } else if (strcmp(sym, "O") == 0) {
-        z = 8;
-    } else if (strcmp(sym, "F") == 0) {
-        z = 9;
-    } else if (strcmp(sym, "Ne") == 0) {
-        z = 10;
+    i = 0;
+    while (i < 8 && z == 0) {
+        if (eq_nocase(sym, names[i])) {
+            z = zvals[i];
+        }
+        i = i + 1;
+    }
+    if (z == 0 && isdigit((unsigned char)sym[0])) {
+        int num;
+        num = atoi(sym);
+        i = 0;
+        while (i < 8 && z == 0) {
+            if (num == zvals[i]) {
+                z = num;
+            }
+            i = i + 1;
+        }
     }
     return z;
+}
+
+static const char *z_to_elem(int z) {
+    static const char *names[8] = {
+        "H", "He", "Li", "C", "N", "O", "F", "Ne"
+    };
+    static const int zvals[8] = {1, 2, 3, 6, 7, 8, 9, 10};
+    const char *res;
+    int i;
+    res = "?";
+    i = 0;
+    while (i < 8) {
+        if (zvals[i] == z) {
+            res = names[i];
+        }
+        i = i + 1;
+    }
+    return res;
+}
+
+static void skip_rest_of_line(FILE *fp) {
+    int ch;
+    ch = fgetc(fp);
+    while (ch != '\n' && ch != EOF) {
+        ch = fgetc(fp);
+    }
 }
 
 static int read_xyz_file(const char *path, MvffMol *mol) {
     FILE *fp;
     int ok;
     int nat;
-    char line[256];
     int i;
     ok = 0;
     memset(mol, 0, sizeof(*mol));
     fp = fopen(path, "r");
-    if (fp != NULL) {
+    if (fp == NULL) {
+        printf("Error: could not open XYZ file '%s'\n", path);
+    } else {
         if (fscanf(fp, "%d", &nat) == 1 && nat > 0
             && nat <= MVFF_MAX_ATOMS) {
-            fgets(line, sizeof(line), fp);
-            fgets(line, sizeof(line), fp);
+            skip_rest_of_line(fp);
+            skip_rest_of_line(fp);
             mol->natoms = nat;
             ok = 1;
             i = 0;
             while (i < nat && ok) {
-                char sym[8];
+                char sym[16];
                 double ax;
                 double ay;
                 double az;
-                if (fscanf(fp, "%7s %lf %lf %lf",
+                if (fscanf(fp, "%15s %lf %lf %lf",
                            sym, &ax, &ay, &az) == 4) {
                     mol->atoms[i].z_nuc = elem_to_z(sym);
                     mol->atoms[i].x = ax * MVFF_BOHR_PER_ANG;
                     mol->atoms[i].y = ay * MVFF_BOHR_PER_ANG;
                     mol->atoms[i].z = az * MVFF_BOHR_PER_ANG;
                     if (mol->atoms[i].z_nuc == 0) {
+                        printf("Error: unsupported element '%s' "
+                               "(supported: H,He,Li,C,N,O,F,Ne)\n",
+                               sym);
                         ok = 0;
                     }
                 } else {
+                    printf("Error: malformed atom line %d in '%s'\n",
+                           i + 1, path);
                     ok = 0;
                 }
                 i = i + 1;
             }
+        } else {
+            printf("Error: invalid atom count in '%s' (1..%d)\n",
+                   path, MVFF_MAX_ATOMS);
         }
         fclose(fp);
     }
@@ -115,13 +176,43 @@ static double eval_mol_uft_energy(
     return r.e_tot;
 }
 
-static void shift_atom_coord(MvffAtom *at, int d, double delta) {
-    if (d == 0) {
-        at->x = at->x + delta;
-    } else if (d == 1) {
-        at->y = at->y + delta;
-    } else {
-        at->z = at->z + delta;
+static int find_heaviest_atom(const MvffMol *mol) {
+    int best;
+    int best_z;
+    int a;
+    best = 0;
+    best_z = -1;
+    a = 0;
+    while (a < mol->natoms) {
+        if (mol->atoms[a].z_nuc > best_z) {
+            best_z = mol->atoms[a].z_nuc;
+            best = a;
+        }
+        a = a + 1;
+    }
+    return best;
+}
+
+static void eval_atom_force(
+    const MvffMol *base, const double *q_base, MvffMol *work,
+    int atom_a, int n_up, int n_dn, int force_paired,
+    double f_out[3])
+{
+    double h;
+    int d;
+    h = 5.0e-3;
+    d = 0;
+    while (d < 3) {
+        MvffResult rp;
+        MvffResult rm;
+        mvff_update_atom_shift(base, q_base, atom_a, d, h, work);
+        mvff_solve_uft(work, n_up, n_dn, 0, force_paired,
+                       &rp, NULL, NULL);
+        mvff_update_atom_shift(base, q_base, atom_a, d, -h, work);
+        mvff_solve_uft(work, n_up, n_dn, 0, force_paired,
+                       &rm, NULL, NULL);
+        f_out[d] = -(rp.e_tot - rm.e_tot) / (2.0 * h);
+        d = d + 1;
     }
 }
 
@@ -129,37 +220,64 @@ static double compute_uft_forces(
     const MvffMol *mol, int n_up, int n_dn, int add_diff,
     int force_paired, double forces[MVFF_MAX_ATOMS][3])
 {
-    double h;
     double max_f;
     int a;
     int d;
-    h = 5.0e-3;
     max_f = 0.0;
     a = 0;
     while (a < mol->natoms) {
-        d = 0;
-        while (d < 3) {
-            MvffMol mp;
-            MvffMol mm;
-            double ep;
-            double em;
-            double f;
-            mp = *mol;
-            mm = *mol;
-            shift_atom_coord(&mp.atoms[a], d, h);
-            shift_atom_coord(&mm.atoms[a], d, -h);
-            ep = eval_mol_uft_energy(&mp, n_up, n_dn, add_diff,
-                                     0, force_paired, NULL);
-            em = eval_mol_uft_energy(&mm, n_up, n_dn, add_diff,
-                                     0, force_paired, NULL);
-            f = -(ep - em) / (2.0 * h);
-            forces[a][d] = f;
-            if (fabs(f) > max_f) {
-                max_f = fabs(f);
-            }
-            d = d + 1;
-        }
+        forces[a][0] = 0.0;
+        forces[a][1] = 0.0;
+        forces[a][2] = 0.0;
         a = a + 1;
+    }
+    if (mol->natoms >= 2) {
+        MvffMol base;
+        MvffMol work;
+        double *q_base;
+        int skip_a;
+        double sum_f[3];
+        memset(&base, 0, sizeof(base));
+        base.natoms = mol->natoms;
+        memcpy(base.atoms, mol->atoms,
+               (size_t)mol->natoms * sizeof(MvffAtom));
+        mvff_init_mol(&base, add_diff, NULL);
+        mvff_alloc_mol_clone(&base, &work);
+        q_base = (double *)calloc(
+            (size_t)base.nbf * (size_t)base.nbf, sizeof(double));
+        mvff_compute_qscr(&base, q_base);
+        skip_a = find_heaviest_atom(&base);
+        sum_f[0] = 0.0;
+        sum_f[1] = 0.0;
+        sum_f[2] = 0.0;
+        a = 0;
+        while (a < base.natoms) {
+            if (a != skip_a) {
+                eval_atom_force(&base, q_base, &work, a, n_up, n_dn,
+                                force_paired, forces[a]);
+                sum_f[0] = sum_f[0] + forces[a][0];
+                sum_f[1] = sum_f[1] + forces[a][1];
+                sum_f[2] = sum_f[2] + forces[a][2];
+            }
+            a = a + 1;
+        }
+        forces[skip_a][0] = -sum_f[0];
+        forces[skip_a][1] = -sum_f[1];
+        forces[skip_a][2] = -sum_f[2];
+        a = 0;
+        while (a < base.natoms) {
+            d = 0;
+            while (d < 3) {
+                if (fabs(forces[a][d]) > max_f) {
+                    max_f = fabs(forces[a][d]);
+                }
+                d = d + 1;
+            }
+            a = a + 1;
+        }
+        free(q_base);
+        mvff_free_mol(&work);
+        mvff_free_mol(&base);
     }
     return max_f;
 }
@@ -234,31 +352,70 @@ static void record_step_dx(
     }
 }
 
-static void optimize_geometry(
+static int line_search_step(
+    const MvffMol *mol, double forces[MVFF_MAX_ATOMS][3],
+    int n_up, int n_dn, int add_diff, int force_paired,
+    double e_cur, double sc_init,
+    MvffMol *best_mol, double *e_out, double *sc_out)
+{
+    double sc;
+    int ls;
+    int ok;
+    sc = sc_init;
+    ls = 0;
+    ok = 0;
+    while (ls < 5 && !ok) {
+        MvffMol trial;
+        double e_try;
+        apply_force_step(mol, forces, sc, &trial);
+        e_try = eval_mol_uft_energy(&trial, n_up, n_dn, add_diff,
+                                    0, force_paired, NULL);
+        if (e_try < e_cur) {
+            *best_mol = trial;
+            *e_out = e_try;
+            *sc_out = sc;
+            ok = 1;
+        } else {
+            sc = 0.4 * sc;
+        }
+        ls = ls + 1;
+    }
+    return ok;
+}
+
+static int optimize_geometry(
     MvffMol *mol, int n_up, int n_dn, int add_diff,
-    int force_paired, int max_steps)
+    int force_paired, int max_steps, int verbose)
 {
     double forces[MVFF_MAX_ATOMS][3];
     double f_prev[MVFF_MAX_ATOMS][3];
     double dx[MVFF_MAX_ATOMS][3];
     double step;
     double e_cur;
+    double max_f;
     int has_prev;
+    int conv;
     int it;
     step = 1.0;
     has_prev = 0;
+    conv = 0;
+    max_f = 0.0;
     e_cur = eval_mol_uft_energy(mol, n_up, n_dn, add_diff,
                                 0, force_paired, NULL);
     it = 0;
-    while (it < max_steps) {
-        double max_f;
+    while (it < max_steps && !conv) {
         max_f = compute_uft_forces(mol, n_up, n_dn, add_diff,
                                    force_paired, forces);
+        if (verbose) {
+            printf("  opt step %2d: E_UFT = %.8f Ha  "
+                   "max|F| = %.5f Ha/a0\n", it, e_cur, max_f);
+        }
         if (max_f < 1.5e-3) {
-            it = max_steps;
+            conv = 1;
         } else {
-            MvffMol trial;
-            double e_try;
+            MvffMol next_mol;
+            double e_next;
+            double sc_used;
             double sc;
             if (has_prev) {
                 step = calc_bb_step(mol->natoms, dx, forces,
@@ -268,21 +425,31 @@ static void optimize_geometry(
             if (sc * max_f > 0.12) {
                 sc = 0.12 / max_f;
             }
-            apply_force_step(mol, forces, sc, &trial);
-            e_try = eval_mol_uft_energy(&trial, n_up, n_dn, add_diff,
-                                        0, force_paired, NULL);
-            if (e_try < e_cur) {
-                record_step_dx(mol->natoms, forces, sc, dx, f_prev);
-                *mol = trial;
-                e_cur = e_try;
+            if (line_search_step(mol, forces, n_up, n_dn, add_diff,
+                                 force_paired, e_cur, sc,
+                                 &next_mol, &e_next, &sc_used)) {
+                record_step_dx(mol->natoms, forces, sc_used,
+                               dx, f_prev);
+                *mol = next_mol;
+                e_cur = e_next;
+                step = sc_used;
                 has_prev = 1;
             } else {
-                step = 0.4 * sc;
-                has_prev = 0;
+                conv = 1;
             }
         }
         it = it + 1;
     }
+    if (verbose) {
+        if (max_f < 1.5e-3) {
+            printf("  opt converged in %d step(s) "
+                   "(max|F| = %.5f Ha/a0)\n", it - 1, max_f);
+        } else {
+            printf("  opt stopped after %d step(s) "
+                   "(max|F| = %.5f Ha/a0)\n", it, max_f);
+        }
+    }
+    return (max_f < 1.5e-3) ? 1 : 0;
 }
 
 static double eval_atom_uft(int z_nuc, int n_up, int n_dn) {
@@ -395,7 +562,7 @@ static void bench_h2o_suite(void) {
     printf("\n=== 2. H2O Opt, Stretch & MaxEnt (6-31G**) ===\n");
     printf("O(5,3) + 2 H: E_UFT = %.6f Ha\n", e_at);
     make_h2o(&m_opt, 1.90, 96.0);
-    optimize_geometry(&m_opt, 5, 5, 0, 1, 16);
+    optimize_geometry(&m_opt, 5, 5, 0, 1, 16, 0);
     dx1 = m_opt.atoms[1].x - m_opt.atoms[0].x;
     dz1 = m_opt.atoms[1].z - m_opt.atoms[0].z;
     dx2 = m_opt.atoms[2].x - m_opt.atoms[0].x;
@@ -584,122 +751,288 @@ static void bench_water_dimer(void) {
     }
 }
 
-static void run_cli_xyz(
-    const char *path, int unpaired, int force_paired,
-    int add_diff, int do_forces, int do_opt, double maxent_t)
-{
-    MvffMol mol;
-    if (!read_xyz_file(path, &mol)) {
-        printf("Error: could not read XYZ file %s\n", path);
-    } else {
-        int ne;
-        int n_up;
-        int n_dn;
-        MvffResult res;
-        ne = total_electrons(&mol);
-        n_up = (ne + unpaired) / 2;
-        n_dn = ne - n_up;
-        if (do_opt) {
-            optimize_geometry(&mol, n_up, n_dn, add_diff,
-                              force_paired, 16);
-        }
-        eval_mol_uft_energy(&mol, n_up, n_dn, add_diff,
-                            (force_paired == 0) ? 1 : 0,
-                            force_paired, &res);
-        printf("XYZ: %s  (natoms=%d, N_+=%d, N_-=%d)\n",
-               path, mol.natoms, n_up, n_dn);
-        printf("  E_stat  = %.8f Ha\n", res.e_stat);
-        printf("  E_fluct = %.8f Ha\n", res.e_fluct);
-        printf("  E_UFT   = %.8f Ha\n", res.e_tot);
-        printf("  Dipole  = %.4f D  (%.4f, %.4f, %.4f)\n",
-               res.dip_mag, res.dip[0], res.dip[1], res.dip[2]);
-        if (do_forces) {
-            double forces[MVFF_MAX_ATOMS][3];
-            double mf;
-            int a;
-            mf = compute_uft_forces(&mol, n_up, n_dn, add_diff,
-                                    force_paired, forces);
-            printf("  Nuclear forces (Ha/a0, max=%.5f):\n", mf);
-            a = 0;
-            while (a < mol.natoms) {
-                printf("    atom %d (Z=%d): %+10.6f %+10.6f %+10.6f\n",
-                       a, mol.atoms[a].z_nuc,
-                       forces[a][0], forces[a][1], forces[a][2]);
-                a = a + 1;
-            }
-        }
-        if (maxent_t > 0.0 && mol.natoms >= 2) {
-            double e_lv[7];
-            MvffMaxEnt me;
-            int k;
-            k = 0;
-            while (k < 7) {
-                MvffMol mt;
-                double sc;
-                int a;
-                mt = mol;
-                sc = 1.0 + 0.03 * (double)(k - 3);
-                a = 0;
-                while (a < mt.natoms) {
-                    mt.atoms[a].x = mt.atoms[a].x * sc;
-                    mt.atoms[a].y = mt.atoms[a].y * sc;
-                    mt.atoms[a].z = mt.atoms[a].z * sc;
-                    a = a + 1;
-                }
-                e_lv[k] = eval_mol_uft_energy(&mt, n_up, n_dn, add_diff,
-                                              0, force_paired, NULL);
-                k = k + 1;
-            }
-            mvff_compute_maxent(7, e_lv, maxent_t, &me);
-            printf("  MaxEnt (T=%.2f K): Z=%.5f  <E>=%.6f Ha  "
-                   "S=%.4f cal/molK  Cv=%.4f cal/molK\n",
-                   me.temp_k, me.z_part, me.e_avg,
-                   me.s_ent * MVFF_HA_TO_KCAL * 1000.0,
-                   me.c_v * MVFF_HA_TO_KCAL * 1000.0);
-        }
-    }
-}
-
 typedef struct {
+    const char *xyz_path;
+    const char *opt_out;
+    int benchmark;
+    int show_help;
     int unpaired;
     int paired;
     int diff;
     int forces;
     int opt;
+    int opt_steps;
     double maxent_t;
+    int bad_arg;
 } CliOpts;
+
+static void print_usage(const char *prog) {
+    printf("Usage:\n");
+    printf("  %s --benchmark\n", prog);
+    printf("  %s <file.xyz> [options]\n", prog);
+    printf("Options (may appear before or after <file.xyz>):\n");
+    printf("  --unpaired <k>     excess parallel-helicity sheaths\n");
+    printf("  --paired           enforce equal spatial channels\n");
+    printf("  --diffuse          use 6-31+G(d,p) diffuse shells\n");
+    printf("  --forces           print Cartesian nuclear forces\n");
+    printf("  --opt              optimize Cartesian geometry\n");
+    printf("  --opt-steps <n>    max opt steps (default 20)\n");
+    printf("  --opt-out <file>   write optimized geometry (.xyz)\n");
+    printf("  --maxent <T_K>     MaxEnt thermodynamics at T (K)\n");
+    printf("  --help, -h         show this message\n");
+}
+
+static void print_opt_geometry(const MvffMol *mol) {
+    int a;
+    int b;
+    printf("  Optimized geometry (Angstrom):\n");
+    a = 0;
+    while (a < mol->natoms) {
+        printf("    %-2s  %11.6f  %11.6f  %11.6f\n",
+               z_to_elem(mol->atoms[a].z_nuc),
+               mol->atoms[a].x / MVFF_BOHR_PER_ANG,
+               mol->atoms[a].y / MVFF_BOHR_PER_ANG,
+               mol->atoms[a].z / MVFF_BOHR_PER_ANG);
+        a = a + 1;
+    }
+    printf("  Interatomic distances (< 2.0 A):\n");
+    a = 0;
+    while (a < mol->natoms) {
+        b = a + 1;
+        while (b < mol->natoms) {
+            double dx;
+            double dy;
+            double dz;
+            double r_ang;
+            dx = mol->atoms[a].x - mol->atoms[b].x;
+            dy = mol->atoms[a].y - mol->atoms[b].y;
+            dz = mol->atoms[a].z - mol->atoms[b].z;
+            r_ang = sqrt(dx * dx + dy * dy + dz * dz)
+                    / MVFF_BOHR_PER_ANG;
+            if (r_ang < 2.0) {
+                printf("    %s(%d)-%s(%d) = %.4f A (%.4f a0)\n",
+                       z_to_elem(mol->atoms[a].z_nuc), a,
+                       z_to_elem(mol->atoms[b].z_nuc), b,
+                       r_ang, r_ang * MVFF_BOHR_PER_ANG);
+            }
+            b = b + 1;
+        }
+        a = a + 1;
+    }
+}
+
+static void write_xyz_file(
+    const char *path, const MvffMol *mol, double e_tot)
+{
+    FILE *fp;
+    int a;
+    fp = fopen(path, "w");
+    if (fp == NULL) {
+        printf("Error: could not write XYZ file '%s'\n", path);
+    } else {
+        fprintf(fp, "%d\n", mol->natoms);
+        fprintf(fp, "Iris MV-FF optimized E_UFT = %.8f Ha\n", e_tot);
+        a = 0;
+        while (a < mol->natoms) {
+            fprintf(fp, "%-2s  %12.6f  %12.6f  %12.6f\n",
+                    z_to_elem(mol->atoms[a].z_nuc),
+                    mol->atoms[a].x / MVFF_BOHR_PER_ANG,
+                    mol->atoms[a].y / MVFF_BOHR_PER_ANG,
+                    mol->atoms[a].z / MVFF_BOHR_PER_ANG);
+            a = a + 1;
+        }
+        fclose(fp);
+        printf("  Wrote optimized geometry to %s\n", path);
+    }
+}
+
+static void print_cli_forces(
+    const MvffMol *mol, int n_up, int n_dn,
+    int add_diff, int force_paired)
+{
+    double forces[MVFF_MAX_ATOMS][3];
+    double mf;
+    int a;
+    mf = compute_uft_forces(mol, n_up, n_dn, add_diff,
+                            force_paired, forces);
+    printf("  Nuclear forces (Ha/a0, max=%.5f):\n", mf);
+    a = 0;
+    while (a < mol->natoms) {
+        printf("    atom %d (Z=%d): %+10.6f %+10.6f %+10.6f\n",
+               a, mol->atoms[a].z_nuc,
+               forces[a][0], forces[a][1], forces[a][2]);
+        a = a + 1;
+    }
+}
+
+static void print_cli_maxent(
+    const MvffMol *mol, int n_up, int n_dn,
+    int add_diff, int force_paired, double maxent_t)
+{
+    double e_lv[7];
+    MvffMaxEnt me;
+    int k;
+    k = 0;
+    while (k < 7) {
+        MvffMol mt;
+        double sc;
+        int a;
+        mt = *mol;
+        sc = 1.0 + 0.03 * (double)(k - 3);
+        a = 0;
+        while (a < mt.natoms) {
+            mt.atoms[a].x = mt.atoms[a].x * sc;
+            mt.atoms[a].y = mt.atoms[a].y * sc;
+            mt.atoms[a].z = mt.atoms[a].z * sc;
+            a = a + 1;
+        }
+        e_lv[k] = eval_mol_uft_energy(&mt, n_up, n_dn, add_diff,
+                                      0, force_paired, NULL);
+        k = k + 1;
+    }
+    mvff_compute_maxent(7, e_lv, maxent_t, &me);
+    printf("  MaxEnt (T=%.2f K): Z=%.5f  <E>=%.6f Ha  "
+           "S=%.4f cal/molK  Cv=%.4f cal/molK\n",
+           me.temp_k, me.z_part, me.e_avg,
+           me.s_ent * MVFF_HA_TO_KCAL * 1000.0,
+           me.c_v * MVFF_HA_TO_KCAL * 1000.0);
+}
+
+static int run_cli_xyz(const CliOpts *o) {
+    MvffMol mol;
+    int rc;
+    rc = 1;
+    if (read_xyz_file(o->xyz_path, &mol)) {
+        int nbf;
+        nbf = mvff_count_bf(&mol, o->diff);
+        if (nbf <= 0 || nbf > MVFF_MAX_BF) {
+            printf("Error: molecule requires %d basis functions "
+                   "(max %d)\n", nbf, MVFF_MAX_BF);
+        } else {
+            int ne;
+            int n_up;
+            int n_dn;
+            MvffResult res;
+            ne = total_electrons(&mol);
+            n_up = (ne + o->unpaired) / 2;
+            n_dn = ne - n_up;
+            printf("XYZ: %s  (natoms=%d, nbf=%d, N_+=%d, N_-=%d)\n",
+                   o->xyz_path, mol.natoms, nbf, n_up, n_dn);
+            if (o->opt) {
+                optimize_geometry(&mol, n_up, n_dn, o->diff,
+                                  o->paired, o->opt_steps, 1);
+            }
+            eval_mol_uft_energy(&mol, n_up, n_dn, o->diff,
+                                (o->paired == 0) ? 1 : 0,
+                                o->paired, &res);
+            printf("  E_stat  = %.8f Ha\n", res.e_stat);
+            printf("  E_fluct = %.8f Ha\n", res.e_fluct);
+            printf("  E_UFT   = %.8f Ha\n", res.e_tot);
+            printf("  Dipole  = %.4f D  (%.4f, %.4f, %.4f)\n",
+                   res.dip_mag, res.dip[0], res.dip[1], res.dip[2]);
+            if (o->opt) {
+                print_opt_geometry(&mol);
+                if (o->opt_out != NULL) {
+                    write_xyz_file(o->opt_out, &mol, res.e_tot);
+                }
+            }
+            if (o->forces) {
+                print_cli_forces(&mol, n_up, n_dn, o->diff, o->paired);
+            }
+            if (o->maxent_t > 0.0 && mol.natoms >= 2) {
+                print_cli_maxent(&mol, n_up, n_dn, o->diff,
+                                 o->paired, o->maxent_t);
+            }
+            rc = 0;
+        }
+    }
+    return rc;
+}
+
+static int parse_value_opt(
+    int argc, char **argv, int i, CliOpts *o)
+{
+    int adv;
+    adv = 0;
+    if (strcmp(argv[i], "--unpaired") == 0 && i + 1 < argc) {
+        o->unpaired = atoi(argv[i + 1]);
+        adv = 2;
+    } else if (strcmp(argv[i], "--maxent") == 0 && i + 1 < argc) {
+        o->maxent_t = atof(argv[i + 1]);
+        adv = 2;
+    } else if (strcmp(argv[i], "--opt-steps") == 0 && i + 1 < argc) {
+        o->opt_steps = atoi(argv[i + 1]);
+        if (o->opt_steps < 1) {
+            o->opt_steps = 1;
+        }
+        adv = 2;
+    } else if (strcmp(argv[i], "--opt-out") == 0 && i + 1 < argc) {
+        o->opt_out = argv[i + 1];
+        adv = 2;
+    }
+    return adv;
+}
+
+static int parse_flag_opt(const char *arg, CliOpts *o) {
+    int ok;
+    ok = 1;
+    if (strcmp(arg, "--benchmark") == 0) {
+        o->benchmark = 1;
+    } else if (strcmp(arg, "--help") == 0
+               || strcmp(arg, "-h") == 0) {
+        o->show_help = 1;
+    } else if (strcmp(arg, "--paired") == 0) {
+        o->paired = 1;
+    } else if (strcmp(arg, "--diffuse") == 0) {
+        o->diff = 1;
+    } else if (strcmp(arg, "--forces") == 0) {
+        o->forces = 1;
+    } else if (strcmp(arg, "--opt") == 0) {
+        o->opt = 1;
+    } else {
+        ok = 0;
+    }
+    return ok;
+}
 
 static void parse_cli_opts(int argc, char **argv, CliOpts *o) {
     int i;
     memset(o, 0, sizeof(*o));
-    i = 2;
-    while (i < argc) {
-        if (strcmp(argv[i], "--unpaired") == 0 && i + 1 < argc) {
-            o->unpaired = atoi(argv[i + 1]);
-            i = i + 2;
-        } else if (strcmp(argv[i], "--maxent") == 0 && i + 1 < argc) {
-            o->maxent_t = atof(argv[i + 1]);
-            i = i + 2;
-        } else {
-            if (strcmp(argv[i], "--paired") == 0) {
-                o->paired = 1;
-            } else if (strcmp(argv[i], "--diffuse") == 0) {
-                o->diff = 1;
-            } else if (strcmp(argv[i], "--forces") == 0) {
-                o->forces = 1;
-            } else if (strcmp(argv[i], "--opt") == 0) {
-                o->opt = 1;
-            }
+    o->opt_steps = 20;
+    i = 1;
+    while (i < argc && !o->bad_arg) {
+        int adv;
+        adv = parse_value_opt(argc, argv, i, o);
+        if (adv > 0) {
+            i = i + adv;
+        } else if (parse_flag_opt(argv[i], o)) {
             i = i + 1;
+        } else if (argv[i][0] == '-') {
+            printf("Error: unknown or incomplete option '%s'\n",
+                   argv[i]);
+            o->bad_arg = 1;
+        } else if (o->xyz_path == NULL) {
+            o->xyz_path = argv[i];
+            i = i + 1;
+        } else {
+            printf("Error: unexpected extra argument '%s'\n", argv[i]);
+            o->bad_arg = 1;
         }
     }
 }
 
 int main(int argc, char **argv) {
+    CliOpts o;
     int rc;
     setvbuf(stdout, NULL, _IONBF, 0);
     rc = 0;
-    if (argc < 2 || strcmp(argv[1], "--benchmark") == 0) {
+    parse_cli_opts(argc, argv, &o);
+    if (o.bad_arg) {
+        print_usage(argv[0]);
+        rc = 1;
+    } else if (o.show_help) {
+        print_usage(argv[0]);
+    } else if (argc < 2 || o.benchmark) {
         printf("Iris Pure Unified Field Theory (D F = J) + MaxEnt\n");
         printf("Polyatomic MV-FF Benchmark Suite\n");
         bench_n2_triple();
@@ -707,11 +1040,12 @@ int main(int argc, char **argv) {
         bench_o2_magnetic();
         bench_ch4_atom();
         bench_water_dimer();
+    } else if (o.xyz_path != NULL) {
+        rc = run_cli_xyz(&o);
     } else {
-        CliOpts o;
-        parse_cli_opts(argc, argv, &o);
-        run_cli_xyz(argv[1], o.unpaired, o.paired, o.diff,
-                    o.forces, o.opt, o.maxent_t);
+        printf("Error: missing <file.xyz> input\n");
+        print_usage(argv[0]);
+        rc = 1;
     }
     return rc;
 }

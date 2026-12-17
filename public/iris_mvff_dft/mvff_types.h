@@ -81,8 +81,14 @@ double mvff_eri_prim(
     double b, const double cb[3], const int lb[3],
     double c, const double cc[3], const int lc[3],
     double d, const double cd[3], const int ld[3]);
+int mvff_count_bf(const MvffMol *mol, int add_diffuse);
 void mvff_init_mol(MvffMol *mol, int add_diffuse,
                    const int *is_ghost);
+void mvff_alloc_mol_clone(const MvffMol *base, MvffMol *dst);
+void mvff_compute_qscr(const MvffMol *mol, double *q_scr);
+void mvff_update_atom_shift(
+    const MvffMol *base, const double *q_base,
+    int atom_a, int axis, double delta, MvffMol *dst);
 void mvff_free_mol(MvffMol *mol);
 double mvff_nuc_rep(const MvffMol *mol);
 
