@@ -103,6 +103,10 @@ static void boys_table(int m_max, double t_val, double *out) {
     }
 }
 
+void mvff_boys_table(int m_max, double t_val, double *out) {
+    boys_table(m_max, t_val, out);
+}
+
 static double ov1d(int l1, int l2, double pa, double pb, double g) {
     double mat[6][6];
     double inv2g;

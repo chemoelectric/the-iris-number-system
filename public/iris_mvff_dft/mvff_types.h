@@ -76,6 +76,7 @@ typedef struct {
 } MvffMaxEnt;
 
 /* mvff_integrals.c: 3D Euclidean Gaussian calculus integrals */
+void mvff_boys_table(int m_max, double t_val, double *out);
 double mvff_eri_prim(
     double a, const double ca[3], const int la[3],
     double b, const double cb[3], const int lb[3],
@@ -118,5 +119,13 @@ double mvff_o2_magnetic_dss(
 void mvff_compute_maxent(
     int n_states, const double *energies, double temp_k,
     MvffMaxEnt *out);
+
+/* mvff_cube.c: Gaussian .cube export for density, ESP, and |E| */
+int mvff_write_cubes(
+    const MvffMol *mol, int n_up, int n_dn,
+    const double *c_up, const double *c_dn, double e_tot,
+    double step_bohr, double pad_bohr,
+    const char *dens_path, const char *esp_path,
+    const char *efield_path);
 
 #endif

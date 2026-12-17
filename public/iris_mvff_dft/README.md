@@ -21,18 +21,21 @@ a 3D Becke spherical quadrature grid) and Restricted Hartree-Fock (RHF).
    - `LiH` polar bond breaking and dipole turnaround (`6-31G**`)
 
 2. `iris_mvff_poly` (`iris_mvff_poly.c`, `mvff_integrals.c`,
-   `mvff_scf.c`, `mvff_uft.c`, `mvff_types.h`):
-   General 3D polyatomic, open-shell paramagnetic, nuclear-force, and
-   finite-temperature Jaynesian MaxEnt engine for elements H-Ne with
-   contracted `6-31G(d,p)` and `6-31+G(d,p)` basis sets, analytical
-   Obara-Saika integrals, neutral-atom SAD initial guess with bipartite
-   helicity coloring, dual-channel DIIS, exact Jaynesian MaxEnt
-   direct-contact pair distribution `P_2^|| = rho_s rho_s - Gamma_s^2`,
-   classical Maxwell Casimir-Polder coupled-oscillator fluctuation
-   energy `E_fluct`, corresponding-sheath unpaired extractor, 3D
-   Heaviside-Maxwell Biot-Savart magnetic dipolar splitting `D_SS`,
-   Barzilai-Borwein Cartesian nuclear-force geometry optimization, and
-   discrete MaxEnt thermodynamics (`Z`, `<E>`, `F`, `S`, `C_V`).
+   `mvff_scf.c`, `mvff_uft.c`, `mvff_cube.c`, `mvff_types.h`):
+   General 3D polyatomic, open-shell paramagnetic, nuclear-force,
+   Gaussian `.cube` volumetric export, and finite-temperature Jaynesian
+   MaxEnt engine for elements H-Ne with contracted `6-31G(d,p)` and
+   `6-31+G(d,p)` basis sets, analytical Obara-Saika integrals,
+   neutral-atom SAD initial guess with bipartite helicity coloring,
+   dual-channel DIIS, exact Jaynesian MaxEnt direct-contact pair
+   distribution `P_2^|| = rho_s rho_s - Gamma_s^2`, classical Maxwell
+   Casimir-Polder coupled-oscillator fluctuation energy `E_fluct`,
+   corresponding-sheath unpaired extractor, 3D Heaviside-Maxwell
+   Biot-Savart magnetic dipolar splitting `D_SS`, Barzilai-Borwein
+   Cartesian nuclear-force geometry optimization, Gaussian `.cube`
+   export (electron charge density, exact electrostatic potential, and
+   analytic electric field magnitude), and discrete MaxEnt
+   thermodynamics (`Z`, `<E>`, `F`, `S`, `C_V`).
 
 ## Build and Run
 
@@ -51,6 +54,7 @@ make
 ./iris_mvff_poly examples/h2o_distorted.xyz --paired --forces --maxent 298.15
 ./iris_mvff_poly examples/h2o_distorted.xyz --opt --show-coord
 ./iris_mvff_poly --opt examples/h2o_distorted.xyz --opt-out h2o_opt.xyz
+./iris_mvff_poly examples/ch4.xyz --paired --cube-dens ch4_dens.cube --cube-esp ch4_esp.cube --cube-efield ch4_ef.cube
 ```
 
 Options (may appear before or after `<file.xyz>`):
@@ -65,6 +69,14 @@ Options (may appear before or after `<file.xyz>`):
   line, and Angstrom coordinates) for the final (or relaxed) geometry
 - `--opt-out FILE`: write the optimized geometry to a standard `.xyz` file
 - `--maxent T`: compute discrete Jaynesian MaxEnt thermodynamics at `T` (K)
+- `--cube-dens FILE`: write 3D electron charge density `rho(r)` (`e/a0^3`)
+  in standard Gaussian `.cube` format (Bohr coordinates)
+- `--cube-esp FILE`: write 3D molecular electrostatic potential
+  `V_ESP(r)` (`Ha/e`) in standard Gaussian `.cube` format
+- `--cube-efield FILE`: write 3D analytic electric field magnitude
+  `|E(r)| = |-grad V_ESP(r)|` (`Ha/(e a0)`) in Gaussian `.cube` format
+- `--cube-step A0`: cube voxel spacing in Bohr (default `0.25`)
+- `--cube-pad A0`: cube bounding-box padding in Bohr (default `4.0`)
 - `--help`, `-h`: show usage summary
 
 ## Verified Benchmark Highlights (Zero Empirical Parameters)
