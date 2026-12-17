@@ -210,6 +210,7 @@ The inference engine operates strictly within the Counting-Iris number system:
 │   ├── wave_queens_8.adb        # Wave-mechanical 8-queens phase-locking engine in Ada 2022
 │   ├── grover_search_givens/    # Standalone Grover search Ada program using Givens rotations
 │   ├── iris_mvff_dft/           # Standalone pure-UFT + MaxEnt C99 MV-FF diatomic & polyatomic/forces/MaxEnt `.xyz` engine (H2+, H2, He2, LiH, N2, H2O, O2, CH4, (H2O)2)
+│   ├── iris_fractal_stats/      # Standalone C99 verification engine for Jaynes-Bretthorst fractal statistics (multiscale Bayesian ANOVA replacement, H-marginalized treatment inference, Thue-Morse & sampling schedules)
 │   ├── primality_test/          # Standalone vectorizable D primality engine (Baillie-PSW & Montgomery reduction)
 │   └── bezclip.mp               # MetaPost illustration of s-power Bézier clipping
 ├── src/
