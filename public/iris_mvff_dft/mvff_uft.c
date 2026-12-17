@@ -757,7 +757,8 @@ static double run_uft_static(
     double e_cur;
     double e_old;
     n2 = (size_t)wk->n * (size_t)wk->n;
-    paired_same = (force_paired && wk->n_up == wk->n_dn) ? 1 : 0;
+    paired_same = ((force_paired || !break_sym)
+                   && wk->n_up == wk->n_dn) ? 1 : 0;
     uft_init_guess(mol, wk, break_sym, force_paired);
     alloc_dual_diis(n2, fu_h, fd_h, eu_h, ed_h);
     nh = 0;
