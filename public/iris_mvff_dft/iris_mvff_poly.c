@@ -9,8 +9,8 @@
  *   ./iris_mvff_poly --benchmark
  *   ./iris_mvff_poly <file.xyz> [--unpaired <k>] [--paired]
  *                    [--diffuse] [--forces] [--opt]
- *                    [--opt-steps <n>] [--opt-out <out.xyz>]
- *                    [--maxent <T_K>]
+ *                    [--opt-steps <n>] [--show-coord]
+ *                    [--opt-out <out.xyz>] [--maxent <T_K>]
  */
 
 #include "mvff_types.h"
@@ -762,6 +762,7 @@ typedef struct {
     int forces;
     int opt;
     int opt_steps;
+    int show_coord;
     double maxent_t;
     int bad_arg;
 } CliOpts;
@@ -777,6 +778,7 @@ static void print_usage(const char *prog) {
     printf("  --forces           print Cartesian nuclear forces\n");
     printf("  --opt              optimize Cartesian geometry\n");
     printf("  --opt-steps <n>    max opt steps (default 20)\n");
+    printf("  --show-coord       print new .xyz file block\n");
     printf("  --opt-out <file>   write optimized geometry (.xyz)\n");
     printf("  --maxent <T_K>     MaxEnt thermodynamics at T (K)\n");
     printf("  --help, -h         show this message\n");
@@ -821,26 +823,32 @@ static void print_opt_geometry(const MvffMol *mol) {
     }
 }
 
+static void write_xyz_stream(
+    FILE *fp, const MvffMol *mol, double e_tot)
+{
+    int a;
+    fprintf(fp, "%d\n", mol->natoms);
+    fprintf(fp, "Iris MV-FF E_UFT = %.8f Ha\n", e_tot);
+    a = 0;
+    while (a < mol->natoms) {
+        fprintf(fp, "%-2s  %12.6f  %12.6f  %12.6f\n",
+                z_to_elem(mol->atoms[a].z_nuc),
+                mol->atoms[a].x / MVFF_BOHR_PER_ANG,
+                mol->atoms[a].y / MVFF_BOHR_PER_ANG,
+                mol->atoms[a].z / MVFF_BOHR_PER_ANG);
+        a = a + 1;
+    }
+}
+
 static void write_xyz_file(
     const char *path, const MvffMol *mol, double e_tot)
 {
     FILE *fp;
-    int a;
     fp = fopen(path, "w");
     if (fp == NULL) {
         printf("Error: could not write XYZ file '%s'\n", path);
     } else {
-        fprintf(fp, "%d\n", mol->natoms);
-        fprintf(fp, "Iris MV-FF optimized E_UFT = %.8f Ha\n", e_tot);
-        a = 0;
-        while (a < mol->natoms) {
-            fprintf(fp, "%-2s  %12.6f  %12.6f  %12.6f\n",
-                    z_to_elem(mol->atoms[a].z_nuc),
-                    mol->atoms[a].x / MVFF_BOHR_PER_ANG,
-                    mol->atoms[a].y / MVFF_BOHR_PER_ANG,
-                    mol->atoms[a].z / MVFF_BOHR_PER_ANG);
-            a = a + 1;
-        }
+        write_xyz_stream(fp, mol, e_tot);
         fclose(fp);
         printf("  Wrote optimized geometry to %s\n", path);
     }
@@ -936,6 +944,11 @@ static int run_cli_xyz(const CliOpts *o) {
                     write_xyz_file(o->opt_out, &mol, res.e_tot);
                 }
             }
+            if (o->show_coord) {
+                printf("--- XYZ ---\n");
+                write_xyz_stream(stdout, &mol, res.e_tot);
+                printf("--- END XYZ ---\n");
+            }
             if (o->forces) {
                 print_cli_forces(&mol, n_up, n_dn, o->diff, o->paired);
             }
@@ -989,6 +1002,8 @@ static int parse_flag_opt(const char *arg, CliOpts *o) {
         o->forces = 1;
     } else if (strcmp(arg, "--opt") == 0) {
         o->opt = 1;
+    } else if (strcmp(arg, "--show-coord") == 0) {
+        o->show_coord = 1;
     } else {
         ok = 0;
     }
