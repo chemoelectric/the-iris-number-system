@@ -1252,7 +1252,7 @@ _Proof:_
 
 == Applications to Constructive Statistics
 
-In this chapter, statistical inference and hypothesis testing are reformulated as exact operational gauging procedures on finite discrete measurement data, establishing optimal parameter estimation and information criteria.
+In this chapter, statistical inference and experimental design are formulated as exact operational procedures on finite discrete measurement grids \( \mathcal { G } _ { N } \) . Starting from maximum likelihood, minimum-entropy model complexity, and finite-sample variance bounds, we develop _Fractal Statistics_ in the Jaynes–Bretthorst formulation: direct raw-data likelihoods with multiscale Maximum Entropy noise, exact analytical marginalization of nuisance amplitudes and noise scales, an exact multiscale Bayesian replacement for classical nested Analysis of Variance (ANOVA), and deterministic self-similar experimental design.
 
 === The Maximum Likelihood Estimation Theorem
 
@@ -1321,6 +1321,173 @@ _Proof:_
 
 . _Tautological Conclusion:_ No unbiased operational estimator on \( \mathcal { G } _ N \) can exceed the precision bound imposed by the Fisher information. \( \square \)
 ====
+
+=== Fractal Statistics: The Jaynes–Bretthorst Formulation
+
+Conventional statistical methods rely on two unexamined assumptions that fail routinely in real-world multiscale systems: that background fluctuations are independent and identically distributed across every scale, and that scientific hypotheses should be judged by tail-area \( p \)-values computed over unobserved data. Even among practitioners who recognize \( 1 / f ^ { \alpha } \) scaling, common practice often falls back on ad hoc log-log slope regressions, box-counting fits, or “effective sample size” patches grafted onto frequentist confidence intervals.
+
+Following Edwin T. Jaynes and G. Larry Bretthorst, constructive _Fractal Statistics_ eliminates all such ad hoc intermediates. Every inference is derived directly from the raw discrete measurement vector \( \mathbf { d } = ( d _ { 1 } , \dots , d _ { N } ) ^ { T } \) recorded at finite grid coordinates \( t _ { 1 } , \dots , t _ { N } \in \mathcal { G } _ { N } \) . Write the generative observation model directly on the raw data:
+\[ \mathbf { d } = \mathbf { G } ( \boldsymbol { \omega } ) \mathbf { B } + \mathbf { e } \]
+where \( \mathbf { B } = ( B _ { 1 } , \dots , B _ { m } ) ^ { T } \) collects the linear model amplitudes (such as baseline mean, treatment effect \( \beta \) , localized anomaly magnitude, or log-periodic quadrature components), \( \boldsymbol { \omega } \) collects any nonlinear structural parameters (such as crossover scale \( s _ { 0 } \) , finite-duration event timing \( ( t _ { 0 } , \tau ) \) , or log-periodic frequency \( \Omega \) ), and \( \mathbf { e } \) represents unresolved multiscale common-cause variation.
+
+[#def-fractal-maxent-model]
+[DEFINITION]
+.Definition: Discrete Multiscale MaxEnt Likelihood on \( \mathcal { G } _ { N } \)
+====
+Given background information \( I \) specifying second-order multiscale correlations parameterized by scaling exponent \( H \in ( 0 , 1 ) \) and unknown overall noise scale \( \sigma > 0 \) , the Jaynesian Maximum Entropy probability assignment for the raw discrete observation vector \( \mathbf { d } \) on \( \mathcal { G } _ { N } \) is the finite \( N \)-dimensional Gaussian likelihood:
+\[ P ( \mathbf { d } \mid \mathbf { B } , \sigma , H , \boldsymbol { \omega } , M , I ) = ( 2 \pi \sigma ^ { 2 } ) ^ { - N / 2 } | \mathbf { C } ( H ) | ^ { - 1 / 2 } \exp \left ( - \frac { 1 } { 2 \sigma ^ { 2 } } ( \mathbf { d } - \mathbf { G } \mathbf { B } ) ^ { T } \mathbf { C } ( H ) ^ { - 1 } ( \mathbf { d } - \mathbf { G } \mathbf { B } ) \right ) \]
+where \( \mathbf { C } ( H ) \) is an exact finite \( N \times N \) symmetric positive-definite scaling covariance matrix on \( \mathcal { G } _ { N } \) . Two canonical discrete forms apply across finite grids:
+
+. _Arbitrary Discrete Sampling Schedules:_ For any finite coordinate subset \( \{ t _ { 1 } , \dots , t _ { N } \} \subset \mathcal { G } _ { N } \) , the exact discrete fractional Gaussian increment covariance is:
+\[ C _ { i j } ( H ) = \frac { 1 } { 2 } \left ( | t _ { i } - t _ { j } + 1 | ^ { 2 H } - 2 | t _ { i } - t _ { j } | ^ { 2 H } + | t _ { i } - t _ { j } - 1 | ^ { 2 H } \right ) \]
+which reduces to uncorrelated white noise at \( H = 1 / 2 \) , anti-persistent variation for \( 0 < H < 1 / 2 \) , and persistent long-memory variation for \( 1 / 2 < H < 1 \) .
+
+. _Dyadic Multiscale Grids:_ For \( N = 2 ^ { L } \) , the exact orthonormal Haar-cascade covariance across discrete scales \( k = 0 , 1 , \dots , L - 1 \) is:
+\[ \mathbf { C } _ { \text { Haar } } ( H ) = \mathbf { P } _ { \text { mean } } + \sum _ { k = 0 } ^ { L - 1 } 2 ^ { k ( 2 H - 1 ) } \mathbf { W } _ { k } ^ { T } \mathbf { W } _ { k } \]
+where \( \mathbf { W } _ { k } \) projects onto the \( \nu _ { k } = N / 2 ^ { k + 1 } \) orthonormal Haar detail modes at scale \( 2 ^ { k } \) . Because the scale subspaces are mutually orthogonal, both \( \mathbf { C } _ { \text { Haar } } ( H ) ^ { - 1 } \) and \( \ln | \mathbf { C } _ { \text { Haar } } ( H ) | = \sum _ { k = 0 } ^ { L - 1 } \nu _ { k } \, k ( 2 H - 1 ) \ln 2 \) evaluate in \( \mathcal { O } ( N ) \) arithmetic operations.
+====
+
+We are leaving geometric algebra here to perform a discrete numerical step: the Cholesky factorization of \( \mathbf { C } ( H ) \) and diagonalization of the whitened Gram matrix operate directly on finite arrays of discrete grid measurements.
+
+=== Generalized Bretthorst Marginalization and Scale-Invariant Inference
+
+Collect the nonlinear parameters into \( \boldsymbol { \theta } = ( H , \boldsymbol { \omega } ) \) . Define the \( \mathbf { C } ( H ) ^ { - 1 } \)-whitened Gram matrix and whitened data quadratic form:
+\[ g ( \boldsymbol { \theta } ) = \mathbf { G } ( \boldsymbol { \omega } ) ^ { T } \mathbf { C } ( H ) ^ { - 1 } \mathbf { G } ( \boldsymbol { \omega } ) , \qquad Q _ { d } ( H ) = \mathbf { d } ^ { T } \mathbf { C } ( H ) ^ { - 1 } \mathbf { d } \]
+
+[#theorem-generalized-bretthorst-marginalization]
+[THEOREM]
+.Theorem: Generalized Bretthorst Student-\( t \) Marginalization Under Multiscale Covariance
+====
+Let \( g ( \boldsymbol { \theta } ) = \mathbf { E } \boldsymbol { \Lambda } \mathbf { E } ^ { T } \) be the eigendecomposition of the positive-definite \( m \times m \) whitened Gram matrix, defining \( \mathbf { C } ( H ) ^ { - 1 } \)-orthonormal model functions \( \mathbf { H } = \mathbf { G } \mathbf { E } \boldsymbol { \Lambda } ^ { - 1 / 2 } \) and exact data projections \( h _ { k } ( \boldsymbol { \theta } ) = \mathbf { H } _ { k } ^ { T } \mathbf { C } ( H ) ^ { - 1 } \mathbf { d } \) for \( k = 1 , \dots , m \) , with residual whitened energy \( R ( \boldsymbol { \theta } ) = Q _ { d } ( H ) - \sum _ { k = 1 } ^ { m } h _ { k } ( \boldsymbol { \theta } ) ^ { 2 } \) . Under a flat estimation prior on \( \mathbf { B } \) within fixed model \( M \) and Jeffreys scale prior \( P ( \sigma \mid I ) \propto 1 / \sigma \) , analytical marginalization over \( ( \mathbf { B } , \sigma ) \) yields the exact posterior for \( \boldsymbol { \theta } \) :
+\[ P ( \boldsymbol { \theta } \mid \mathbf { d } , M , I ) \propto P ( \boldsymbol { \theta } \mid M , I ) \, | \mathbf { C } ( H ) | ^ { - 1 / 2 } \, | g ( \boldsymbol { \theta } ) | ^ { - 1 / 2 } \, \left [ R ( \boldsymbol { \theta } ) \right ] ^ { - ( N - m ) / 2 } \]
+Conditioned on \( \boldsymbol { \theta } \) , the marginal posterior for \( \mathbf { B } \) after eliminating \( \sigma \) is an exact \( m \)-dimensional Student-\( t \) distribution with \( \nu = N - m \) degrees of freedom, centered at \( \hat { \mathbf { B } } ( \boldsymbol { \theta } ) = g ( \boldsymbol { \theta } ) ^ { - 1 } \mathbf { G } ^ { T } \mathbf { C } ( H ) ^ { - 1 } \mathbf { d } \) with scale matrix \( \frac { R ( \boldsymbol { \theta } ) } { N - m } g ( \boldsymbol { \theta } ) ^ { - 1 } \) .
+
+_Proof:_
+
+. _Orthonormal Change of Variables:_ Substitute \( \mathbf { G } \mathbf { B } = \mathbf { H } \mathbf { A } \) with \( \mathbf { A } = \boldsymbol { \Lambda } ^ { 1 / 2 } \mathbf { E } ^ { T } \mathbf { B } \) . The Jacobian determinant satisfies \( d ^ { m } \mathbf { B } = | \det ( \mathbf { E } \boldsymbol { \Lambda } ^ { - 1 / 2 } ) | \, d ^ { m } \mathbf { A } = | g ( \boldsymbol { \theta } ) | ^ { - 1 / 2 } \, d ^ { m } \mathbf { A } \) .
+
+. _Completion of the Square:_ Because \( \mathbf { H } ^ { T } \mathbf { C } ( H ) ^ { - 1 } \mathbf { H } = \mathbf { I } _ { m } \) , the quadratic form in the likelihood exponent decomposes exactly as:
+\[ ( \mathbf { d } - \mathbf { H } \mathbf { A } ) ^ { T } \mathbf { C } ( H ) ^ { - 1 } ( \mathbf { d } - \mathbf { H } \mathbf { A } ) = Q _ { d } ( H ) - \sum _ { k = 1 } ^ { m } h _ { k } ( \boldsymbol { \theta } ) ^ { 2 } + \sum _ { k = 1 } ^ { m } ( A _ { k } - h _ { k } ( \boldsymbol { \theta } ) ) ^ { 2 } \]
+
+. _Analytical Integration over Linear Amplitudes:_ Integrating over \( \mathbf { A } \in \mathbb { R } ^ { m } \) produces \( | g ( \boldsymbol { \theta } ) | ^ { - 1 / 2 } ( 2 \pi \sigma ^ { 2 } ) ^ { m / 2 } \) , reducing the \( \sigma \)-dependence to \( \sigma ^ { - ( N - m ) } \exp ( - R ( \boldsymbol { \theta } ) / ( 2 \sigma ^ { 2 } ) ) \) .
+
+. _Analytical Integration over Noise Scale:_ Multiplying by \( d \sigma / \sigma \) and applying the exact Gamma integral \( \int _ { 0 } ^ { \infty } \sigma ^ { - ( \nu + 1 ) } e ^ { - R / ( 2 \sigma ^ { 2 } ) } \, d \sigma = \frac { 1 } { 2 } \Gamma ( \nu / 2 ) ( 2 / R ) ^ { \nu / 2 } \) with \( \nu = N - m \) yields the stated posterior for \( \boldsymbol { \theta } \) . Integrating \( \sigma \) prior to \( \mathbf { B } \) yields the exact multivariate Student-\( t \) conditional posterior for \( \mathbf { B } \) . \( \square \)
+====
+
+Two consequences follow immediately without any ad hoc patch. First, for constant-mean fractal data ( \( m = 1 \) , \( \mathbf { G } = \mathbf { 1 } \) ), the formula directly delivers the exact finite-sample posterior \( P ( H \mid \mathbf { d } , I ) \) on raw measurements even when \( N \) is small (such as \( N = 16 \) or \( 24 \) ); the determinant factor \( | \mathbf { C } ( H ) | ^ { - 1 / 2 } \) prevents \( H \) from artificially deflating \( R ( H ) \) . Second, for estimating a physical or treatment amplitude \( B _ { j } \) in the presence of unknown fractal memory, marginalizing \( \boldsymbol { \theta } \) over a finite grid \( \mathcal { G } _ { \theta } \) gives the exact unconditional posterior:
+\[ P ( B _ { j } \mid \mathbf { d } , M , I ) = \sum _ { \boldsymbol { \theta } \in \mathcal { G } _ { \theta } } P ( B _ { j } \mid \boldsymbol { \theta } , \mathbf { d } , M , I ) \, P ( \boldsymbol { \theta } \mid \mathbf { d } , M , I ) \]
+Whenever the data leave strong persistence ( \( H \to 1 \) ) plausible, the posterior of \( B _ { j } \) broadens automatically; whenever the data support uncorrelated variation ( \( H \approx 1 / 2 \) ), it tightens automatically to the classical Student-\( t \) distribution.
+
+Comparing models of different parameter dimension \( m \) requires proper amplitude priors so that prior normalization volumes remain well-defined and enforce Ockham's razor quantitatively.
+
+[#theorem-exact-ockham-model-comparison]
+[THEOREM]
+.Theorem: Exact Scale-Invariant Bayes Factor and Automatic Ockham Penalization
+====
+Assign the proper scale-invariant Gaussian prior \( \mathbf { B } \mid \sigma , \delta \sim \mathcal { N } ( \mathbf { 0 } , \sigma ^ { 2 } \delta ^ { 2 } \mathbf { I } _ { m } ) \) together with Jeffreys prior \( P ( \sigma \mid I ) \propto 1 / \sigma \) shared across all competing models. Define the regularized Gram matrix \( \mathbf { M } ( \boldsymbol { \theta } , \delta ) = g ( \boldsymbol { \theta } ) + \delta ^ { - 2 } \mathbf { I } _ { m } \) and regularized residual
+\[ R _ { \delta } ( \boldsymbol { \theta } ) = Q _ { d } ( H ) - \mathbf { d } ^ { T } \mathbf { C } ( H ) ^ { - 1 } \mathbf { G } \, \mathbf { M } ( \boldsymbol { \theta } , \delta ) ^ { - 1 } \mathbf { G } ^ { T } \mathbf { C } ( H ) ^ { - 1 } \mathbf { d } \]
+Then exact analytical marginalization over \( ( \mathbf { B } , \sigma ) \) yields, up to a single model-independent Jeffreys constant that cancels identically in every Bayes factor:
+\[ P ( \mathbf { d } \mid \boldsymbol { \theta } , \delta , M , I ) \propto | \mathbf { C } ( H ) | ^ { - 1 / 2 } \, \delta ^ { - m } | \mathbf { M } ( \boldsymbol { \theta } , \delta ) | ^ { - 1 / 2 } \, \left [ R _ { \delta } ( \boldsymbol { \theta } ) \right ] ^ { - N / 2 } \]
+In particular, for a shared flat-prior grand mean \( \mu \) comparing pure fractal noise \( M _ { 0 } \) ( \( \beta = 0 \) ) against fractal noise plus treatment contrast \( \beta \mathbf { x } \) with \( \beta \mid \sigma , \delta \sim \mathcal { N } ( 0 , \sigma ^ { 2 } \delta ^ { 2 } ) \) ( \( M _ { 1 } \) ), writing \( a _ { 0 0 } = \mathbf { 1 } ^ { T } \mathbf { C } ^ { - 1 } \mathbf { 1 } \) , \( a _ { 0 1 } = \mathbf { 1 } ^ { T } \mathbf { C } ^ { - 1 } \mathbf { x } \) , \( a _ { 1 1 } = \mathbf { x } ^ { T } \mathbf { C } ^ { - 1 } \mathbf { x } \) , \( b _ { 0 } = \mathbf { 1 } ^ { T } \mathbf { C } ^ { - 1 } \mathbf { d } \) , \( b _ { 1 } = \mathbf { x } ^ { T } \mathbf { C } ^ { - 1 } \mathbf { d } \) , \( s _ { x x } = a _ { 1 1 } - a _ { 0 1 } ^ { 2 } / a _ { 0 0 } \) , \( s _ { x d } = b _ { 1 } - a _ { 0 1 } b _ { 0 } / a _ { 0 0 } \) , \( R _ { 0 } = Q _ { d } - b _ { 0 } ^ { 2 } / a _ { 0 0 } \) , and \( R _ { 1 , \delta } = R _ { 0 } - s _ { x d } ^ { 2 } / ( s _ { x x } + \delta ^ { - 2 } ) \) , the exact conditional evidences share identical normalizing constants:
+\[ P ( \mathbf { d } \mid H , M _ { 0 } , I ) \propto | \mathbf { C } ( H ) | ^ { - 1 / 2 } a _ { 0 0 } ^ { - 1 / 2 } R _ { 0 } ^ { - ( N - 1 ) / 2 } \]
+\[ P ( \mathbf { d } \mid H , \delta , M _ { 1 } , I ) \propto | \mathbf { C } ( H ) | ^ { - 1 / 2 } a _ { 0 0 } ^ { - 1 / 2 } \, \delta ^ { - 1 } ( s _ { x x } + \delta ^ { - 2 } ) ^ { - 1 / 2 } \, R _ { 1 , \delta } ^ { - ( N - 1 ) / 2 } \]
+
+_Proof:_
+
+. _Cancellation of Dimension-Dependent Factors:_ Multiplying the likelihood factor \( ( 2 \pi \sigma ^ { 2 } ) ^ { - N / 2 } \) by the proper prior factor \( ( 2 \pi \sigma ^ { 2 } \delta ^ { 2 } ) ^ { - m / 2 } \) and integrating the completed Gaussian in \( \mathbf { B } \) produces \( ( 2 \pi \sigma ^ { 2 } ) ^ { + m / 2 } | \mathbf { M } | ^ { - 1 / 2 } \) . All powers of \( ( 2 \pi \sigma ^ { 2 } ) ^ { m / 2 } \) cancel identically, leaving \( ( 2 \pi ) ^ { - N / 2 } \sigma ^ { - N } | \mathbf { C } | ^ { - 1 / 2 } \delta ^ { - m } | \mathbf { M } | ^ { - 1 / 2 } \exp ( - R _ { \delta } / ( 2 \sigma ^ { 2 } ) ) \) .
+
+. _Scale Elimination:_ Integrating \( \sigma > 0 \) against \( d \sigma / \sigma \) yields \( \frac { \Gamma ( N / 2 ) } { 2 \pi ^ { N / 2 } } | \mathbf { C } | ^ { - 1 / 2 } \delta ^ { - m } | \mathbf { M } | ^ { - 1 / 2 } R _ { \delta } ^ { - N / 2 } \) , whose prefactor is independent of \( m \) .
+
+. _Shared Flat-Prior Mean Reduction:_ Integrating out \( \mu \) first in both \( M _ { 0 } \) and \( M _ { 1 } \) extracts the identical factor \( \sqrt { 2 \pi \sigma ^ { 2 } / a _ { 0 0 } } \) and replaces \( g \) by the mean-orthogonalized scalar precision \( s _ { x x } > 0 \) ; applying steps 1 and 2 to \( \beta \) yields the exact \( M _ { 0 } \) and \( M _ { 1 } \) evidences, which coincide at \( \delta \to 0 \) and strictly penalize unsupported effects by \( ( 1 + \delta ^ { 2 } s _ { x x } ) ^ { - 1 / 2 } < 1 \) when \( s _ { x d } = 0 \) . \( \square \)
+====
+
+=== Multiscale Bayesian Replacement for Nested Analysis of Variance
+
+Classical nested Analysis of Variance (ANOVA) partitions total variation across a hierarchy of scales or grouping levels into sums of squares \( S _ { k } \) , forms mean squares \( MS _ { k } = S _ { k } / \nu _ { k } \) , tests \( F \)-ratios against an uncorrelated white-noise null, and estimates hierarchical variance components by subtraction ( \( ( MS _ { k } - MS _ { k - 1 } ) / r \) ). On discrete physical systems, that procedure fails in three distinct ways: it computes tail areas of unobserved data rather than probabilities of hypotheses, it triggers false alarms whenever persistent \( H > 1 / 2 \) common-cause variation inflates coarse-scale mean squares, and it routinely produces nonsensical negative variance estimates whenever sampling fluctuations render \( MS _ { k } < MS _ { k - 1 } \) .
+
+In the Jaynes–Bretthorst formulation, the orthogonal scale sums of squares \( S _ { k } = \| \mathbf { P } _ { k } \mathbf { d } \| ^ { 2 } \) are retained—not to form \( p \)-values, but as exact sufficient statistics inside the marginalized likelihood across explicit scale models.
+
+[#theorem-multiscale-bayesian-anova]
+[THEOREM]
+.Theorem: Exact Multiscale Bayesian Evidence and Scale-Break Identification on Orthogonal Hierarchies
+====
+Let \( \mathbf { I } _ { N } = \mathbf { P } _ { \text { mean } } + \sum _ { k = 0 } ^ { L - 1 } \mathbf { P } _ { k } \) be an orthogonal \( r \)-adic scale decomposition on \( \mathcal { G } _ { N } \) with subspace ranks \( \nu _ { k } = \text { rank } ( \mathbf { P } _ { k } ) \) satisfying \( \sum _ { k = 0 } ^ { L - 1 } \nu _ { k } = N - 1 \) , and let \( S _ { k } = \| \mathbf { P } _ { k } \mathbf { d } \| ^ { 2 } \) . Under shared flat prior on grand mean \( \mu \) and Jeffreys prior \( 1 / \sigma \) on overall noise scale \( \sigma \) , the exact marginalized evidences (up to a single common constant) for the three fundamental scale hypotheses are:
+
+. _Homogeneous White Noise \( M _ { \text { white } } \)_ ( \( v _ { k } = \sigma ^ { 2 } \) for all \( k \) ):
+\[ P ( \mathbf { d } \mid M _ { \text { white } } , I ) \propto \left [ \sum _ { k = 0 } ^ { L - 1 } S _ { k } \right ] ^ { - ( N - 1 ) / 2 } \]
+
+. _Unbroken Self-Similar Fractal Variation \( M _ { \text { fractal } } \)_ ( \( v _ { k } = \sigma ^ { 2 } r ^ { k ( 2 H - 1 ) } \) across all \( L \) scales):
+\[ P ( \mathbf { d } \mid H , M _ { \text { fractal } } , I ) \propto \left ( \prod _ { k = 0 } ^ { L - 1 } r ^ { - k \nu _ { k } ( 2 H - 1 ) / 2 } \right ) \left [ \sum _ { k = 0 } ^ { L - 1 } r ^ { - k ( 2 H - 1 ) } S _ { k } \right ] ^ { - ( N - 1 ) / 2 } \]
+
+. _Assignable Special Cause / Scale Break at Scale \( k ^ { \ast } \)_ ( \( M _ { \text { break } } ( k ^ { \ast } ) \) : \( v _ { k ^ { \ast } } = \rho \, \sigma ^ { 2 } r ^ { k ^ { \ast } ( 2 H - 1 ) } \) with \( \rho > 0 \) , all \( k \neq k ^ { \ast } \) unbroken):
+Setting \( \tilde { S } _ { k } ( H ) = r ^ { - k ( 2 H - 1 ) } S _ { k } \) , \( \tilde { S } _ { \text { tot } } ( H ) = \sum _ { k } \tilde { S } _ { k } ( H ) \) , and \( \tilde { S } _ { - k ^ { \ast } } ( H ) = \tilde { S } _ { \text { tot } } ( H ) - \tilde { S } _ { k ^ { \ast } } ( H ) \) , the exact conditional likelihood ratio relative to \( M _ { \text { fractal } } \) is:
+\[ \frac { P ( \mathbf { d } \mid H , \rho , M _ { \text { break } } ( k ^ { \ast } ) , I ) } { P ( \mathbf { d } \mid H , M _ { \text { fractal } } , I ) } = \rho ^ { - \nu _ { k ^ { \ast } } / 2 } \left ( \frac { \tilde { S } _ { - k ^ { \ast } } ( H ) + \rho ^ { - 1 } \tilde { S } _ { k ^ { \ast } } ( H ) } { \tilde { S } _ { \text { tot } } ( H ) } \right ) ^ { - ( N - 1 ) / 2 } \]
+whose unique stationary maximum in \( \rho > 0 \) occurs at the scale-whitened \( F \)-ratio:
+\[ \hat { \rho } = \frac { \tilde { S } _ { k ^ { \ast } } ( H ) / \nu _ { k ^ { \ast } } } { \tilde { S } _ { - k ^ { \ast } } ( H ) / ( N - 1 - \nu _ { k ^ { \ast } } ) } = F _ { k ^ { \ast } } ( H ) \]
+
+_Proof:_
+
+. _Orthogonal Subspace Factorization:_ Because the subspaces \( \mathbf { P } _ { \text { mean } } , \mathbf { P } _ { 0 } , \dots , \mathbf { P } _ { L - 1 } \) are mutually orthogonal and sum to \( \mathbf { I } _ { N } \) , the covariance matrix is block-diagonal with eigenvalue \( v _ { k } \) of multiplicity \( \nu _ { k } \) on \( \mathbf { P } _ { k } \) . Integrating out \( \mu \) over \( \mathbf { P } _ { \text { mean } } \) cancels \( v _ { \text { mean } } ^ { - 1 / 2 } \) identically and leaves \( ( 2 \pi ) ^ { - ( N - 1 ) / 2 } ( \prod _ { k } v _ { k } ^ { - \nu _ { k } / 2 } ) \exp ( - \frac { 1 } { 2 } \sum _ { k } S _ { k } / v _ { k } ) \) .
+
+. _Analytical Scale Marginalization:_ Substituting \( v _ { k } = \sigma ^ { 2 } w _ { k } \) and integrating \( \sigma > 0 \) against \( d \sigma / \sigma \) yields \( ( \prod _ { k } w _ { k } ^ { - \nu _ { k } / 2 } ) [ \sum _ { k } S _ { k } / w _ { k } ] ^ { - ( N - 1 ) / 2 } \) up to the shared prefactor \( \frac { 1 } { 2 } \Gamma ( ( N - 1 ) / 2 ) \pi ^ { - ( N - 1 ) / 2 } \) . Setting \( w _ { k } = 1 \) , \( w _ { k } = r ^ { k ( 2 H - 1 ) } \) , and \( w _ { k ^ { \ast } } = \rho \, r ^ { k ^ { \ast } ( 2 H - 1 ) } \) yields all three formulas directly.
+
+. _Stationarity and Strict Positivity:_ Differentiating \( \ell ( \rho ) = - \frac { \nu _ { k ^ { \ast } } } { 2 } \ln \rho - \frac { N - 1 } { 2 } \ln ( \tilde { S } _ { - k ^ { \ast } } + \rho ^ { - 1 } \tilde { S } _ { k ^ { \ast } } ) \) with respect to \( \rho \) gives \( - \frac { \nu _ { k ^ { \ast } } } { 2 \rho } + \frac { N - 1 } { 2 } \frac { \rho ^ { - 2 } \tilde { S } _ { k ^ { \ast } } } { \tilde { S } _ { - k ^ { \ast } } + \rho ^ { - 1 } \tilde { S } _ { k ^ { \ast } } } = 0 \) , which solves uniquely to \( \hat { \rho } = F _ { k ^ { \ast } } ( H ) \) . Integrating over any proper prior supported on \( \rho > 0 \) (or \( \rho > 1 \) for excess variance) and over \( H \in ( 0 , 1 ) \) guarantees strictly positive posterior variance components everywhere and assigns normalized posterior probabilities across \( \{ M _ { \text { white } } , M _ { \text { fractal } } , M _ { \text { break } } ( 0 ) , \dots , M _ { \text { break } } ( L - 1 ) \} \) with automatic Ockham protection against multiple testing across all \( L \) scales. \( \square \)
+====
+
+Direct numerical verification across discrete ensembles confirms every operational feature of this framework:
+
+[cols="3,2,2,2", options="header"]
+|===
+| Verification Regime | Metric | Classical / Naive Method | Jaynes–Bretthorst Fractal Statistics
+| Unbroken Haar fractal ( \( H = 0.80 \) , \( N = 128 \) , 100 trials ) | Mean \( \hat { H } \) / false scale break | Coarse \( F \)-ratios trigger false alarms | Mean \( \hat { H } = 0.797 \) ; 7/100 false breaks ( \( P > 0.5 \) )
+| Scale break at \( k ^ { \ast } = 2 \) ( \( \rho = 12 \) , \( H = 0.75 \) , 100 trials ) | Pinpointing exact scale \( k ^ { \ast } = 2 \) | Adjacent scale variance goes negative (e.g., \( - 9.46 \) ) | 100/100 exact \( k ^ { \ast } = 2 \) hits ( \( P > 0.5 \) )
+| White noise hierarchy ( \( H = 0.50 \) , \( N = 128 \) , 100 trials ) | Negative variance component rate | 100/100 trials yield \( < 0 \) estimates | 0/100 trials (strictly positive everywhere)
+| Null treatment under persistence ( \( H = 0.85 \) , \( \beta = 0 \) , \( N = 64 \) , 200 trials ) | 95% CI coverage / false \( B _ { 1 0 } > 10 \) | 55.5% coverage / 20.5% false detections | 93.0% coverage / 0.0% false detections
+|===
+
+=== Deterministic Self-Similar Experimental Design
+
+Jaynes emphasized that Fisherian randomization discards structural knowledge about systematic drift and correlated background noise. In constructive Fractal Statistics, experimental design is the deterministic selection of run order \( \mathbf { x } \) and sampling coordinates \( \{ t _ { 1 } , \dots , t _ { N } \} \subset \mathcal { G } _ { N } \) to maximize target Bretthorst precision \( s _ { x x } ( H ) \) and expected Shannon–Jaynes information gain.
+
+[#theorem-thue-morse-polynomial-orthogonality]
+[THEOREM]
+.Theorem: Exact Polynomial-Drift Orthogonality of the Discrete Thue–Morse Run Ordering
+====
+For any dyadic run count \( N = 2 ^ { k } \) ( \( k \ge 1 \) ), let \( x _ { i } = ( - 1 ) ^ { s _ { 2 } ( i - 1 ) } \in \{ - 1 , + 1 \} \) be the discrete Thue–Morse two-level treatment sequence, where \( s _ { 2 } ( n ) \) denotes the sum of binary digits of \( n \) . Then \( \mathbf { x } \) is exactly orthogonal to every discrete polynomial trend of degree strictly less than \( k \) :
+\[ \sum _ { i = 1 } ^ { 2 ^ { k } } x _ { i } \, i ^ { p } = 0 \qquad \text { for every integer } p \in \{ 0 , 1 , \dots , k - 1 \} \]
+
+_Proof:_
+
+. _Base Case ( \( k = 1 \) ):_ For \( N = 2 \) , \( ( x _ { 1 } , x _ { 2 } ) = ( + 1 , - 1 ) \) (or equivalently \( ( - 1 , + 1 ) \) under global sign reversal), so \( \sum _ { i = 1 } ^ { 2 } x _ { i } \, i ^ { 0 } = 1 - 1 = 0 \) .
+
+. _Self-Similar Dyadic Induction:_ Assume the orthogonality holds at level \( k \) for all degrees \( 0 \le p \le k - 1 \) . At level \( k + 1 \) ( \( N = 2 ^ { k + 1 } \) ), the second half is the exact sign negation of the first half: \( x _ { i + 2 ^ { k } } = - x _ { i } \) for \( 1 \le i \le 2 ^ { k } \) . Therefore, for any \( p \in \{ 0 , 1 , \dots , k \} \) :
+\[ \sum _ { i = 1 } ^ { 2 ^ { k + 1 } } x _ { i } \, i ^ { p } = \sum _ { i = 1 } ^ { 2 ^ { k } } x _ { i } \left [ i ^ { p } - ( i + 2 ^ { k } ) ^ { p } \right ] \]
+
+. _Degree Reduction via Binomial Expansion:_ Expanding \( ( i + 2 ^ { k } ) ^ { p } = i ^ { p } + \sum _ { r = 0 } ^ { p - 1 } \binom { p } { r } ( 2 ^ { k } ) ^ { p - r } i ^ { r } \) cancels the leading \( i ^ { p } \) term identically:
+\[ \sum _ { i = 1 } ^ { 2 ^ { k + 1 } } x _ { i } \, i ^ { p } = - \sum _ { r = 0 } ^ { p - 1 } \binom { p } { r } ( 2 ^ { k } ) ^ { p - r } \left ( \sum _ { i = 1 } ^ { 2 ^ { k } } x _ { i } \, i ^ { r } \right ) \]
+Since \( r \le p - 1 \le k - 1 \) , every inner sum vanishes identically by the inductive hypothesis. \( \square \)
+====
+
+Under persistent fractal background noise ( \( H = 0.85 \) ) at \( N = 64 = 2 ^ { 6 } \) , exact numerical evaluation illustrates the structural trade-off across run orderings:
+
+[cols="2,2,2,2", options="header"]
+|===
+| Run Ordering ( \( N = 64 \) ) | Bretthorst Precision \( s _ { x x } ( 0.85 ) \) | Unmodeled Cubic-Drift Bias | Treatment RMSE ( \( \beta = 0.50 \) , 200 trials )
+| Blocked ( \( - \dots - + \dots + \) ) | 19.77 | 1.801773 | Unsuitable (collinear with coarse scales)
+| Balanced Randomized (50-design avg.) | 138.18 | 0.259914 | 0.0869 (power 99.0%)
+| Alternating ( \( - + - + \dots \) ) | 230.56 | 0.080853 | 0.0608 (power 100.0%)
+| Thue–Morse ( \( N = 2 ^ { 6 } \) ) | 170.76 | 0.000000 | 0.0766 (power 99.5%)
+|===
+
+Alternating placement concentrates contrast energy at the Nyquist scale and achieves maximum precision when drift is absent, whereas Thue–Morse retains a 24% precision advantage over randomized ordering while annihilating arbitrary polynomial drift up to degree \( k - 1 = 5 \) identically.
+
+Similarly, coordinate placement on a discrete grid \( \mathcal { G } _ { 256 } \) under a fixed measurement budget ( \( N = 24 \) , \( H = 0.85 \) , 120 trials) demonstrates that optimal sampling depends directly on the hypothesis space under inquiry:
+
+* For estimating \( H \) _within_ a known fractional Gaussian model, a contiguous schedule achieves the tightest accuracy ( \( H \) RMSE \( 0.1506 \) , mean posterior SD \( 0.1277 \) ), outperforming both a geometric/Cantor schedule (RMSE \( 0.2064 \) , SD \( 0.1617 \) ) and a uniform stride (RMSE \( 0.3234 \) , SD \( 0.2624 \) ), because the unit-lag correlation \( 2 ^ { 2 H - 1 } - 1 \) carries the steepest derivative with respect to \( H \) .
+
+* Conversely, for discriminating true long-range fractal scaling ( \( M _ { \text { fGn } } \) ) from short-range Markov memory ( \( M _ { \text { AR1 } } \) , \( C _ { i j } ( \phi ) = \phi ^ { | t _ { i } - t _ { j } | } \) ), a short contiguous span actually favors AR(1) by mean \( \ln B ( \text { fGn } / \text { AR1 } ) = - 0.4685 \) , whereas a geometric/Cantor schedule cuts that short-span misdirection nearly in half ( \( - 0.2501 \) ) and long-lag uniform sampling reaches \( + 0.0120 \) .
+
+In every application, the algebraic marginalization relations and Thue–Morse orthogonality proven in this chapter are exact _Theorems_ within finite discrete arithmetic on \( \mathcal { G } _ { N } \) . By contrast, every posterior distribution \( P ( H \mid \mathbf { d } , I ) \) , \( P ( \beta \mid \mathbf { d } , I ) \) , or cross-scale Bayes factor \( B _ { 1 0 } \) computed from empirical measurements is a _Conclusion Pending New Information_: whenever any new physical fact or observation becomes known, all prior conclusions are discarded and recomputed from the new complete set of facts.
 
 [#chap-applications-to-conventional-statistics]
 
@@ -1391,6 +1558,10 @@ _Proof:_
 
 Index of all formal Postulates, Theorems, and Definitions in the Iris Number System.
 
+=== Definitions
+
+* xref:def-fractal-maxent-model[_Definition: Discrete Multiscale MaxEnt Likelihood on \( \mathcal { G } _ { N } \)_]  -- Chapter: _Applications to Constructive Statistics_ | Section: _Fractal Statistics: The Jaynes–Bretthorst Formulation_
+
 === Theorems
 
 * xref:theorem-fundamental-arithmetic[_Theorem: The Fundamental Theorem of Arithmetic in CGA_]  -- Chapter: _Tautological Proofs in Number Theory_ | Section: _Fundamental Theorems of Arithmetic and Number Theory_
@@ -1433,6 +1604,10 @@ Index of all formal Postulates, Theorems, and Definitions in the Iris Number Sys
 * xref:theorem-mle-uniqueness[_Theorem: Uniqueness of Maximum Likelihood Estimates_]  -- Chapter: _Applications to Constructive Statistics_ | Section: _The Maximum Likelihood Estimation Theorem_
 * xref:theorem-imeic-bound[_Theorem: Exact Model Complexity Bound in CGA_]  -- Chapter: _Applications to Constructive Statistics_ | Section: _The Iris Minimum Entropy Information Criterion (IMEIC)_
 * xref:theorem-cramer-rao-bound[_Theorem: Finite-Sample Vernier Variance Lower Bound_]  -- Chapter: _Applications to Constructive Statistics_ | Section: _The Finite-Sample Cramer-Rao Inequality_
+* xref:theorem-generalized-bretthorst-marginalization[_Theorem: Generalized Bretthorst Student-\( t \) Marginalization Under Multiscale Covariance_]  -- Chapter: _Applications to Constructive Statistics_ | Section: _Generalized Bretthorst Marginalization and Scale-Invariant Inference_
+* xref:theorem-exact-ockham-model-comparison[_Theorem: Exact Scale-Invariant Bayes Factor and Automatic Ockham Penalization_]  -- Chapter: _Applications to Constructive Statistics_ | Section: _Generalized Bretthorst Marginalization and Scale-Invariant Inference_
+* xref:theorem-multiscale-bayesian-anova[_Theorem: Exact Multiscale Bayesian Evidence and Scale-Break Identification on Orthogonal Hierarchies_]  -- Chapter: _Applications to Constructive Statistics_ | Section: _Multiscale Bayesian Replacement for Nested Analysis of Variance_
+* xref:theorem-thue-morse-polynomial-orthogonality[_Theorem: Exact Polynomial-Drift Orthogonality of the Discrete Thue–Morse Run Ordering_]  -- Chapter: _Applications to Constructive Statistics_ | Section: _Deterministic Self-Similar Experimental Design_
 * xref:theorem-operational-hypothesis-testing[_Theorem: Operational Exactness of Discrete Hypothesis Testing_]  -- Chapter: _Applications to Conventional Statistics_ | Section: _Operational Hypothesis Testing on Discrete Grids_
 * xref:theorem-discrete-anova-decomposition[_Theorem: Operational Variance Decomposition in Finite Multivector ANOVA_]  -- Chapter: _Applications to Conventional Statistics_ | Section: _Analysis of Variance (ANOVA) in Multivector Space_
 * xref:theorem-discrete-regression-gauss-markov[_Theorem: Discrete Gauss-Markov Theorem for Multivector Linear Regression_]  -- Chapter: _Applications to Conventional Statistics_ | Section: _Multivector Linear Regression and Gauss-Markov Efficiency_

@@ -9,8 +9,11 @@
  *   ./iris_mvff_poly --benchmark
  *   ./iris_mvff_poly <file.xyz> [--unpaired <k>] [--paired]
  *                    [--diffuse] [--forces] [--opt]
- *                    [--opt-steps <n>] [--opt-out <out.xyz>]
- *                    [--maxent <T_K>]
+ *                    [--opt-steps <n>] [--show-coord]
+ *                    [--opt-out <out.xyz>] [--maxent <T_K>]
+ *                    [--cube-dens <f>] [--cube-esp <f>]
+ *                    [--cube-efield <f>] [--cube-step <a0>]
+ *                    [--cube-pad <a0>]
  */
 
 #include "mvff_types.h"
@@ -754,6 +757,9 @@ static void bench_water_dimer(void) {
 typedef struct {
     const char *xyz_path;
     const char *opt_out;
+    const char *cube_dens;
+    const char *cube_esp;
+    const char *cube_efield;
     int benchmark;
     int show_help;
     int unpaired;
@@ -762,7 +768,10 @@ typedef struct {
     int forces;
     int opt;
     int opt_steps;
+    int show_coord;
     double maxent_t;
+    double cube_step;
+    double cube_pad;
     int bad_arg;
 } CliOpts;
 
@@ -771,15 +780,21 @@ static void print_usage(const char *prog) {
     printf("  %s --benchmark\n", prog);
     printf("  %s <file.xyz> [options]\n", prog);
     printf("Options (may appear before or after <file.xyz>):\n");
-    printf("  --unpaired <k>     excess parallel-helicity sheaths\n");
-    printf("  --paired           enforce equal spatial channels\n");
-    printf("  --diffuse          use 6-31+G(d,p) diffuse shells\n");
-    printf("  --forces           print Cartesian nuclear forces\n");
-    printf("  --opt              optimize Cartesian geometry\n");
-    printf("  --opt-steps <n>    max opt steps (default 20)\n");
-    printf("  --opt-out <file>   write optimized geometry (.xyz)\n");
-    printf("  --maxent <T_K>     MaxEnt thermodynamics at T (K)\n");
-    printf("  --help, -h         show this message\n");
+    printf("  --unpaired <k>      excess parallel-helicity sheaths\n");
+    printf("  --paired            enforce equal spatial channels\n");
+    printf("  --diffuse           use 6-31+G(d,p) diffuse shells\n");
+    printf("  --forces            print Cartesian nuclear forces\n");
+    printf("  --opt               optimize Cartesian geometry\n");
+    printf("  --opt-steps <n>     max opt steps (default 20)\n");
+    printf("  --show-coord        print new .xyz file block\n");
+    printf("  --opt-out <file>    write optimized geometry (.xyz)\n");
+    printf("  --maxent <T_K>      MaxEnt thermodynamics at T (K)\n");
+    printf("  --cube-dens <file>  write electron density (.cube)\n");
+    printf("  --cube-esp <file>   write electrostat. pot. (.cube)\n");
+    printf("  --cube-efield <f>   write |E| field cube (.cube)\n");
+    printf("  --cube-step <a0>    cube spacing in Bohr (def 0.25)\n");
+    printf("  --cube-pad <a0>     cube padding in Bohr (def 4.0)\n");
+    printf("  --help, -h          show this message\n");
 }
 
 static void print_opt_geometry(const MvffMol *mol) {
@@ -821,26 +836,32 @@ static void print_opt_geometry(const MvffMol *mol) {
     }
 }
 
+static void write_xyz_stream(
+    FILE *fp, const MvffMol *mol, double e_tot)
+{
+    int a;
+    fprintf(fp, "%d\n", mol->natoms);
+    fprintf(fp, "Iris MV-FF E_UFT = %.8f Ha\n", e_tot);
+    a = 0;
+    while (a < mol->natoms) {
+        fprintf(fp, "%-2s  %12.6f  %12.6f  %12.6f\n",
+                z_to_elem(mol->atoms[a].z_nuc),
+                mol->atoms[a].x / MVFF_BOHR_PER_ANG,
+                mol->atoms[a].y / MVFF_BOHR_PER_ANG,
+                mol->atoms[a].z / MVFF_BOHR_PER_ANG);
+        a = a + 1;
+    }
+}
+
 static void write_xyz_file(
     const char *path, const MvffMol *mol, double e_tot)
 {
     FILE *fp;
-    int a;
     fp = fopen(path, "w");
     if (fp == NULL) {
         printf("Error: could not write XYZ file '%s'\n", path);
     } else {
-        fprintf(fp, "%d\n", mol->natoms);
-        fprintf(fp, "Iris MV-FF optimized E_UFT = %.8f Ha\n", e_tot);
-        a = 0;
-        while (a < mol->natoms) {
-            fprintf(fp, "%-2s  %12.6f  %12.6f  %12.6f\n",
-                    z_to_elem(mol->atoms[a].z_nuc),
-                    mol->atoms[a].x / MVFF_BOHR_PER_ANG,
-                    mol->atoms[a].y / MVFF_BOHR_PER_ANG,
-                    mol->atoms[a].z / MVFF_BOHR_PER_ANG);
-            a = a + 1;
-        }
+        write_xyz_stream(fp, mol, e_tot);
         fclose(fp);
         printf("  Wrote optimized geometry to %s\n", path);
     }
@@ -898,6 +919,45 @@ static void print_cli_maxent(
            me.c_v * MVFF_HA_TO_KCAL * 1000.0);
 }
 
+static int solve_final_and_cubes(
+    const MvffMol *mol_in, int n_up, int n_dn,
+    const CliOpts *o, MvffResult *res_out)
+{
+    MvffMol m;
+    int want_cube;
+    int ok;
+    double *cu;
+    double *cd;
+    ok = 1;
+    want_cube = (o->cube_dens != NULL || o->cube_esp != NULL
+                 || o->cube_efield != NULL) ? 1 : 0;
+    memset(&m, 0, sizeof(m));
+    m.natoms = mol_in->natoms;
+    memcpy(m.atoms, mol_in->atoms,
+           (size_t)mol_in->natoms * sizeof(MvffAtom));
+    mvff_init_mol(&m, o->diff, NULL);
+    cu = NULL;
+    cd = NULL;
+    if (want_cube) {
+        cu = (double *)calloc(
+            (size_t)n_up * (size_t)m.nbf + 1, sizeof(double));
+        cd = (double *)calloc(
+            (size_t)n_dn * (size_t)m.nbf + 1, sizeof(double));
+    }
+    mvff_solve_uft(&m, n_up, n_dn, (o->paired == 0) ? 1 : 0,
+                   o->paired, res_out, cu, cd);
+    if (want_cube) {
+        ok = mvff_write_cubes(&m, n_up, n_dn, cu, cd, res_out->e_tot,
+                              o->cube_step, o->cube_pad,
+                              o->cube_dens, o->cube_esp,
+                              o->cube_efield);
+        free(cu);
+        free(cd);
+    }
+    mvff_free_mol(&m);
+    return ok;
+}
+
 static int run_cli_xyz(const CliOpts *o) {
     MvffMol mol;
     int rc;
@@ -912,6 +972,7 @@ static int run_cli_xyz(const CliOpts *o) {
             int ne;
             int n_up;
             int n_dn;
+            int cube_ok;
             MvffResult res;
             ne = total_electrons(&mol);
             n_up = (ne + o->unpaired) / 2;
@@ -922,9 +983,8 @@ static int run_cli_xyz(const CliOpts *o) {
                 optimize_geometry(&mol, n_up, n_dn, o->diff,
                                   o->paired, o->opt_steps, 1);
             }
-            eval_mol_uft_energy(&mol, n_up, n_dn, o->diff,
-                                (o->paired == 0) ? 1 : 0,
-                                o->paired, &res);
+            cube_ok = solve_final_and_cubes(&mol, n_up, n_dn,
+                                            o, &res);
             printf("  E_stat  = %.8f Ha\n", res.e_stat);
             printf("  E_fluct = %.8f Ha\n", res.e_fluct);
             printf("  E_UFT   = %.8f Ha\n", res.e_tot);
@@ -936,6 +996,11 @@ static int run_cli_xyz(const CliOpts *o) {
                     write_xyz_file(o->opt_out, &mol, res.e_tot);
                 }
             }
+            if (o->show_coord) {
+                printf("--- XYZ ---\n");
+                write_xyz_stream(stdout, &mol, res.e_tot);
+                printf("--- END XYZ ---\n");
+            }
             if (o->forces) {
                 print_cli_forces(&mol, n_up, n_dn, o->diff, o->paired);
             }
@@ -943,10 +1008,41 @@ static int run_cli_xyz(const CliOpts *o) {
                 print_cli_maxent(&mol, n_up, n_dn, o->diff,
                                  o->paired, o->maxent_t);
             }
-            rc = 0;
+            rc = cube_ok ? 0 : 1;
         }
     }
     return rc;
+}
+
+static int parse_cube_opt(
+    int argc, char **argv, int i, CliOpts *o)
+{
+    int adv;
+    adv = 0;
+    if (strcmp(argv[i], "--cube-dens") == 0 && i + 1 < argc) {
+        o->cube_dens = argv[i + 1];
+        adv = 2;
+    } else if (strcmp(argv[i], "--cube-esp") == 0 && i + 1 < argc) {
+        o->cube_esp = argv[i + 1];
+        adv = 2;
+    } else if (strcmp(argv[i], "--cube-efield") == 0
+               && i + 1 < argc) {
+        o->cube_efield = argv[i + 1];
+        adv = 2;
+    } else if (strcmp(argv[i], "--cube-step") == 0 && i + 1 < argc) {
+        o->cube_step = atof(argv[i + 1]);
+        if (o->cube_step < 0.05) {
+            o->cube_step = 0.05;
+        }
+        adv = 2;
+    } else if (strcmp(argv[i], "--cube-pad") == 0 && i + 1 < argc) {
+        o->cube_pad = atof(argv[i + 1]);
+        if (o->cube_pad < 0.5) {
+            o->cube_pad = 0.5;
+        }
+        adv = 2;
+    }
+    return adv;
 }
 
 static int parse_value_opt(
@@ -969,6 +1065,8 @@ static int parse_value_opt(
     } else if (strcmp(argv[i], "--opt-out") == 0 && i + 1 < argc) {
         o->opt_out = argv[i + 1];
         adv = 2;
+    } else {
+        adv = parse_cube_opt(argc, argv, i, o);
     }
     return adv;
 }
@@ -989,6 +1087,8 @@ static int parse_flag_opt(const char *arg, CliOpts *o) {
         o->forces = 1;
     } else if (strcmp(arg, "--opt") == 0) {
         o->opt = 1;
+    } else if (strcmp(arg, "--show-coord") == 0) {
+        o->show_coord = 1;
     } else {
         ok = 0;
     }
@@ -999,6 +1099,8 @@ static void parse_cli_opts(int argc, char **argv, CliOpts *o) {
     int i;
     memset(o, 0, sizeof(*o));
     o->opt_steps = 20;
+    o->cube_step = 0.25;
+    o->cube_pad = 4.0;
     i = 1;
     while (i < argc && !o->bad_arg) {
         int adv;
