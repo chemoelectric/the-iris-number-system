@@ -25,7 +25,7 @@ export async function exportCompleteWorkspaceZip(): Promise<void> {
     'numerals_and_taylors_theorem.adoc',
     'mathematics_of_proportions.adoc',
     'helical_mesh_paragraph_typesetting.adoc',
-    'newtons_gravitation_from_heaviside_maxwell.adoc',
+    'gravity-from-heaviside.adoc',
     'mres_numerical_analysis/mres_types.h',
     'mres_numerical_analysis/mres_types.c',
     'mres_numerical_analysis/mres_stiff_solver.h',
