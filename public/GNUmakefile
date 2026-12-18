@@ -34,6 +34,7 @@ PAPERS += zoom_lens_analysis
 PAPERS += numerals_and_taylors_theorem
 PAPERS += mathematics_of_proportions
 PAPERS += helical_mesh_paragraph_typesetting
+PAPERS += newtons_gravitation_from_heaviside_maxwell
 
 default: all
 all: $(addsuffix .pdf, $(VOLUMES)) $(addsuffix .pdf, $(PAPERS))
