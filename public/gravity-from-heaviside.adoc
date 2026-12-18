@@ -7,12 +7,12 @@ Newton’s inverse-square law of gravitation emerges directly in
 Heaviside’s 3-vector calculus from his form of Maxwell’s equations
 together with a single static constitutive relation for the
 electromagnetic medium. Combining the exact Heaviside–Maxwell
-stress-energy balance in an inhomogeneous medium ( \( \varepsilon =
-\varepsilon _ { 0 } n \) , \( \mu = \mu _ { 0 } n \) ) with the
+stress-energy balance in an inhomogeneous medium (\( \varepsilon =
+\varepsilon _ { 0 } n \), \( \mu = \mu _ { 0 } n \)) with the
 constitutive stiffening of the medium by localized electromagnetic
 energy density \( u = \rho _ { m } c ^ { 2 } \) yields \( \mathbf{g} ( r
 ) = - ( G M / r ^ { 2 } ) \hat{\mathbf{r}} \) and \( \mathbf{F} = m
-\mathbf{g} ( r ) \) , reproducing the equality of inertial and
+\mathbf{g} ( r ) \), reproducing the equality of inertial and
 gravitational mass and agreeing in the static case with Oliver
 Heaviside’s 1893 vector gravity equations.
 
@@ -20,15 +20,15 @@ Heaviside’s 1893 vector gravity equations.
 
 Start with Oliver Heaviside’s four macroscopic vector equations in an
 electromagnetic medium of local electric permittivity \( \varepsilon (
-\mathbf{r} ) \) and magnetic permeability \( \mu ( \mathbf{r} ) \) ,
-with source charge density \( \rho \) , current density \( \mathbf{J} \)
-, electric displacement \( \mathbf{D} = \varepsilon \mathbf{E} \) , and
-magnetic induction \( \mathbf{B} = \mu \mathbf{H} \) :footnote:[In
+\mathbf{r} ) \) and magnetic permeability \( \mu ( \mathbf{r} ) \),
+with source charge density \( \rho \), current density \( \mathbf{J} \)
+, electric displacement \( \mathbf{D} = \varepsilon \mathbf{E} \), and
+magnetic induction \( \mathbf{B} = \mu \mathbf{H} \):footnote:[In
 regions of low external interference—commonly but misleadingly called
 “free space”—the unperturbed baseline parameters are \( \varepsilon _ {
-0 } \) and \( \mu _ { 0 } \) , with baseline electromagnetic wave speed
-\( c = 1 / \sqrt{ \varepsilon _ { 0 } \mu _ { 0 } } \) . On a discrete
-multiscale grid \( \mathcal{G} _ { N } \) , the differential and
+0 } \) and \( \mu _ { 0 } \), with baseline electromagnetic wave speed
+\( c = 1 / \sqrt{ \varepsilon _ { 0 } \mu _ { 0 } } \). On a discrete
+multiscale grid \( \mathcal{G} _ { N } \), the differential and
 integral operators below represent their corresponding finite-difference
 and finite-volume operations.]
 
@@ -40,9 +40,9 @@ and finite-volume operations.]
 
 . \( \nabla \times \mathbf{H} = \mathbf{J} + \frac{ \partial \mathbf{D} }{ \partial t } \)
 
-For a time-independent medium ( \( \partial _ { t } \varepsilon = 0 \) ,
-\( \partial _ { t } \mu = 0 \) ), taking the dot product of equation (3)
-with \( \mathbf{H} \) and equation (4) with \( \mathbf{E} \) ,
+For a time-independent medium (\( \partial _ { t } \varepsilon = 0 \),
+\( \partial _ { t } \mu = 0 \)), taking the dot product of equation (3)
+with \( \mathbf{H} \) and equation (4) with \( \mathbf{E} \),
 subtracting, and applying Heaviside’s vector relation \( \nabla \cdot (
 \mathbf{E} \times \mathbf{H} ) = \mathbf{H} \cdot ( \nabla \times
 \mathbf{E} ) - \mathbf{E} \cdot ( \nabla \times \mathbf{H} ) \) yields
@@ -55,48 +55,28 @@ where the electromagnetic field energy density is
 \[ u = \frac{ 1 }{ 2 } \left( \mathbf{E} \cdot \mathbf{D} + \mathbf{H} \cdot \mathbf{B} \right) = \frac{ 1 }{ 2 } \left( \varepsilon | \mathbf{E} | ^ { 2 } + \mu | \mathbf{H} | ^ { 2 } \right) = \frac{ 1 }{ 2 } \left( \varepsilon | \mathbf{E} | ^ { 2 } + \frac{ 1 }{ \mu } | \mathbf{B} | ^ { 2 } \right) \]
 
 and the electromagnetic energy flux (Poynting vector) is \( \mathbf{S} =
-\mathbf{E} \times \mathbf{H} \) . In an unperturbed baseline region ( \(
-\varepsilon = \varepsilon _ { 0 } \) , \( \mu = \mu _ { 0 } \) ), these
+\mathbf{E} \times \mathbf{H} \). In an unperturbed baseline region (\(
+\varepsilon = \varepsilon _ { 0 } \), \( \mu = \mu _ { 0 } \)), these
 reduce to \( u = \frac{ 1 }{ 2 } ( \varepsilon _ { 0 } | \mathbf{E} | ^
 { 2 } + \frac{ 1 }{ \mu _ { 0 } } | \mathbf{B} | ^ { 2 } ) \) and \(
 \mathbf{S} = \frac{ 1 }{ \mu _ { 0 } } ( \mathbf{E} \times \mathbf{B} )
-\) .
+\).
 
 == Deriving Newton’s Inverse-Square Law from Maxwellian Stress Balance and Constitutive Stiffening
 
 Linear Maxwell equations in a uniform medium contain only \( \varepsilon
-_ { 0 } \) and \( \mu _ { 0 } \) ; they cannot by themselves determine
-Newton’s gravitational coupling constant \( G \) . The first two steps
+_ { 0 } \) and \( \mu _ { 0 } \); they cannot by themselves determine
+Newton’s gravitational coupling constant \( G \). The first two steps
 below follow strictly from Heaviside’s Maxwell equations alone; the
 third step introduces the single static constitutive
-postulate{empty}footnote:[Two physical facts underlie this postulate in
-the electromagnetic plenum itself (without attributing any grid or
-lattice structure to the plenum, since discrete grids represent methods
-of measurement rather than the physical architecture of the plenum): (1)
-_Unloaded top propagation speed of a finite-capacity plenum:_ a strictly
-linear medium whose wave speed never changes regardless of energy
-concentration assumes infinite capacity, whereas concentrating
-electromagnetic activity in a finite-capacity plenum loads it and slows
-local wave propagation below its unloaded baseline speed \( c \)
-(raising \( n > 1 \) ), which fixes the sign as strictly attractive by
-refraction; and (2) _Three-dimensional direct-contact static balance:_
-outside the energy concentration, conserving static contact balance
-across enclosing spherical surfaces of area \( 4 \pi r ^ { 2 } \) in
-Euclidean 3-space forces the strain gradient \( \nabla \ln n \) to fall
-off as \( 1 / r ^ { 2 } \) and \( \ln n \) itself to fall off as \( 1 /
-r \) (satisfying \( \nabla ^ { 2 } ( \ln n ) = 0 \) outside sources).
-Together with mass-energy proportionality \( \rho _ { m } = u / c ^ { 2
-} \) , these two facts determine the sign and spatial form of the
-constitutive relation, while the numerical value of the coupling
-constant \( G \) remains an empirical conclusion pending new
-information.] specifying how localized electromagnetic energy density
+postulate specifying how localized electromagnetic energy density
 modifies the medium’s permittivity and permeability.
 
 . _Electromagnetic Momentum Density and Equivalent Inertial Mass Density:_
-In the unperturbed baseline medium ( \( c ^ { 2 } = 1 / ( \mu _ { 0 }
-\varepsilon _ { 0 } ) \) ), a directed electromagnetic wave packet
-carries energy flux of magnitude \( | \mathbf{S} | = c u \) , radiation
-pressure \( P _ { \text{rad} } = u \) , and electromagnetic momentum
+In the unperturbed baseline medium (\( c ^ { 2 } = 1 / ( \mu _ { 0 }
+\varepsilon _ { 0 } ) \)), a directed electromagnetic wave packet
+carries energy flux of magnitude \( | \mathbf{S} | = c u \), radiation
+pressure \( P _ { \text{rad} } = u \), and electromagnetic momentum
 density
 
 +
@@ -107,14 +87,14 @@ Writing the momentum density of wave activity propagating at speed \( c
 \) as \( | \mathbf{p} _ { \text{EM} } | = \rho _ { m } c \) yields the
 equivalent inertial mass density and total inertial mass of any
 localized electromagnetic energy configuration of energy \( U = \int _ {
-V } u \, d V \) :
+V } u \, d V \):
 
 +
 \[ \rho _ { m } ( \mathbf{r} ) = \frac{ u ( \mathbf{r} ) }{ c ^ { 2 } } , \qquad M = \frac{ U }{ c ^ { 2 } } = \mu _ { 0 } \varepsilon _ { 0 } \int _ { V } u \, d V . \]
 
 . _Exact Heaviside–Maxwell Stress Tensor Divergence in an Inhomogeneous Medium:_
 Suppose the medium’s constitutive parameters vary in space according to
-a scalar refractive index \( n ( \mathbf{r} ) \ge 1 \) :
+a scalar refractive index \( n ( \mathbf{r} ) \ge 1 \):
 
 +
 \[ \varepsilon ( \mathbf{r} ) = \varepsilon _ { 0 } n ( \mathbf{r} ) , \qquad \mu ( \mathbf{r} ) = \mu _ { 0 } n ( \mathbf{r} ) , \]
@@ -122,7 +102,7 @@ a scalar refractive index \( n ( \mathbf{r} ) \ge 1 \) :
 +
 so that the local speed of electromagnetic influences becomes \( v (
 \mathbf{r} ) = 1 / \sqrt{ \varepsilon ( \mathbf{r} ) \mu ( \mathbf{r} )
-} = c / n ( \mathbf{r} ) \) , while the wave impedance \( Z _ { 0 } =
+} = c / n ( \mathbf{r} ) \), while the wave impedance \( Z _ { 0 } =
 \sqrt{ \mu ( \mathbf{r} ) / \varepsilon ( \mathbf{r} ) } = \sqrt{ \mu _
 { 0 } / \varepsilon _ { 0 } } \) remains uniform. Taking the vector
 products \( ( \nabla \times \mathbf{E} ) \times \mathbf{D} \) and \( (
@@ -141,7 +121,7 @@ where \( \mathbf{f} _ { L } = \rho \mathbf{E} + \mathbf{J} \times
 \mathbf{B} \) is the Lorentz force density. Substituting \( \nabla
 \varepsilon = \varepsilon \, \nabla \ln n \) and \( \nabla \mu = \mu \,
 \nabla \ln n \) collapses the last two terms identically into \( u \,
-\nabla \ln n \) :
+\nabla \ln n \):
 
 +
 \[ \mathbf{f} _ { L } + \frac{ \partial }{ \partial t } ( \mathbf{D} \times \mathbf{B} ) = \nabla \cdot \mathbf{T} + u ( \mathbf{r} ) \, \nabla \ln n ( \mathbf{r} ) . \]
@@ -149,9 +129,9 @@ where \( \mathbf{f} _ { L } = \rho \mathbf{E} + \mathbf{J} \times
 +
 Integrating over a volume \( V _ { \text{test} } \) enclosing a
 localized electromagnetic test body (whose own fields vanish on the
-enclosing surface \( \partial V _ { \text{test} } \) , so \( \int _ { V
+enclosing surface \( \partial V _ { \text{test} } \), so \( \int _ { V
 _ { \text{test} } } ( \nabla \cdot \mathbf{T} ) \, d V = \oint _ {
-\partial V _ { \text{test} } } \mathbf{T} \cdot d \mathbf{A} = 0 \) )
+\partial V _ { \text{test} } } \mathbf{T} \cdot d \mathbf{A} = 0 \))
 gives the net force accelerating the test body’s total momentum:
 
 +
@@ -160,7 +140,7 @@ gives the net force accelerating the test body’s total momentum:
 +
 When the test body is small compared to the length scale over which \( n
 ( \mathbf{r} ) \) varies and carries total internal field energy \( U _
-{ \text{test} } = m c ^ { 2 } \) , the gradient factors out of the
+{ \text{test} } = m c ^ { 2 } \), the gradient factors out of the
 integral:
 
 +
@@ -175,12 +155,32 @@ independent of the test body’s mass or internal electromagnetic
 structure, establishing the equality of inertial and gravitational mass
 directly from Maxwellian stress balance.
 
-. _Medium Constitutive Postulate and Gauss’s Law for Gravitation:_
-To close Maxwell’s equations in this medium, we state the single static
-constitutive postulate: a localized concentration of electromagnetic
-energy density \( u = \rho _ { m } c ^ { 2 } \) increases the
-surrounding refractive index \( n ( \mathbf{r} ) \) according to
-Poisson’s scalar response equation:
+. _Medium Constitutive Postulate and Gauss’s Law for Gravitation:_{empty}footnote:[Two
+physical facts underlie this postulate in the electromagnetic plenum
+itself (without attributing any grid or lattice structure to the
+plenum, since discrete grids represent methods of measurement rather
+than the physical architecture of the plenum): (1) _Unloaded top
+propagation speed of a finite-capacity plenum:_ a strictly linear
+medium whose wave speed never changes regardless of energy
+concentration assumes infinite capacity, whereas concentrating
+electromagnetic activity in a finite-capacity plenum loads it and
+slows local wave propagation below its unloaded baseline speed \( c \)
+(raising \( n > 1 \)), which fixes the sign as strictly attractive by
+refraction; and (2) _Three-dimensional direct-contact static balance:_
+outside the energy concentration, conserving static contact balance
+across enclosing spherical surfaces of area \( 4 \pi r ^ { 2 } \) in
+Euclidean 3-space forces the strain gradient \( \nabla \ln n \) to
+fall off as \( 1 / r ^ { 2 } \) and \( \ln n \) itself to fall off as
+\( 1 / r \) (satisfying \( \nabla ^ { 2 } ( \ln n ) = 0 \) outside
+sources). Together with mass-energy proportionality \( \rho _ { m } =
+u / c ^ { 2 } \), these two facts determine the sign and spatial form
+of the constitutive relation, while the numerical value of the
+coupling constant \( G \) remains an empirical conclusion pending new
+information.] To close Maxwell’s equations in this medium, we state
+the single static constitutive postulate: a localized concentration of
+electromagnetic energy density \( u = \rho _ { m } c ^ { 2 } \)
+increases the surrounding refractive index \( n ( \mathbf{r} ) \)
+according to Poisson’s scalar response equation:
 
 +
 \[ \nabla ^ { 2 } ( \ln n ) = - \frac{ 4 \pi G }{ c ^ { 4 } } u = - \frac{ 4 \pi G }{ c ^ { 2 } } \rho _ { m } , \]
@@ -194,7 +194,7 @@ of traveling wave packets passing a massive body and orbital perihelion
 advance involve the full stress-tensor and quadratic constitutive terms
 of the medium.] Taking the divergence of \( \mathbf{g} = c ^ { 2 } \,
 \nabla \ln n = - \nabla \Phi \) (with gravitational potential \( \Phi =
-- c ^ { 2 } \ln n \) ) yields Gauss’s law for gravitation immediately:
+- c ^ { 2 } \ln n \)) yields Gauss’s law for gravitation immediately:
 
 +
 \[ \nabla \cdot \mathbf{g} = c ^ { 2 } \, \nabla ^ { 2 } ( \ln n ) = - \frac{ 4 \pi G }{ c ^ { 2 } } u = - 4 \pi G \rho _ { m } . \]
@@ -202,7 +202,7 @@ of the medium.] Taking the divergence of \( \mathbf{g} = c ^ { 2 } \,
 . _Integrating Over a Sphere of Radius \( r \) via Gauss’s Divergence Theorem:_
 Integrate \( \nabla \cdot \mathbf{g} = - \frac{ 4 \pi G }{ c ^ { 2 } } u
 \) over a sphere \( V \) of radius \( r \) enclosing total
-electromagnetic energy \( U = M c ^ { 2 } \) :
+electromagnetic energy \( U = M c ^ { 2 } \):
 
 +
 \[ \int _ { V } ( \nabla \cdot \mathbf{g} ) \, d V = - \frac{ 4 \pi G }{ c ^ { 2 } } \int _ { V } u \, d V = - 4 \pi G M . \]
@@ -242,7 +242,7 @@ field equations for gravity directly in his own vector notation by
 replacing \( ( \mathbf{E} , \mathbf{B} , \rho , \mathbf{J} , \varepsilon
 _ { 0 } , \mu _ { 0 } ) \) with \( ( \mathbf{g} , \mathbf{h} , \rho _ {
 m } , \mathbf{J} _ { m } , - \frac{ 1 }{ 4 \pi G } , - \frac{ 4 \pi G }{
-c ^ { 2 } } ) \) :
+c ^ { 2 } } ) \):
 
 . \( \nabla \cdot \mathbf{g} = - 4 \pi G \rho _ { m } \)
 
@@ -255,13 +255,13 @@ c ^ { 2 } } ) \) :
 Here the negative signs on the effective permittivity and permeability
 reflect the physical fact that like masses attract whereas like electric
 charges repel, while their product still yields the wave propagation
-speed \( c \) . Setting \( \partial _ { t } = 0 \) and \( \mathbf{J} _ {
+speed \( c \). Setting \( \partial _ { t } = 0 \) and \( \mathbf{J} _ {
 m } = 0 \) reduces equations (1) and (3) immediately to \( \nabla \times
-\mathbf{g} = 0 \) ( \( \mathbf{g} = - \nabla \Phi \) ) and \( \nabla
-\cdot \mathbf{g} = - 4 \pi G \rho _ { m } \) , matching the static
+\mathbf{g} = 0 \) (\( \mathbf{g} = - \nabla \Phi \)) and \( \nabla
+\cdot \mathbf{g} = - 4 \pi G \rho _ { m } \), matching the static
 constitutive-gradient field above and integrating over a sphere of
 radius \( r \) to \( \mathbf{g} = - \frac{ G M }{ r ^ { 2 } }
-\hat{\mathbf{r}} \) .
+\hat{\mathbf{r}} \).
 
 For physicists to have dismissed such an “analogy” as if it were mere
 coincidence seems foolish, now that we see Maxwell’s equations—together
@@ -272,4 +272,5 @@ inertial and gravitational mass equal from stress balance alone), but
 the reduced local wave speed \( v ( r ) = c / n ( r ) \) in the
 constitutive gradient also explains gravitational “time dilation” as an
 actual slowing down of the local pace of activity, having nothing to do
-with “frames of reference.”{nbsp}&#x25A1;
+with “frames of reference.”\(\text{\kern0.5em}\square \)
+
