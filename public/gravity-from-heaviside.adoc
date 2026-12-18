@@ -68,9 +68,29 @@ Linear Maxwell equations in a uniform medium contain only \( \varepsilon
 _ { 0 } \) and \( \mu _ { 0 } \) ; they cannot by themselves determine
 Newton’s gravitational coupling constant \( G \) . The first two steps
 below follow strictly from Heaviside’s Maxwell equations alone; the
-third step introduces the single static constitutive postulate specifying
-how localized electromagnetic energy density modifies the medium’s
-permittivity and permeability.
+third step introduces the single static constitutive
+postulate{empty}footnote:[Two physical facts underlie this postulate in
+the electromagnetic plenum itself (without attributing any grid or
+lattice structure to the plenum, since discrete grids represent methods
+of measurement rather than the physical architecture of the plenum): (1)
+_Unloaded top propagation speed of a finite-capacity plenum:_ a strictly
+linear medium whose wave speed never changes regardless of energy
+concentration assumes infinite capacity, whereas concentrating
+electromagnetic activity in a finite-capacity plenum loads it and slows
+local wave propagation below its unloaded baseline speed \( c \)
+(raising \( n > 1 \) ), which fixes the sign as strictly attractive by
+refraction; and (2) _Three-dimensional direct-contact static balance:_
+outside the energy concentration, conserving static contact balance
+across enclosing spherical surfaces of area \( 4 \pi r ^ { 2 } \) in
+Euclidean 3-space forces the strain gradient \( \nabla \ln n \) to fall
+off as \( 1 / r ^ { 2 } \) and \( \ln n \) itself to fall off as \( 1 /
+r \) (satisfying \( \nabla ^ { 2 } ( \ln n ) = 0 \) outside sources).
+Together with mass-energy proportionality \( \rho _ { m } = u / c ^ { 2
+} \) , these two facts determine the sign and spatial form of the
+constitutive relation, while the numerical value of the coupling
+constant \( G \) remains an empirical conclusion pending new
+information.] specifying how localized electromagnetic energy density
+modifies the medium’s permittivity and permeability.
 
 . _Electromagnetic Momentum Density and Equivalent Inertial Mass Density:_
 In the unperturbed baseline medium ( \( c ^ { 2 } = 1 / ( \mu _ { 0 }
