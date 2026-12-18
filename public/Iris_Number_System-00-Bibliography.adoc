@@ -65,14 +65,14 @@ The definitive treatise on mathematical heuristics. Outlines systematic strategi
 _Mathematics and Plausible Reasoning_ (2 Volumes: Vol. 1 _Induction and Analogy in Mathematics_; Vol. 2 _Patterns of Plausible Inference_). Princeton, NJ: Princeton University Press.
 
 _Annotation:_
-Demonstrates that mathematical discovery and theoretical unification rely upon plausible inference, geometric analogy, and inductive hypothesis generation before formal postulation-deduction chains can be established. Essential reading for understanding how the discrete MSRA grid and Master Field Equation were discovered prior to formal ACL2 verification.
+Demonstrates that mathematical discovery and theoretical unification rely upon plausible inference, geometric analogy, and inductive hypothesis generation before formal postulation-deduction chains can be established. Essential reading for understanding how the discrete MSRA grid and Master Field Equation were discovered prior to formal deductive derivation.
 
 [#entry-dijkstra-1976]
 === Dijkstra, Edsger Wybe (1976)
 _A Discipline of Programming_. Englewood Cliffs, NJ: Prentice-Hall.
 
 _Annotation:_
-The foundational treatise on formal program correctness, guarded commands, weakest preconditions \( \text{wp}(S, R) \), and non-deterministic execution. Dijkstra establishes that program construction must be treated as a mathematical discipline where algorithms and their correctness proofs are developed hand-in-hand, rather than writing unverified code and testing empirically. This principle directly informed the formal verification of the core Iris engine algorithms in ACL2 and Ada 2022.
+The foundational treatise on formal program correctness, guarded commands, weakest preconditions \( \text{wp}(S, R) \), and non-deterministic execution. Dijkstra establishes that program construction must be treated as a mathematical discipline where algorithms and their correctness proofs are developed hand-in-hand, rather than writing unverified code and testing empirically. This principle directly informs the constructive specification and contract-checked derivation of algorithms across the treatise.
 
 [#entry-hofer-2017]
 === Hofer, Werner A. (2017)
@@ -242,7 +242,7 @@ Derives the fundamental rules of probability theory (the sum and product rules) 
 _Thermostatistics and Thermodynamics: An Introduction to Energy, Information and States of Matter, with Engineering Applications_. Princeton, NJ: D. Van Nostrand Company.
 
 _Annotation:_
-The pioneering engineering textbook deriving classical and statistical thermodynamics entirely from Jaynes's Maximum Entropy (MaxEnt) information theory principle. Tribus replaces traditional ad-hoc thermodynamic cycles with a rigorous, information-centric foundation, proving that thermodynamic entropy is a special case of Shannon/Jaynes information uncertainty. Directly informs the MaxEnt probability distributions formalized in ACL2 and Volume IV.
+The pioneering engineering textbook deriving classical and statistical thermodynamics entirely from Jaynes's Maximum Entropy (MaxEnt) information theory principle. Tribus replaces traditional ad-hoc thermodynamic cycles with a rigorous, information-centric foundation, proving that thermodynamic entropy is a special case of Shannon/Jaynes information uncertainty. Directly informs the MaxEnt probability distributions formulated in Volume II and Volume IV.
 
 == Autodidactic Physical Foundations and Direct Experimental Field Unification
 

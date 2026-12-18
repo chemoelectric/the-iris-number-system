@@ -167,12 +167,12 @@ export const BIBLIOGRAPHY_TEXTBOOK: Textbook = {
         {
           "id": "sec-p-lya-george-1954-",
           "title": "Pólya, George (1954)",
-          "contentAsciiDoc": "=== Pólya, George (1954)\n_Mathematics and Plausible Reasoning_ (2 Volumes: Vol. 1 _Induction and Analogy in Mathematics_; Vol. 2 _Patterns of Plausible Inference_). Princeton, NJ: Princeton University Press.\n\n_Annotation:_\nDemonstrates that mathematical discovery and theoretical unification rely upon plausible inference, geometric analogy, and inductive hypothesis generation before formal postulation-deduction chains can be established. Essential reading for understanding how the discrete MSRA grid and Master Field Equation were discovered prior to formal ACL2 verification.\n\n[#entry-dijkstra-1976]"
+          "contentAsciiDoc": "=== Pólya, George (1954)\n_Mathematics and Plausible Reasoning_ (2 Volumes: Vol. 1 _Induction and Analogy in Mathematics_; Vol. 2 _Patterns of Plausible Inference_). Princeton, NJ: Princeton University Press.\n\n_Annotation:_\nDemonstrates that mathematical discovery and theoretical unification rely upon plausible inference, geometric analogy, and inductive hypothesis generation before formal postulation-deduction chains can be established. Essential reading for understanding how the discrete MSRA grid and Master Field Equation were discovered prior to formal deductive derivation.\n\n[#entry-dijkstra-1976]"
         },
         {
           "id": "sec-dijkstra-edsger-wybe-1976-",
           "title": "Dijkstra, Edsger Wybe (1976)",
-          "contentAsciiDoc": "=== Dijkstra, Edsger Wybe (1976)\n_A Discipline of Programming_. Englewood Cliffs, NJ: Prentice-Hall.\n\n_Annotation:_\nThe foundational treatise on formal program correctness, guarded commands, weakest preconditions \\( \\text{wp}(S, R) \\), and non-deterministic execution. Dijkstra establishes that program construction must be treated as a mathematical discipline where algorithms and their correctness proofs are developed hand-in-hand, rather than writing unverified code and testing empirically. This principle directly informed the formal verification of the core Iris engine algorithms in ACL2 and Ada 2022.\n\n[#entry-hofer-2017]"
+          "contentAsciiDoc": "=== Dijkstra, Edsger Wybe (1976)\n_A Discipline of Programming_. Englewood Cliffs, NJ: Prentice-Hall.\n\n_Annotation:_\nThe foundational treatise on formal program correctness, guarded commands, weakest preconditions \\( \\text{wp}(S, R) \\), and non-deterministic execution. Dijkstra establishes that program construction must be treated as a mathematical discipline where algorithms and their correctness proofs are developed hand-in-hand, rather than writing unverified code and testing empirically. This principle directly informs the constructive specification and contract-checked derivation of algorithms across the treatise.\n\n[#entry-hofer-2017]"
         },
         {
           "id": "sec-hofer-werner-a-2017-",
@@ -315,7 +315,7 @@ export const BIBLIOGRAPHY_TEXTBOOK: Textbook = {
         {
           "id": "sec-tribus-myron-1961-",
           "title": "Tribus, Myron (1961)",
-          "contentAsciiDoc": "=== Tribus, Myron (1961)\n_Thermostatistics and Thermodynamics: An Introduction to Energy, Information and States of Matter, with Engineering Applications_. Princeton, NJ: D. Van Nostrand Company.\n\n_Annotation:_\nThe pioneering engineering textbook deriving classical and statistical thermodynamics entirely from Jaynes's Maximum Entropy (MaxEnt) information theory principle. Tribus replaces traditional ad-hoc thermodynamic cycles with a rigorous, information-centric foundation, proving that thermodynamic entropy is a special case of Shannon/Jaynes information uncertainty. Directly informs the MaxEnt probability distributions formalized in ACL2 and Volume IV."
+          "contentAsciiDoc": "=== Tribus, Myron (1961)\n_Thermostatistics and Thermodynamics: An Introduction to Energy, Information and States of Matter, with Engineering Applications_. Princeton, NJ: D. Van Nostrand Company.\n\n_Annotation:_\nThe pioneering engineering textbook deriving classical and statistical thermodynamics entirely from Jaynes's Maximum Entropy (MaxEnt) information theory principle. Tribus replaces traditional ad-hoc thermodynamic cycles with a rigorous, information-centric foundation, proving that thermodynamic entropy is a special case of Shannon/Jaynes information uncertainty. Directly informs the MaxEnt probability distributions formulated in Volume II and Volume IV."
         }
       ]
     },
