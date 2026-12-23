@@ -74,7 +74,13 @@ export const TheoremLibrary: React.FC<TheoremLibraryProps> = ({
 
         {/* Domain Filter Pills */}
         <div className="flex items-center space-x-1.5 overflow-x-auto w-full md:w-auto scrollbar-none">
-          {['All', 'Number Theory', 'Discrete Analysis', 'Abstract Algebra'].map((dom) => (
+          {[
+            'All',
+            'Number Theory',
+            'Discrete Analysis',
+            'Jaynesian MaxEnt Probability',
+            'Unified Field Theory (D F = J)',
+          ].map((dom) => (
             <button
               key={dom}
               onClick={() => setSelectedDomain(dom)}

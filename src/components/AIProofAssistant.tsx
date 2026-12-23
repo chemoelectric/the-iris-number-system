@@ -3,12 +3,9 @@ import { TheoremProof, IrisDomain } from '../types';
 import {
   Bot,
   Sparkles,
-  Send,
   Loader2,
-  CheckCircle2,
   GitCommit,
   ShieldAlert,
-  HelpCircle,
 } from 'lucide-react';
 
 interface AIProofAssistantProps {
@@ -20,14 +17,14 @@ interface AIProofAssistantProps {
 export const AIProofAssistant: React.FC<AIProofAssistantProps> = ({
   onImportGeneratedProof,
   initialPrompt = '',
-  initialDomain = 'Number Theory',
+  initialDomain = 'Conformal Geometric Algebra (CGA)',
 }) => {
   const [prompt, setPrompt] = useState<string>(
     initialPrompt ||
-      'Prove that for any Iris Number z with ||z||_I > 0, the conjugate product z * z* produces a positive real spectral scalar in R.'
+      'Prove that for any two conformal null points P(x) = x + (1/2)x² e_∞ + e_⊙ and P(y) = y + (1/2)y² e_∞ + e_⊙ in 6D CGA, the inner product satisfies P(x) · P(y) = -(1/2) ||x - y||².'
   );
   const [domain, setDomain] = useState<IrisDomain>(initialDomain);
-  const [proofType, setProofType] = useState<string>('Constructive Spectral Induction');
+  const [proofType, setProofType] = useState<string>('Constructive CGA Deduction');
   const [rigorLevel, setRigorLevel] = useState<string>('Rigorous Formal Proof');
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,15 +56,15 @@ export const AIProofAssistant: React.FC<AIProofAssistantProps> = ({
 
       const p = data.proof;
       const proofObj: TheoremProof = {
-        id: `ai-proof-${Date.now()}`,
+        id: `infer-proof-${Date.now()}`,
         title: p.title || 'Inference Engine Generated Iris Deduction',
         domain: (p.domain as IrisDomain) || domain,
         hypothesis: p.hypothesis || 'Given statement assumptions',
         conclusion: p.conclusion || 'Proved assertion',
         rigorScore: p.rigorScore || 95,
-        summary: p.summary || 'Generated via Gemini Iris Proof Engine.',
+        summary: p.summary || 'Generated via server-side Iris deduction engine.',
         steps: (p.steps || []).map((st: any, idx: number) => ({
-          id: `ai-step-${idx + 1}`,
+          id: `infer-step-${idx + 1}`,
           stepNumber: st.stepNumber || idx + 1,
           statement: st.statement || '',
           ruleUsed: st.ruleUsed || 'Iris Axiom',
@@ -92,19 +89,22 @@ export const AIProofAssistant: React.FC<AIProofAssistantProps> = ({
 
   const presetQueries = [
     {
-      title: 'Iris Conjugate Real Norm Theorem',
-      query: 'Prove that z * z* is always a non-negative real scalar in R for any Iris number z = a + b·ι + c·ϖ + d·ϑ.',
-      domain: 'Tautological Discrete Arithmetic' as const,
+      title: 'Conformal Null Point Distance Identity',
+      query:
+        'Prove that for conformal points P(x) = x + (1/2)x² e_∞ + e_⊙ and P(y) = y + (1/2)y² e_∞ + e_⊙ in 6D CGA, P(x) · P(y) = -(1/2) ||x - y||².',
+      domain: 'Conformal Geometric Algebra (CGA)' as const,
     },
     {
-      title: 'Iris Zeta Pole Residue at s = 1',
-      query: 'Derive the exact residue of ζ_I(s) at s = 1 and demonstrate its relation to the golden ratio shift τ.',
-      domain: 'Discrete Spectrum Algebra' as const,
+      title: 'Fermat Equation Finite Descent (n = 4)',
+      query:
+        'Prove by finite descent in positive integers Z+ that x⁴ + y⁴ = w² has no positive integer solution, and state the scope boundary for odd prime exponents p ≥ 3.',
+      domain: 'Number Theory' as const,
     },
     {
-      title: 'Modular Iris Prime Fermat Congruence',
-      query: 'Prove Fermat-Iris congruence: z^(p-1) ≡ 1 + ι·ϖ (mod p_I) for Iris prime p_I with ||p_I||_I = 7.',
-      domain: 'Tautological Discrete Arithmetic' as const,
+      title: 'Gauss Gravity Law from Wave Refraction',
+      query:
+        'Given ∇² ln n(r) = -(4πG/c⁴) ρ_E and v(r) = c/n(r), derive g(r) = -c ∇v = (c²/n) ∇(ln n) and verify ∇ · g = -4πG ρ_m.',
+      domain: 'Unified Field Theory (D F = J)' as const,
     },
   ];
 
@@ -116,16 +116,16 @@ export const AIProofAssistant: React.FC<AIProofAssistantProps> = ({
           <div>
             <div className="flex items-center space-x-2">
               <Bot className="w-6 h-6 text-amber-400" />
-              <h2 className="text-xl font-bold text-white">Theorem Prover & Search-and-Inference Engine</h2>
+              <h2 className="text-xl font-bold text-white">Theorem Prover &amp; Search-and-Inference Engine</h2>
             </div>
             <p className="text-slate-300 text-sm mt-1 max-w-2xl">
-              Powered by Gemini 3.6 Flash server-side engine. Formulate any conjecture in Number Theory, Discrete Analysis, or the Unified Field to generate multi-step Iris deductions.
+              Powered by Gemini Helium server-side inference engine. Formulate propositions in 6D CGA, Number Theory, Discrete m-res Analysis, or Unified Field Theory to generate multi-step Iris deductions.
             </p>
           </div>
 
           <div className="flex items-center space-x-2">
             <span className="text-xs font-mono px-3 py-1.5 bg-purple-950 border border-purple-700/50 rounded-lg text-purple-200">
-              Engine: Gemini 3.6 Flash
+              Engine: Gemini Helium
             </span>
           </div>
         </div>
@@ -136,7 +136,7 @@ export const AIProofAssistant: React.FC<AIProofAssistantProps> = ({
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <label className="text-sm font-bold text-white flex items-center space-x-2">
             <Sparkles className="w-4 h-4 text-amber-400" />
-            <span>Formulate Iris Conjecture or Statement:</span>
+            <span>Formulate Iris Proposition or Conjecture:</span>
           </label>
         </div>
 
@@ -144,7 +144,7 @@ export const AIProofAssistant: React.FC<AIProofAssistantProps> = ({
           rows={3}
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
-          placeholder="Enter a mathematical proposition, e.g. 'Prove that all Iris primes with norm ||p||_I > 5 satisfy p ≡ 1 mod 4'..."
+          placeholder="Enter a mathematical proposition in 6D CGA, discrete arithmetic, MaxEnt, or D F = J..."
           className="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-purple-500"
         />
 
@@ -157,12 +157,11 @@ export const AIProofAssistant: React.FC<AIProofAssistantProps> = ({
               onChange={(e) => setDomain(e.target.value as IrisDomain)}
               className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white font-mono focus:outline-none focus:border-purple-500"
             >
-              <option value="Tautological Discrete Arithmetic">Tautological Discrete Arithmetic</option>
-              <option value="Discrete Spectrum Algebra">Discrete Spectrum Algebra</option>
               <option value="Conformal Geometric Algebra (CGA)">Conformal Geometric Algebra (CGA)</option>
+              <option value="Number Theory">Number Theory</option>
+              <option value="Discrete Analysis">Discrete Analysis</option>
               <option value="Jaynesian MaxEnt Probability">Jaynesian MaxEnt Probability</option>
               <option value="Bounded Rational Algebra">Bounded Rational Algebra</option>
-              <option value="Spectral Topology">Spectral Topology</option>
               <option value="Unified Field Theory (D F = J)">Unified Field Theory (D F = J)</option>
             </select>
           </div>
@@ -174,10 +173,10 @@ export const AIProofAssistant: React.FC<AIProofAssistantProps> = ({
               onChange={(e) => setProofType(e.target.value)}
               className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white font-mono focus:outline-none focus:border-purple-500"
             >
-              <option value="Constructive Spectral Induction">Constructive Spectral Induction</option>
-              <option value="Proof by Contradiction">Proof by Contradiction</option>
-              <option value="Phase Normalization">Phase Normalization</option>
-              <option value="Modular Residue Analysis">Modular Residue Analysis</option>
+              <option value="Constructive CGA Deduction">Constructive CGA Deduction</option>
+              <option value="Proof by Finite Descent / Contradiction">Proof by Finite Descent / Contradiction</option>
+              <option value="Main Scale Projection (↓) Telescoping">Main Scale Projection (↓) Telescoping</option>
+              <option value="Jaynesian MaxEnt Variation">Jaynesian MaxEnt Variation</option>
             </select>
           </div>
 
@@ -229,7 +228,7 @@ export const AIProofAssistant: React.FC<AIProofAssistantProps> = ({
             ) : (
               <>
                 <Sparkles className="w-4 h-4 text-slate-950" />
-                <span>Run Search & Inference Engine</span>
+                <span>Run Search &amp; Inference Engine</span>
               </>
             )}
           </button>

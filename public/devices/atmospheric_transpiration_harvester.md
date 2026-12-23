@@ -36,7 +36,7 @@ where:
 - $\eta$ is fluid dynamic viscosity.
 - $\sigma_b, \sigma_s$ are bulk and surface electrical conductivities.
 
-Because natural evaporation at the top boundary continuously evacuates water vapor into the atmosphere (driven by ambient solar/room heat and relative humidity deficit), **the capillary flow is permanent and continuous without requiring any external pump**.
+Because natural evaporation at the top boundary steadily evacuates water vapor into the atmosphere (driven by ambient solar/room heat and relative humidity deficit), **the capillary flow is sustained without requiring any external pump**.
 
 ---
 
@@ -75,7 +75,7 @@ Because natural evaporation at the top boundary continuously evacuates water vap
    - Boil the ceramic tile in distilled water with 1% household vinegar for 15 minutes to clear pore channels of mineral dust, then allow to dry.
 
 2. **Applying the Carbon Boundary Layer**:
-   - Mix $5\text{ g}$ of finely powdered charcoal or lampblack carbon with $20\text{ mL}$ of water and a few drops of white wood glue or dissolved gelatin to form a smooth black ink.
+   - Mix $5\text{ g}$ of finely powdered charcoal or lampblack carbon with $20\text{ mL}$ of water and a few drops of white wood glue or dissolved gelatin to form a uniform black ink.
    - Brush a uniform, thin black coat onto the top face of the ceramic tile. This acts as the conductive evaporation cathode.
 
 3. **Applying Current Collectors**:
@@ -95,11 +95,11 @@ Because natural evaporation at the top boundary continuously evacuates water vap
 | :--- | :--- | :--- |
 | **Open Circuit Voltage ($V_{\text{OC}}$)** | $0.55\text{--}0.72\text{ V DC}$ | $2.2\text{--}2.8\text{ V DC}$ |
 | **Short Circuit Current ($I_{\text{SC}}$)** | $12\text{--}25\text{ mA}$ | $15\text{--}25\text{ mA}$ |
-| **Continuous Power Density** | $8\text{--}15\text{ mW}$ | $35\text{--}60\text{ mW}$ |
+| **Steady Power Output** | $8\text{--}15\text{ mW}$ | $35\text{--}60\text{ mW}$ |
 | **Operating Condition** | Ambient Room Air ($20\text{--}30^\circ\text{C}$, $30\text{--}65\%\text{ RH}$) | Operates 24/7 without sunlight |
 
 ---
 
 ## 5. Storage & Power Conditioning
 
-Connecting a 4-cell stack directly to an ultra-low-power boost converter IC (e.g., TI BQ25504 or LTC3108, commonly available on $3 hobby breakout boards) steps the $2.4\text{ V DC}$ up to a regulated $3.3\text{ V}$ or $5.0\text{ V}$ rail, continuously trickle-charging a supercapacitor or lithium iron phosphate ($\mathrm{LiFePO}_4$) battery to power sensors, clocks, or emergency radios indefinitely from natural room evaporation.
+Connecting a 4-cell stack directly to an ultra-low-power boost converter IC (e.g., TI BQ25504 or LTC3108, commonly available on $3 hobby breakout boards) steps the $2.4\text{ V DC}$ up to a regulated $3.3\text{ V}$ or $5.0\text{ V}$ rail, steadily trickle-charging a supercapacitor or lithium iron phosphate ($\mathrm{LiFePO}_4$) battery to power sensors, clocks, or emergency radios as long as ambient humidity gradients persist.

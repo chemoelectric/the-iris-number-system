@@ -58,7 +58,7 @@ x_a3(u, v) = x_rot3(x_a1(u, v), y_a1(u, v))
 y_a3(u, v) = y_rot3(x_a1(u, v), y_a1(u, v))
 z_a3(u, v) = r_a * sin(v)
 
-# Central Magnetic Vortex Core (Recirculating Aperture at origin)
+# Central Magnetic Vortex Core (Recirculating Channel at origin)
 R_cent = 0.55
 r_cent = 0.16
 x_cent(u, v) = (R_cent + r_cent * cos(v)) * cos(u)
@@ -87,7 +87,7 @@ set label 5 "Outer Flux Boundary (G_N)" at 2.6, 0, -0.25 center font "Sans-Bold,
 splot x_a1(u, v),   y_a1(u, v),   z_a1(u, v)   with lines ls 1 title "Helium-4 Alpha Toroid 1 (2p-2n)", \
       x_a2(u, v),   y_a2(u, v),   z_a2(u, v)   with lines ls 2 title "Helium-4 Alpha Toroid 2 (2p-2n)", \
       x_a3(u, v),   y_a3(u, v),   z_a3(u, v)   with lines ls 3 title "Helium-4 Alpha Toroid 3 (2p-2n)", \
-      x_cent(u, v), y_cent(u, v), z_cent(u, v) with lines ls 4 title "Central Recirculating Vortex Aperture", \
+      x_cent(u, v), y_cent(u, v), z_cent(u, v) with lines ls 4 title "Central Recirculating Vortex Core", \
       $OUTER_RING using 1:2:(0.0) with lines ls 5 title "Triangular Magnetic Outer Boundary"
 
 if (!exists("OUTFILE")) {

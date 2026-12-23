@@ -5,7 +5,7 @@ pragma ada_2022;
 -- computes the mass of the proton m_p in kilograms from:
 --   m_p = (m_p / m_e) * m_e
 --
--- where both (m_p / m_e) and m_e are computed to the given relative tolerance.
+-- where (m_p / m_e) and m_e are computed to the relative tolerance.
 
 generic
    type real_type is digits <>;

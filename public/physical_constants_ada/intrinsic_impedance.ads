@@ -10,7 +10,7 @@ pragma ada_2022;
 --
 -- in closed form:
 --   Z_0 = 2.0 * alpha * R_K
--- where R_K is the von klitzing constant (fundamental circulation impedance):
+-- where r_k is the von klitzing constant (circulation impedance):
 --   R_K = h / (e^2) = 25812.807459... ohms
 
 generic

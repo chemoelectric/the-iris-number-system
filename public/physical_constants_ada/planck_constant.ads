@@ -2,8 +2,8 @@ pragma ada_2022;
 
 -- planck_constant.ads
 --
--- exact planck constant (action per cycle of a localized wave circulation).
--- in the modern si system, h is defined as an exact fundamental constant:
+-- exact planck constant (action per cycle of localized circulation).
+-- in the si system, h is defined as an exact fundamental constant:
 --   h = 6.62607015e-34 J*s (or J/Hz)
 -- and the reduced circulation action per radian is:
 --   hbar = h / (2 * pi)

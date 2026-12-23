@@ -2489,7 +2489,7 @@ This demonstrates why the practical implementation of search in physical computi
 
 An alternative approach to handling the early-exit dilemma in search loops without relying on fragile compiler break heuristics is the structured elimination of early exits. By replacing unstructured `break` statements with unified single-entry, single-exit loop resumption predicates (e.g. `while not found and then probes < max_probes loop`), the software engineer eliminates irregular control-flow graph (CFG) edges. This structured formulation allows the optimizing compiler to perform software pipelining and vector register allocation without generating speculative early-break recovery code.
 
-In the Ada 2022 implementation of the Iris typesetter, this architecture is formalized in the generic package `iris_sentinel_hash` (`iris_sentinel_hash.ads` and `iris_sentinel_hash.adb`). The package is completely parameterized to accommodate diverse typographic and linguistic tables:
+In an Ada 2022 implementation of the Iris typesetter, this architecture is formalized in a generic sentinel-based open-addressing hash table package. The package is completely parameterized to accommodate diverse typographic and linguistic tables:
 
 1. _Arbitrary Key and Value Types:_ Parameterized over private types `key_type` and `value_type`, allowing the typesetter to index character codes, composite glyph pairs, or macro identifiers.
 2. _Flexible Hash Word Sizes:_ Parameterized over modular integer types `type hash_type is mod <>`, supporting 16-bit, 32-bit, or 64-bit hash digests (`interfaces.unsigned_16`, `interfaces.unsigned_32`, `interfaces.unsigned_64`).
@@ -2728,7 +2728,7 @@ On an AMD Zen 5 or similar high-performance superscalar architecture, Grover's a
 
 When the oracle inverts a matching state's amplitude, each diffusion step amplifies that state while suppressing all non-matching states. Rather than running the theoretical \( \frac{\pi}{4}\sqrt{N} \) iterations blindly, the inner loop monitors the updated amplitudes. The instant an amplitude breaches a pre-set threshold (such as four times the baseline phase), the loop triggers an immediate breakout. In experimental tests on an array of \( 2^{20} = 1{,}048{,}576 \) elements with multiple targets, the match is locked in as few as _2 iterations_, consuming mere milliseconds and bypassing hundreds of superfluous iterations.
 
-===== Package Types Specification (`grover_fixed_types.ads`)
+===== Package Types Specification
 
 [source,ada]
 ----
@@ -2749,7 +2749,7 @@ package Grover_Fixed_Types is
 end Grover_Fixed_Types;
 ----
 
-===== Processor Package Specification (`grover_fixed_processor.ads`)
+===== Processor Package Specification
 
 [source,ada]
 ----
@@ -2780,7 +2780,7 @@ package Grover_Fixed_Processor is
 end Grover_Fixed_Processor;
 ----
 
-===== Processor Package Body (`grover_fixed_processor.adb`)
+===== Processor Package Body
 
 [source,ada]
 ----
@@ -2885,7 +2885,7 @@ package body Grover_Fixed_Processor is
 end Grover_Fixed_Processor;
 ----
 
-===== Search Driver (`search_driver.adb`)
+===== Search Driver
 
 [source,ada]
 ----
@@ -3060,7 +3060,7 @@ A 2-bit database (\( N = 2^2 = 4 \) states) is mapped to four concurrent AC volt
 .PARAM FREQ=15915 RMATCH=10k
 * 1. Native Ideal Diode Model
 .MODEL D_IDEAL D(Is=1e-14 N=1)
-* 2. Save Nodes for Continuous Scope Plotting
+* 2. Save Nodes for Discrete Time-Series Scope Plotting
 .SAVE V(Ref_CLK) V(Node_2_Oracle) V(Mean_Out) V(Envelope_0)
 * 3. Carrier Signal Reference Generator (1V Peak Sine Wave)
 V_Ref Ref_CLK 0 SINE(0 1 {FREQ})
@@ -3387,7 +3387,7 @@ Any student, hobbyist, or electronics researcher can construct a fully functiona
 
 === Ada 2022 Hardware Control and Emulation Software for the DIY Engine
 
-The following standalone Ada 2022 program (`diy_quantum_engine.adb`) manages both hardware interface DAC/ADC sampling for the physical 4-qubit op-amp manifold and deterministic software state-vector emulation. It is fully compliant with the Ada 2022 standard, utilizes formal subprogram contracts (++with pre => ..., post => ...++), enforces strict structured control flow, and restricts line lengths to 72 characters.
+The following standalone Ada 2022 program manages both hardware interface DAC/ADC sampling for the physical 4-qubit op-amp manifold and deterministic software state-vector emulation. It is fully compliant with the Ada 2022 standard, utilizes formal subprogram contracts (++with pre => ..., post => ...++), enforces strict structured control flow, and restricts line lengths to 72 characters.
 
 [source,ada]
 ----

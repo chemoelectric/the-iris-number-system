@@ -3,60 +3,57 @@
    File: public/maxima/iris.mac
    ========================================================================= */
 
-/* Ensure strict rational mode and disable floating-point contamination */
+/* Ensure strict rational symbolic mode */
 keepfloat: false$
 ratmx: true$
 algebraic: true$
 
 /* -------------------------------------------------------------------------
-   1. Exact Basis Vectors & Metric (from First-Principles Master Formulation)
-   Basis Vectors: {e1, e2, e3, e4, e_plus, e_minus}
+   1. Canonical 6D CGA Basis Vectors & Metric
+   Canonical Generators: {e1, e2, e3, e4, e_odot, e_inf}
    e1^2 = e2^2 = e3^2 = 1   (Spatial Euclidean triad)
-   e4^2 = 0                 (Degenerate / Null Temporal Aperture Generator)
-   e_plus^2 = 1             (Hyperbolic plus generator)
-   e_minus^2 = -1           (Hyperbolic minus generator)
-
-   Null / Conformal Pair:
-   e_inf = e_plus + e_minus          => e_inf^2 = 0
-   e_0 = 1/2 * (e_minus - e_plus)    => e_0^2 = 0, e_0 . e_inf = -1
+   e4^2 = 0                 (Null causal time generator)
+   e_odot^2 = 0             (Null origin boundary generator)
+   e_inf^2 = 0              (Null infinity boundary generator)
+   e_odot . e_inf = -1      (Non-diagonal conformal inner product)
    ------------------------------------------------------------------------- */
 
-/* Non-commutative multiplication operator */
+/* Non-commutative geometric product operator */
 dotdistrib: true$
 dotassoc: true$
 dotident: 1$
 
-/* Declare basis vectors as non-scalar */
-declare([e1, e2, e3, e4, e_plus, e_minus, e_inf, e_0], nonscalar)$
+/* Internal diagonal pair used strictly for algebraic simplification */
+declare([e1, e2, e3, e4, _e_plus, _e_minus, e_odot, e_inf], nonscalar)$
 
-/* Canonical simplification rules for basis generators */
+/* Canonical contraction rules */
 tellsimp(e1 . e1, 1)$
 tellsimp(e2 . e2, 1)$
 tellsimp(e3 . e3, 1)$
 tellsimp(e4 . e4, 0)$
-tellsimp(e_plus . e_plus, 1)$
-tellsimp(e_minus . e_minus, -1)$
+tellsimp(_e_plus . _e_plus, 1)$
+tellsimp(_e_minus . _e_minus, -1)$
 
-/* Anti-commutation rules for distinct basis generators */
+/* Anti-commutation rules for distinct orthogonal generators */
 tellsimpafter(e2 . e1, - e1 . e2)$
 tellsimpafter(e3 . e1, - e1 . e3)$
 tellsimpafter(e3 . e2, - e2 . e3)$
 tellsimpafter(e4 . e1, - e1 . e4)$
 tellsimpafter(e4 . e2, - e2 . e4)$
 tellsimpafter(e4 . e3, - e3 . e4)$
-tellsimpafter(e_plus . e1, - e1 . e_plus)$
-tellsimpafter(e_plus . e2, - e2 . e_plus)$
-tellsimpafter(e_plus . e3, - e3 . e_plus)$
-tellsimpafter(e_plus . e4, - e4 . e_plus)$
-tellsimpafter(e_minus . e1, - e1 . e_minus)$
-tellsimpafter(e_minus . e2, - e2 . e_minus)$
-tellsimpafter(e_minus . e3, - e3 . e_minus)$
-tellsimpafter(e_minus . e4, - e4 . e_minus)$
-tellsimpafter(e_minus . e_plus, - e_plus . e_minus)$
+tellsimpafter(_e_plus . e1, - e1 . _e_plus)$
+tellsimpafter(_e_plus . e2, - e2 . _e_plus)$
+tellsimpafter(_e_plus . e3, - e3 . _e_plus)$
+tellsimpafter(_e_plus . e4, - e4 . _e_plus)$
+tellsimpafter(_e_minus . e1, - e1 . _e_minus)$
+tellsimpafter(_e_minus . e2, - e2 . _e_minus)$
+tellsimpafter(_e_minus . e3, - e3 . _e_minus)$
+tellsimpafter(_e_minus . e4, - e4 . _e_minus)$
+tellsimpafter(_e_minus . _e_plus, - _e_plus . _e_minus)$
 
-/* Definitions of null infinity (e_inf) and null origin (e_0) */
-e_inf: e_plus + e_minus$
-e_0: (1/2) * (e_minus - e_plus)$
+/* Canonical null boundary pair: e_odot (origin) and e_inf (infinity) */
+e_inf: _e_plus + _e_minus$
+e_odot: (1/2) * (_e_minus - _e_plus)$
 
 /* Geometric product of two multivectors */
 cl_prod(u, v) := ratsimp(u . v)$
@@ -68,18 +65,33 @@ cl_wedge(u, v) := ratsimp((u . v - v . u) / 2)$
 cl_dot(u, v) := ratsimp((u . v + v . u) / 2)$
 
 /* -------------------------------------------------------------------------
-   2. Main Scale Projection (downarrow) & Discrete MSRA Difference Operator
+   2. Main Scale Projection (downarrow) & Discrete Difference Operator
    ------------------------------------------------------------------------- */
 
-/* Main Scale Projection (downarrow): maps ultra-refined rational expressions
-   to standard canonical rational form */
-iris_downarrow(expr) := ratsimp(expr)$
+/* Main Scale Projection (downarrow):
+   Projects out m-res residual terms (O(eps) and O(1/omega)) from a reduced
+   rational expression without continuum limits.
+   Usage:
+     iris_downarrow(expr)        -- projects eps -> 0 and 1/omega -> 0
+     iris_downarrow(expr, step)  -- projects explicit step variable -> 0 */
+iris_downarrow(expr, [opt]) := block(
+  [_h, _tmp],
+  if length(opt) >= 1 then (
+    _tmp: ratsimp(expr),
+    ratsimp(subst(opt[1] = 0, _tmp))
+  ) else (
+    _tmp: ratsimp(subst(omega = 1/_h, expr)),
+    _tmp: ratsimp(subst([_h = 0, eps = 0], _tmp)),
+    _tmp
+  )
+)$
 
-/* Discrete vernier grid position coordinate: k / omega */
+/* Discrete measurement grid coordinate: k / omega */
 iris_grid_val(k, omega) := k / omega$
 
-/* MSRA discrete difference quotient: [f(x + 1/omega) - f(x)] / (1/omega) */
-msra_diff(f_expr, x_var, omega) := ratsimp(omega * (subst(x_var + 1/omega, x_var, f_expr) - f_expr))$
+/* Discrete finite-difference quotient on measurement grid of resolution omega */
+msra_diff(f_expr, x_var, omega) :=
+  ratsimp(omega * (subst(x_var + 1/omega, x_var, f_expr) - f_expr))$
 
 /* -------------------------------------------------------------------------
    3. Master Field Equation Formulation
@@ -96,17 +108,20 @@ I3: e1 . e2 . e3$
 make_electric_field(Ex, Ey, Ez) := (Ex * e1 + Ey * e2 + Ez * e3) . e4$
 
 /* Construct magnetic field component: c * B * (e1 ^ e2 ^ e3) */
-make_magnetic_field(Bx, By, Bz, c_val) := c_val * (Bx * e1 + By * e2 + Bz * e3) . I3$
+make_magnetic_field(Bx, By, Bz, c_val) :=
+  c_val * (Bx * e1 + By * e2 + Bz * e3) . I3$
 
 /* Construct total unified field F_total = E * e4 + c * B * (e1 ^ e2 ^ e3) */
-make_F_total(Ex, Ey, Ez, Bx, By, Bz, c_val) := 
+make_F_total(Ex, Ey, Ez, Bx, By, Bz, c_val) :=
   make_electric_field(Ex, Ey, Ez) + make_magnetic_field(Bx, By, Bz, c_val)$
 
 /* Total velocity 4-vector: U = u + c * e4 */
-make_velocity_4vector(ux, uy, uz, c_val) := (ux * e1 + uy * e2 + uz * e3) + c_val * e4$
+make_velocity_4vector(ux, uy, uz, c_val) :=
+  (ux * e1 + uy * e2 + uz * e3) + c_val * e4$
 
 /* Total current multivector: J_total = rho_0 * U */
-make_J_total(rho_0, ux, uy, uz, c_val) := rho_0 * make_velocity_4vector(ux, uy, uz, c_val)$
+make_J_total(rho_0, ux, uy, uz, c_val) :=
+  rho_0 * make_velocity_4vector(ux, uy, uz, c_val)$
 
 /* Poynting field momentum flux vector S = (E x B) / mu0 */
 poynting_vector(Ex, Ey, Ez, Bx, By, Bz, mu0_val) := [
@@ -120,37 +135,39 @@ radiation_pressure(S_flux, c_val) := S_flux / c_val$
 
 /* -------------------------------------------------------------------------
    4. Deductive Derivation of Fundamental Physical Constants
+   (Uses exact symbolic %pi; never coarse rational substitutes)
    ------------------------------------------------------------------------- */
 
-/* Archimedean rational approximation of pi on discrete vernier grid */
-iris_pi: 22/7$
-
 /* 4a. Electron Specific Charge Ratio (e / m_e) */
-electron_specific_charge(charge_coupling, mass_density) := charge_coupling / mass_density$
+electron_specific_charge(charge_coupling, mass_density) :=
+  charge_coupling / mass_density$
 
 /* 4b. Fine-Structure Constant Alpha Reciprocal and Coupling Alpha */
 alpha_0_reciprocal() := 4 * %pi^3 + %pi^2 + %pi$
 alpha_reciprocal() := alpha_0_reciprocal() - 1 / (24 * alpha_0_reciprocal())$
 alpha_coupling() := 1 / alpha_reciprocal()$
 
-/* 4c. Proton-to-Electron Mass Ratio: 3 Interlinked Toroids in V-Configuration */
-/* Canonical 45-degree pitch: m = k^2 = sqrt(2) * alpha^2 (parameter for elliptic_kc) */
-proton_electron_mass_ratio_exact() := 
+/* 4c. Proton-to-Electron Mass Ratio: 3 Interlinked Toroids in V-Configuration
+   Canonical 45-degree pitch: parameter m = k^2 = sqrt(2) * alpha^2
+   (Note: Maxima elliptic_kc(m) takes parameter m = k^2, not modulus k.) */
+proton_electron_mass_ratio_exact() :=
   block([a, m_param],
     a: alpha_coupling(),
     m_param: sqrt(2) * a^2,
     6 * %pi^5 * (2 / %pi) * elliptic_kc(m_param))$
 
-proton_electron_mass_ratio_trunc() := 
+proton_electron_mass_ratio_trunc() :=
   block([a],
     a: alpha_coupling(),
     6 * %pi^5 * (1 + a^2 / (2 * sqrt(2))))$
 
-/* 4d. Gravitational Wave Refraction Susceptibility and Dimensionless Proton Coupling */
-gravitational_susceptibility(G_val, c_val) := 
+proton_electron_mass_ratio() := proton_electron_mass_ratio_exact()$
+
+/* 4d. Gravitational Wave Refraction Susceptibility and Proton Coupling */
+gravitational_susceptibility(G_val, c_val) :=
   (8 * %pi * G_val) / (c_val^4)$
 
-gravitational_proton_coupling(G_val, mp_val, hbar_val, c_val) := 
+gravitational_proton_coupling(G_val, mp_val, hbar_val, c_val) :=
   (G_val * mp_val^2) / (hbar_val * c_val)$
 
 /* -------------------------------------------------------------------------
@@ -160,7 +177,8 @@ gravitational_proton_coupling(G_val, mp_val, hbar_val, c_val) :=
 /* 5a. IP-Natural Base Units */
 ip_natural_time_tau_H(c_val, R_inf_val) := 1 / (2 * c_val * R_inf_val)$
 ip_natural_length_lambda_H(R_inf_val) := 1 / (2 * R_inf_val)$
-ip_natural_mass_mu_e(R_inf_val, h_val, alpha_val, c_val) := (2 * R_inf_val * h_val) / (alpha_val^2 * c_val)$
+ip_natural_mass_mu_e(R_inf_val, h_val, alpha_val, c_val) :=
+  (2 * R_inf_val * h_val) / (alpha_val^2 * c_val)$
 
 /* 5b. IP-Practical Canonical Exact Integers */
 ip_practical_second_cycles: 6579683920501762$
@@ -168,8 +186,7 @@ ip_practical_meter_wavelength_ratio: 6579683920501762 / 299792458$
 ip_practical_kg_electron_masses: 1097769095557842067257839129157$
 
 /* Print initialization banner */
-print("Iris Number System and Master Field Equation package loaded successfully.")$
-print("Basis vectors: {e1, e2, e3, e4, e_plus, e_minus}")$
-print("Metric: e1^2=e2^2=e3^2=1, e4^2=0, e_plus^2=1, e_minus^2=-1")$
-print("Conformal pair: e_inf = e_plus + e_minus (e_inf^2=0), e_0 = 1/2*(e_minus-e_plus) (e_0^2=0, e_0 . e_inf = -1)")$
+print("Iris Number System and Master Field Equation package loaded.")$
+print("Canonical 6D CGA generators: {e1, e2, e3, e4, e_odot, e_inf}")$
+print("Metric: e1^2=e2^2=e3^2=1, e4^2=0, e_odot^2=0, e_inf^2=0, e_odot . e_inf = -1")$
 print("Interplanetary System of Units (IP-Nat & IP-Prac) initialized.")$

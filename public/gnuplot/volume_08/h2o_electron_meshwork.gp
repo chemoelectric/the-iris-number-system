@@ -1,5 +1,5 @@
 # Gnuplot script: 3D High-Detail Close-Up Wireframe of Electron Interactions in Water (H2O)
-# Depicts the instantaneous electromagnetic orbital vortex meshwork on G_N:
+# Depicts a finite-epoch snapshot of the electromagnetic orbital vortex meshwork on G_N:
 # - Two O-H polar covalent bonding electron tubes bridging the oxygen and protons
 # - Two expansive trigonal oxygen lone-pair lobes in the rear hemisphere
 # - Concentric Oxygen 1s^2 core current toroid

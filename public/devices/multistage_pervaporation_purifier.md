@@ -18,7 +18,7 @@ yielding at most $0.8\text{--}1.2 \text{ L}/(\text{m}^2\cdot\text{hr})$.
 In the **Multi-Stage Capillary Pervaporation** architecture with $N$ thermally coupled stages, each stage $k \in \{1, \dots, N-1\}$ operates with an ultra-narrow vapor gap $d_{\text{gap}} \in [0.25, 0.40] \text{ mm}$. The vapor condensed on the condensation plate of stage $k$ directly releases its latent heat of condensation into the evaporation wick of stage $k+1$:
 $$q_{k \to k+1} = j_{\text{vapor}, k} h_{fg} + \frac{k_{\text{air}}}{d_{\text{gap}}} (T_{\text{evap}, k} - T_{\text{cond}, k})$$
 
-Because the vapor gap is sub-millimeter, the mass diffusion flux $j_{\text{vapor}, k}$ across the air gap is governed by Stefan diffusion in the discrete continuum:
+Because the vapor gap is sub-millimeter, the mass diffusion flux $j_{\text{vapor}, k}$ across the air gap is modeled by Stefan diffusion across the discrete vapor cell:
 $$j_{\text{vapor}, k} = \frac{M_{\text{H}_2\text{O}} P_{\text{total}} D_{\text{AB}}}{R T d_{\text{gap}}} \ln \left( \frac{P_{\text{total}} - P_{\text{sat}}(T_{\text{cond}, k})}{P_{\text{total}} - P_{\text{sat}}(T_{\text{evap}, k})} \right)$$
 
 By reducing $d_{\text{gap}}$ from standard macro-gaps ($10\text{--}20 \text{ mm}$) to $0.3 \text{ mm}$, diffusive resistance is suppressed by a factor of 40, enabling inter-stage temperature drops of only $\Delta T_k \approx 4\text{--}7 \text{ K}$. For $N = 5$ stages, the effective Gained Output Ratio ($\text{GOR}$) satisfies:
@@ -42,7 +42,7 @@ In marsh and swamp water, humic acids, tannins, and suspended micro-algae rapidl
 - The hydrophilic wick is mounted at a slight incline ($\alpha \approx 10^\circ\text{--}15^\circ$).
 - Capillary siphon action draws raw feed water from an upper distributor.
 - The feed rate is metered to exceed the evaporation rate by 15% ($\dot{m}_{\text{feed}} \approx 1.15 \dot{m}_{\text{evap}}$).
-- The excess unevaporated fluid acts as a continuous, self-cleaning brine/effluent wash, carrying away rejected salts, tannins, and sediment by gravity into a bottom reject drain without permitting salt crystallization or algae crust formation.
+- The excess unevaporated fluid acts as a steady, self-cleaning brine/effluent wash, carrying away rejected salts, tannins, and sediment by gravity into a bottom reject drain without permitting salt crystallization or algae crust formation.
 
 ---
 
@@ -72,7 +72,7 @@ In marsh and swamp water, humic acids, tannins, and suspended micro-algae rapidl
 ├────────────────────────────────────────────────────────────────────────┤
 │ BOTTOM STAGE:                                                          │
 │ [ Heat Rejection Plate ] Cooled by incoming cold raw feed marsh water  │
-│ [ Brine Rejection ]      Continuous gravity discharge to waste         │
+│ [ Brine Rejection ]      Steady gravity discharge to waste             │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -101,7 +101,7 @@ In marsh and swamp water, humic acids, tannins, and suspended micro-algae rapidl
 
 For rural or suburban domestic well systems, water may be contaminated by agricultural runoff (nitrates, organophosphate pesticides), toxic minerals (arsenic $\text{As}^{3+}/\text{As}^{5+}$, lead $\text{Pb}^{2+}$, iron/manganese), sulfur odors ($\text{H}_2\text{S}$), coliform bacteria, and industrial solvents (PFAS, VOCs).
 
-Unlike marsh water (which is driven primarily by ambient sunlight), the Household Well Decontaminator is engineered as an **inline, high-throughput domestic appliance** powered by an electric auxiliary PTC heating element ($120\text{ V AC} / 24\text{ V DC}$, $150\text{--}300\text{ W}$) or coupled to domestic domestic hot water / heat-pump loops.
+Unlike marsh water (which is driven primarily by ambient sunlight), the Household Well Decontaminator is engineered as an **inline, high-throughput domestic appliance** powered by an electric auxiliary PTC heating element ($120\text{ V AC} / 24\text{ V DC}$, $150\text{--}300\text{ W}$) or coupled to domestic hot water / heat-pump loops.
 
 ```
  [ Pressurized Raw Well Water ]
@@ -145,7 +145,7 @@ Unlike marsh water (which is driven primarily by ambient sunlight), the Househol
    - Nitrates ($\text{NO}_3^-$) and PFAS molecules possess zero vapor pressure at $65\text{--}75^\circ\text{C}$.
    - Because water is transported exclusively as pure $\text{H}_2\text{O}$ vapor across the $0.3 \text{ mm}$ hydrophobic gap, nitrates, PFAS, microplastics, and dissolved heavy metals ($\text{Pb}, \text{As}, \text{Cd}, \text{Hg}$) remain entirely in the liquid reject stream.
 3. **Volatile Organic Compound (VOC) Gas Stripping**:
-   - The evaporator core features a counter-current micro-vent that continuously vents stripped trace volatile gases (radon, methane, volatile sulfur) through an activated carbon exhaust cap before they can dissolve in the condenser channel.
+   - The evaporator core features a counter-current micro-vent that steadily vents stripped trace volatile gases (radon, methane, volatile sulfur) through an activated carbon exhaust cap before they can dissolve in the condenser channel.
 4. **Remineralization Cartridge**:
    - Distilled water is passed through a food-grade calcium carbonate (calcite) and magnesium oxide bed, restoring healthy drinking mineral balance ($30\text{--}50 \text{ ppm}$ TDS, neutral $\text{pH } 7.3\text{--}7.5$).
 
@@ -164,7 +164,7 @@ Unlike marsh water (which is driven primarily by ambient sunlight), the Househol
 
 ### 4.1 Fabricating the Micro-Gap Spacer Frames
 1. Cut food-grade silicone or EPDM sheet ($1.2 \text{ mm}$ thick) into rectangular perimeter gaskets ($450 \times 350 \text{ mm}$ outer, $410 \times 310 \text{ mm}$ inner opening).
-2. Stretch and lay a fine woven hydrophobic polypropylene mesh ($0.30 \text{ mm}$ wire thickness, $100 \ \mu\text{m}$ mesh aperture) within the gasket perimeter.
+2. Stretch and lay a fine woven hydrophobic polypropylene mesh ($0.30 \text{ mm}$ wire thickness, $100 \ \mu\text{m}$ mesh opening) within the gasket perimeter.
 3. Secure with silicone sealant (Dow Corning 732 food contact grade) around the border.
 
 ### 4.2 Preparing the Evaporator-Condenser Bimetallic Cassette

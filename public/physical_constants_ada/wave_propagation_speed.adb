@@ -1,6 +1,6 @@
 pragma ada_2022;
 
-package body speed_of_light is
+package body wave_propagation_speed is
 
    function value return real_type is
       c_exact : constant real_type := 299_792_458.0;
@@ -8,4 +8,4 @@ package body speed_of_light is
       return c_exact;
    end value;
 
-end speed_of_light;
+end wave_propagation_speed;

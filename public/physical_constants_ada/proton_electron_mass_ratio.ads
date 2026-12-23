@@ -10,7 +10,7 @@ pragma ada_2022;
 --             = 1836.15268...
 --
 -- where the alpha^2 / (2*sqrt(2)) factor is the expansion of the
--- complete elliptic integral k(sqrt(2)*alpha^2) for 3 interlinked toroids.
+-- complete elliptic integral k(m), m = sqrt(2)*alpha^2 (3 toroids).
 
 generic
    type real_type is digits <>;

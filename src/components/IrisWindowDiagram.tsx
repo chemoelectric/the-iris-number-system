@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Sliders, RotateCw, Sparkles, Activity, Layers, Play, Pause, Compass, Zap } from 'lucide-react';
+import { Sliders, Play, Pause, Compass, Zap } from 'lucide-react';
 
-export const IrisApertureDiagram: React.FC = () => {
+export const IrisWindowDiagram: React.FC = () => {
   const [radius, setRadius] = useState<number>(0.65); // 0.1 to 1.0
   const [phaseAngle, setPhaseAngle] = useState<number>(0.785); // 0 to 2*PI (approx 45 deg)
   const [isAnimating, setIsAnimating] = useState<boolean>(true);
   const [showBoundaryFlux, setShowBoundaryFlux] = useState<boolean>(true);
 
-  // Auto-pulse animation loop
   useEffect(() => {
     if (!isAnimating) return;
     let frameId: number;
@@ -26,20 +25,16 @@ export const IrisApertureDiagram: React.FC = () => {
   const maxRadius = 130;
   const currentInnerR = Math.max(15, radius * maxRadius);
 
-  // Generate diaphragm blades
   const blades = Array.from({ length: numBlades }).map((_, index) => {
     const baseAngle = (index * 2 * Math.PI) / numBlades + phaseAngle;
     const nextAngle = ((index + 1) * 2 * Math.PI) / numBlades + phaseAngle;
 
-    // Inner blade contact point
     const innerX = 150 + currentInnerR * Math.cos(baseAngle);
     const innerY = 150 + currentInnerR * Math.sin(baseAngle);
 
-    // Outer hinge point on fixed ring
     const outerX = 150 + 140 * Math.cos(baseAngle + 0.5);
     const outerY = 150 + 140 * Math.sin(baseAngle + 0.5);
 
-    // Next blade overlap point
     const nextOuterX = 150 + 140 * Math.cos(nextAngle + 0.5);
     const nextOuterY = 150 + 140 * Math.sin(nextAngle + 0.5);
 
@@ -48,11 +43,10 @@ export const IrisApertureDiagram: React.FC = () => {
     return {
       id: index,
       pathData,
-      innerX,
-      innerY,
-      angleDeg: ((baseAngle * 180) / Math.PI) % 360,
     };
   });
+
+  const angleDeg = ((phaseAngle * 180) / Math.PI).toFixed(1);
 
   return (
     <div className="my-8 bg-[#181818] p-6 space-y-6 font-sans">
@@ -70,7 +64,8 @@ export const IrisApertureDiagram: React.FC = () => {
               </span>
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
-              Geometric projection of the Iris generator <span className="font-mono text-slate-200">\iota</span> via variable diaphragm blades and CGA bivector plane <span className="font-mono text-slate-300">e₁₂</span>.
+              Geometric illustration of finite-extent measurement window opening r and spatial rotor rotation in the 6D CGA bivector plane{' '}
+              <span className="font-mono text-slate-300">e₁₂</span>.
             </p>
           </div>
         </div>
@@ -90,11 +85,9 @@ export const IrisApertureDiagram: React.FC = () => {
 
       {/* Main Grid: SVG Window Canvas + Control & HUD Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        {/* SVG Window Graphic */}
         <div className="lg:col-span-6 flex flex-col items-center justify-center relative bg-[#121212] p-4 min-h-[320px]">
           <svg viewBox="0 0 300 300" className="w-full max-w-[300px] h-auto">
             <defs>
-              {/* Radial gradient for central window core (\iota field) */}
               <radialGradient id="irisCoreGlow" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stopColor="#ffffff" stopOpacity="0.8" />
                 <stop offset="45%" stopColor="#a3a3a3" stopOpacity="0.5" />
@@ -102,7 +95,6 @@ export const IrisApertureDiagram: React.FC = () => {
                 <stop offset="100%" stopColor="#121212" stopOpacity="0" />
               </radialGradient>
 
-              {/* Monochrome gradient for iris diaphragm blades */}
               <linearGradient id="bladeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stopColor="#262626" />
                 <stop offset="50%" stopColor="#404040" />
@@ -110,11 +102,9 @@ export const IrisApertureDiagram: React.FC = () => {
               </linearGradient>
             </defs>
 
-            {/* Outer Fixed Casing Ring */}
             <circle cx="150" cy="150" r="145" fill="none" stroke="#404040" strokeWidth="6" />
             <circle cx="150" cy="150" r="140" fill="#0c0c0c" stroke="#262626" strokeWidth="2" />
 
-            {/* Bivector Phase Axis Ring (Spin 2 Plane) */}
             <circle
               cx="150"
               cy="150"
@@ -126,10 +116,8 @@ export const IrisApertureDiagram: React.FC = () => {
               opacity="0.6"
             />
 
-            {/* Central Iris Window Field Glow (\iota core) */}
             <circle cx="150" cy="150" r={currentInnerR} fill="url(#irisCoreGlow)" />
 
-            {/* Mechanical Iris Diaphragm Blades */}
             {blades.map((b) => (
               <path
                 key={b.id}
@@ -142,7 +130,6 @@ export const IrisApertureDiagram: React.FC = () => {
               />
             ))}
 
-            {/* Inner Window Boundary Ring (\varpi \vartheta Nilpotent Boundary) */}
             <circle
               cx="150"
               cy="150"
@@ -153,7 +140,6 @@ export const IrisApertureDiagram: React.FC = () => {
               className="transition-all duration-300"
             />
 
-            {/* Rotating Bivector Indicator Vector e12 */}
             <line
               x1="150"
               y1="150"
@@ -170,12 +156,10 @@ export const IrisApertureDiagram: React.FC = () => {
               fill="#ffffff"
             />
 
-            {/* Center Origin Mark */}
             <circle cx="150" cy="150" r="3" fill="#ffffff" />
 
-            {/* Labels overlay */}
-            <text x="150" y="146" textAnchor="middle" fill="#ffffff" fontSize="11" fontFamily="monospace" fontWeight="bold">
-              \iota
+            <text x="150" y="144" textAnchor="middle" fill="#ffffff" fontSize="11" fontFamily="monospace" fontWeight="bold">
+              e_⊙
             </text>
             <text
               x={150 + (currentInnerR + 35) * Math.cos(phaseAngle)}
@@ -190,19 +174,18 @@ export const IrisApertureDiagram: React.FC = () => {
             </text>
             {showBoundaryFlux && (
               <text x="150" y={150 + currentInnerR + 14} textAnchor="middle" fill="#e5e5e5" fontSize="9" fontFamily="monospace">
-                \varpi\vartheta
+                r = {radius.toFixed(2)}
               </text>
             )}
           </svg>
 
           <div className="absolute bottom-2 right-3 text-[10px] font-mono text-slate-500">
-            Window r = {radius.toFixed(2)} | \theta = {((phaseAngle * 180) / Math.PI).toFixed(0)}°
+            Window r = {radius.toFixed(2)} | θ = {((phaseAngle * 180) / Math.PI).toFixed(0)}°
           </div>
         </div>
 
         {/* Interactive Controls & Mathematical HUD */}
         <div className="lg:col-span-6 space-y-4">
-          {/* Sliders Card */}
           <div className="bg-[#141414] p-4 space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-mono font-bold text-slate-200 uppercase flex items-center space-x-1.5">
@@ -213,14 +196,13 @@ export const IrisApertureDiagram: React.FC = () => {
                 onClick={() => setShowBoundaryFlux(!showBoundaryFlux)}
                 className="text-[10px] font-mono px-2 py-0.5 bg-[#222222] text-slate-300 hover:text-white"
               >
-                {showBoundaryFlux ? 'Hide Nilpotent Boundary' : 'Show Nilpotent Boundary'}
+                {showBoundaryFlux ? 'Hide Boundary Ring' : 'Show Boundary Ring'}
               </button>
             </div>
 
-            {/* Radius Slider */}
             <div className="space-y-1">
               <div className="flex justify-between text-xs font-mono text-slate-300">
-                <span>Window Opening (Magnitude r):</span>
+                <span>Window Opening (Radius r):</span>
                 <span className="text-white font-bold">{radius.toFixed(2)}</span>
               </div>
               <input
@@ -237,11 +219,10 @@ export const IrisApertureDiagram: React.FC = () => {
               />
             </div>
 
-            {/* Phase Angle Slider */}
             <div className="space-y-1">
               <div className="flex justify-between text-xs font-mono text-slate-300">
-                <span>Bivector Phase Angle (\theta e₁₂):</span>
-                <span className="text-white font-bold">{((phaseAngle * 180) / Math.PI).toFixed(1)}°</span>
+                <span>Planar Rotor Angle (θ in e₁₂):</span>
+                <span className="text-white font-bold">{angleDeg}°</span>
               </div>
               <input
                 type="range"
@@ -262,30 +243,34 @@ export const IrisApertureDiagram: React.FC = () => {
           <div className="bg-[#121212] p-4 space-y-2 font-mono text-xs">
             <div className="text-[10px] text-slate-300 uppercase tracking-wider font-bold flex items-center space-x-1">
               <Zap className="w-3 h-3 text-slate-400" />
-              <span>Real-Time Operator State</span>
+              <span>Real-Time CGA State</span>
             </div>
 
             <div className="p-2.5 bg-[#181818] text-slate-200 space-y-1.5">
               <div className="flex justify-between items-center">
-                <span className="text-slate-400">Generator \iota:</span>
+                <span className="text-slate-400">Planar Rotor R(θ):</span>
                 <span className="text-white font-bold">
-                  {(radius * Math.cos(phaseAngle)).toFixed(2)} \cdot \mathbf{1} + {(radius * Math.sin(phaseAngle)).toFixed(2)} e₁₂ + {(Math.sqrt(Math.max(0, 1 - radius * radius))).toFixed(2)} \varpi\vartheta
+                  {Math.cos(phaseAngle / 2).toFixed(3)} - {Math.sin(phaseAngle / 2).toFixed(3)}·e₁₂
                 </span>
               </div>
 
               <div className="flex justify-between items-center pt-1 text-[11px]">
-                <span className="text-slate-400">Quadratic Constraint:</span>
-                <span className="text-slate-200 font-bold">\iota² = -\mathbf{1} + \varpi \vartheta</span>
+                <span className="text-slate-400">Conformal Sphere S(0, r):</span>
+                <span className="text-slate-200 font-bold">
+                  e_⊙ - {(0.5 * radius * radius).toFixed(3)}·e_∞
+                </span>
               </div>
 
               <div className="flex justify-between items-center pt-1 text-[11px]">
-                <span className="text-slate-400">Nilpotent Perimeter Boundary:</span>
-                <span className="text-slate-200 font-bold">\varpi² = 0, \;\; \vartheta² = 0</span>
+                <span className="text-slate-400">Null Boundary Metric:</span>
+                <span className="text-slate-200 font-bold">
+                  e_⊙² = 0, e_∞² = 0, e_⊙ · e_∞ = -1
+                </span>
               </div>
             </div>
 
             <p className="text-[10px] text-slate-400 leading-snug pt-1 font-sans">
-              As the iris opens and closes, the central sampling window area represents the scaling flux of discrete integers ℤ, while blade rotations execute planar rotor phases in e₁₂ within 6D Conformal Geometric Algebra (CGA).
+              Opening and closing the diaphragm illustrates a finite-span measurement window of radius r, represented in 6D CGA by the conformal sphere S = e_⊙ - (1/2) r² e_∞ with S² = r² alongside planar rotations in e₁₂.
             </p>
           </div>
         </div>

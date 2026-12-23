@@ -1,22 +1,20 @@
 /* =========================================================================
-   DEMONSTRATION OF EXACT BASIS VECTORS, MASTER FIELD, AND CONSTANTS
+   DEMONSTRATION OF CANONICAL 6D CGA BASIS, MASTER FIELD, AND CONSTANTS
    File: public/maxima/demo_constants.mac
    ========================================================================= */
 
 load("public/maxima/iris.mac")$
 
 print("-------------------------------------------------------------------")$
-print("1. EXACT BASIS VECTORS & NULL CONFORMAL GENERATORS")$
+print("1. CANONICAL 6D CGA GENERATORS & NULL BOUNDARY PAIR")$
 print("-------------------------------------------------------------------")$
 disp("e1 . e1 = ", ratsimp(e1 . e1))$
 disp("e2 . e2 = ", ratsimp(e2 . e2))$
 disp("e3 . e3 = ", ratsimp(e3 . e3))$
-disp("e4 . e4 (Degenerate / Null Temporal Aperture Generator) = ", ratsimp(e4 . e4))$
-disp("e_plus . e_plus = ", ratsimp(e_plus . e_plus))$
-disp("e_minus . e_minus = ", ratsimp(e_minus . e_minus))$
-disp("e_inf . e_inf (Null Infinity) = ", ratsimp(e_inf . e_inf))$
-disp("e_0 . e_0 (Null Origin) = ", ratsimp(e_0 . e_0))$
-disp("cl_dot(e_0, e_inf) = ", cl_dot(e_0, e_inf))$
+disp("e4 . e4 (Null Causal Time Generator) = ", ratsimp(e4 . e4))$
+disp("e_odot . e_odot (Null Origin Boundary) = ", ratsimp(e_odot . e_odot))$
+disp("e_inf . e_inf (Null Infinity Boundary) = ", ratsimp(e_inf . e_inf))$
+disp("cl_dot(e_odot, e_inf) = ", cl_dot(e_odot, e_inf))$
 
 print("-------------------------------------------------------------------")$
 print("2. MASTER FIELD EQUATION CONSTRUCTORS")$
@@ -37,15 +35,20 @@ Prad: radiation_pressure(S_vec[1], c)$
 disp("Radiation Pressure P_rad = S / c = ", Prad)$
 
 print("-------------------------------------------------------------------")$
-print("4. PROTON-TO-ELECTRON MASS RATIO DERIVATION (m_p / m_e = 6 * pi^5)")$
+print("4. FINE-STRUCTURE AND PROTON-TO-ELECTRON MASS RATIO DERIVATIONS")$
 print("-------------------------------------------------------------------")$
-mp_me_exact: proton_electron_mass_ratio()$
-disp("Exact Rational Value: ", mp_me_exact)$
-disp("Numerical Evaluation: ", float(mp_me_exact))$
+inv_alpha_val: alpha_reciprocal()$
+disp("Inverse fine-structure constant 1/alpha: ", float(inv_alpha_val))$
+mp_me_exact: proton_electron_mass_ratio_exact()$
+mp_me_trunc: proton_electron_mass_ratio_trunc()$
+disp("Exact elliptic m_p / m_e (symbolic): ", mp_me_exact)$
+disp("Exact elliptic m_p / m_e (numerical): ", float(mp_me_exact))$
+disp("Truncated series m_p / m_e (numerical): ", float(mp_me_trunc))$
 
 print("-------------------------------------------------------------------")$
-print("5. MSRA DISCRETE DIFFERENCE QUOTIENT ON GRID G_omega")$
+print("5. DISCRETE DIFFERENCE QUOTIENT & MAIN SCALE PROJECTION")$
 print("-------------------------------------------------------------------")$
 f_quad: x^2$
-disp("Discrete difference quotient of x^2: ", msra_diff(f_quad, x, omega))$
-disp("Main scale projection (downarrow) at scale limit: ", iris_downarrow(subst(1/omega = 0, msra_diff(f_quad, x, omega))))$
+dq_quad: msra_diff(f_quad, x, omega)$
+disp("Discrete difference quotient of x^2: ", dq_quad)$
+disp("Main scale projection iris_downarrow(dq_quad): ", iris_downarrow(dq_quad))$

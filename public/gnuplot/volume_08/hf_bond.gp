@@ -1,5 +1,5 @@
 # Gnuplot: 3D High-Detail Close-Up Wireframe of HF Electron Interactions
-# Depicts the instantaneous electromagnetic vortex meshwork of interacting electrons on G_N:
+# Depicts a finite-epoch snapshot of the electromagnetic vortex meshwork of interacting electrons on G_N:
 # - Shared polar covalent bonding electron pair bridging H and F
 # - Three fluorine 2p lone-pair lobes in trigonal back-lobe orientation
 # - Localized 1s^2 fluorine core toroid and proton screening locus
@@ -12,7 +12,7 @@ if (exists("OUTFILE")) {
     set output OUTFILE
 }
 
-set title "Instantaneous Electron Interactions in Hydrogen Fluoride (HF)\n{/*0.85High-Magnification 3D Wireframe Meshwork on Discrete Grid G_N}" font "Sans-Bold,13" offset 0,-0.5
+set title "Finite-Epoch Electron Interactions in Hydrogen Fluoride (HF)\n{/*0.85High-Magnification 3D Wireframe Meshwork on Discrete Grid G_N}" font "Sans-Bold,13" offset 0,-0.5
 
 set parametric
 set hidden3d

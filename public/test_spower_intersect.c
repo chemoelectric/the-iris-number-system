@@ -43,12 +43,12 @@ int main(void)
                           2.0, 3.0,
                           0.0, 0.0, /* unused */
                           1e-7);
-    print_record("Test 1: Quadratic vs Quadratic (Bernstein input)", r1);
+    print_record("Test 1: Quadratic vs Quadratic (Bernstein)", r1);
   }
 
-  /* Test 2: Same test but passed in s-power form:
-   * For P: P0=(-1,0), P2=(1,0), P1_delta = 2*(0,10) - (-1,0) - (1,0) = (0, 20)
-   * For Q: Q0=(2,1), Q2=(2,3), Q1_delta = 2*(-8,2) - (2,1) - (2,3) = (-20, 0) */
+  /* Test 2: Same test in s-power form:
+   * P: P0=(-1,0), P2=(1,0), P1_delta = (0, 20)
+   * Q: Q0=(2,1), Q2=(2,3), Q1_delta = (-20, 0) */
   {
     intersection_record r2;
     r2 = spower_intersect(true, true,
@@ -66,7 +66,7 @@ int main(void)
   }
 
   /* Test 3: Cubic vs Quadratic:
-   * Cubic line from (0, -2) to (0, 8) crossed by horizontal quadratic */
+   * Cubic line (0, -2) to (0, 8) crossed by horizontal quadratic */
   {
     intersection_record r3;
     r3 = spower_intersect(false, false,

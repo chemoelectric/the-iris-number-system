@@ -3,7 +3,7 @@
 *
 * Implements the combined Vernier Phase Trajectory (Miller-Rabin)
 * and Lucas-Frobenius Cl(2,0) Bivector Rotor (Baillie-PSW) test with
-* Montgomery domain aperture reduction for deterministic primality
+* Montgomery domain modular reduction for deterministic primality
 * verification without integer factorization.
 *
 * Precision selected at compile time via gdc (GNU D) version flags:
@@ -878,20 +878,20 @@ version (standalone)
         testVal = BigInt(strip(args[1]));
       }
 
-    writeln("\nExecuting single aperture primality evaluation...");
+    writeln("\nExecuting single-candidate primality evaluation...");
     auto sw = StopWatch(AutoStart.yes);
     bool primeRes = isPrimeIrisBailliePSWBigInt(testVal);
     sw.stop();
     double singleTimeUs = sw.peek().total!"usecs";
 
-    writefln("Candidate Aperture: %s", testVal);
+    writefln("Candidate Integer:  %s", testVal);
     string statusStr = primeRes ? "PRIME" : "COMPOSITE";
     writefln("Primality Status:   %s", statusStr);
     writefln("Evaluation Latency: %.3f microseconds", singleTimeUs);
 
     writeln("\nExecuting vectorized batch benchmark...");
     VectorizedBatchResult bench = runParallelPrimalityBenchmark(10000);
-    writefln("Total Apertures Tested: %d", bench.totalTested);
+    writefln("Total Candidates Tested: %d", bench.totalTested);
     writefln("Primes Identified:     %d", bench.primeCount);
     writefln("Batch Execution Time:  %.2f ms", bench.executionTimeMs);
     double rate = (cast(double) bench.totalTested /

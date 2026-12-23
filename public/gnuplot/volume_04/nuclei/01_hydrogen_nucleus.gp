@@ -1,7 +1,7 @@
 # Gnuplot: 3D High-Detail Wireframe Snapshot of Hydrogen-1 Nucleus (Proton)
 # Depicts the discrete electromagnetic kernel of the 1H nucleus (solitary proton) on G_N:
 # - A primary toroidal positive charge-current vortex (major radius R = 0.85 fm, minor radius r = 0.35 fm)
-# - Poloidal and toroidal magnetic flux recirculating filaments through the central aperture
+# - Poloidal and toroidal magnetic flux recirculating filaments through the central core opening
 # - Dipolar multivector field boundary sheath on the discrete grid G_N
 # Pure wireframe meshwork with hidden-line removal; no surface shading.
 
@@ -40,7 +40,7 @@ x_p(u, v) = (R_p + r_p * cos(v)) * cos(u)
 y_p(u, v) = (R_p + r_p * cos(v)) * sin(u)
 z_p(u, v) = r_p * sin(v)
 
-# 2. 1D Poloidal Recirculating Magnetic Flux Lines through Core Aperture
+# 2. 1D Poloidal Recirculating Magnetic Flux Lines through Core Opening
 set samples 120
 set table $FLUX_LOOP
 plot [t=0:2*pi] (0.75 * sin(t/2.0)), (1.25 * cos(t/2.0))

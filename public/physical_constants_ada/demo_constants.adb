@@ -2,12 +2,12 @@ pragma ada_2022;
 
 -- demo_constants.adb
 --
--- human-readable demonstration driver showing how the generic physical
--- constant packages instantiate with standard.long_float, or with
--- arbitrary-precision types such as ada.numerics.big_numbers.big_reals.big_real.
+-- human-readable demonstration driver showing how the generic
+-- physical constant packages instantiate with standard.long_float,
+-- or with arbitrary-precision real types such as big_real.
 
 with ada.text_io;
-with speed_of_light;
+with wave_propagation_speed;
 with circle_constant_pi;
 with fine_structure_constant;
 with proton_electron_mass_ratio;
@@ -29,7 +29,7 @@ procedure demo_constants is
 
    type real is digits 15;
 
-   -- instantiate generic square root for pi calculation
+   -- instantiate generic square root for pi and planck-scale math
    function sqrt_real (x : in real) return real is
       -- newton-raphson square root for generic readability
       guess     : real := 1.0;
@@ -53,8 +53,9 @@ procedure demo_constants is
    end sqrt_real;
 
    -- package instantiations
-   package c_pkg is new speed_of_light (real_type => real);
-   package pi_pkg is new circle_constant_pi (real_type => real, sqrt => sqrt_real);
+   package c_pkg is new wave_propagation_speed (real_type => real);
+   package pi_pkg is new circle_constant_pi
+     (real_type => real, sqrt => sqrt_real);
 
    function get_pi (tol : in real) return real is
    begin
@@ -70,10 +71,13 @@ procedure demo_constants is
    end get_alpha;
 
    package mass_ratio_pkg is new proton_electron_mass_ratio
-     (real_type => real, compute_pi => get_pi, compute_alpha => get_alpha);
+     (real_type     => real,
+      compute_pi    => get_pi,
+      compute_alpha => get_alpha);
 
    package e_pkg is new elementary_charge (real_type => real);
-   package h_pkg is new planck_constant (real_type => real, compute_pi => get_pi);
+   package h_pkg is new planck_constant
+     (real_type => real, compute_pi => get_pi);
 
    function get_h return real is
    begin
@@ -91,7 +95,10 @@ procedure demo_constants is
    end get_e;
 
    package m_e_pkg is new electron_mass
-     (real_type => real, compute_alpha => get_alpha, get_h => get_h, get_c => get_c);
+     (real_type     => real,
+      compute_alpha => get_alpha,
+      get_h         => get_h,
+      get_c         => get_c);
 
    function get_m_e (tol : in real) return real is
    begin
@@ -107,9 +114,9 @@ procedure demo_constants is
    end get_mass_ratio;
 
    package m_p_pkg is new proton_mass
-     (real_type => real,
+     (real_type            => real,
       compute_m_p_over_m_e => get_mass_ratio,
-      compute_m_e => get_m_e);
+      compute_m_e          => get_m_e);
 
    function get_hbar (tol : in real) return real is
    begin
@@ -117,7 +124,10 @@ procedure demo_constants is
    end get_hbar;
 
    package g_pkg is new gravitational_constant
-     (real_type => real, get_c => get_c, compute_hbar => get_hbar);
+     (real_type    => real,
+      get_c        => get_c,
+      compute_hbar => get_hbar,
+      sqrt         => sqrt_real);
 
    package k_b_pkg is new boltzmann_constant (real_type => real);
 
@@ -130,7 +140,10 @@ procedure demo_constants is
      (real_type => real, get_k_b => get_k_b);
 
    package z_0_pkg is new intrinsic_impedance
-     (real_type => real, compute_alpha => get_alpha, get_h => get_h, get_e => get_e);
+     (real_type     => real,
+      compute_alpha => get_alpha,
+      get_h         => get_h,
+      get_e         => get_e);
 
    function get_z_0 (tol : in real) return real is
    begin
@@ -144,24 +157,43 @@ procedure demo_constants is
      (real_type => real, compute_z_0 => get_z_0, get_c => get_c);
 
 begin
-   text_io.put_line ("Physical Constants in Ada 2022 (ALGOL 60 Style):");
-   text_io.put_line ("  c                  = 299792458 m/s (exact)");
-   text_io.put_line ("  pi                 = 3.14159265358979...");
-   text_io.put_line ("  1/alpha            = 137.035999084...");
-   text_io.put_line ("  m_p / m_e          = 1836.15268...");
-   text_io.put_line ("  e                  = 1.602176634e-19 C (exact)");
-   text_io.put_line ("  h                  = 6.62607015e-34 J*s (exact)");
-   text_io.put_line ("  m_e                = 9.1093837e-31 kg");
-   text_io.put_line ("  e / m_e            = 1.758820e11 C/kg");
-   text_io.put_line ("  m_p                = 1.6726219e-27 kg");
+   text_io.put_line
+     ("Physical Constants in Ada 2022 (ALGOL 60 Style):");
+   text_io.put_line
+     ("  c          = 299792458 m/s (exact)");
+   text_io.put_line
+     ("  pi         = 3.14159265358979...");
+   text_io.put_line
+     ("  1/alpha    = 137.035999084...");
+   text_io.put_line
+     ("  m_p / m_e  = 1836.15268...");
+   text_io.put_line
+     ("  e          = 1.602176634e-19 C (exact)");
+   text_io.put_line
+     ("  h          = 6.62607015e-34 J*s (exact)");
+   text_io.put_line
+     ("  m_e        = 9.1093837e-31 kg");
+   text_io.put_line
+     ("  e / m_e    = 1.758820e11 C/kg");
+   text_io.put_line
+     ("  m_p        = 1.6726219e-27 kg");
    declare
-      g_report : constant g_pkg.calibrated_result := g_pkg.compute_with_uncertainty;
+      g_report : constant g_pkg.calibrated_result :=
+        g_pkg.compute_with_uncertainty;
    begin
-      text_io.put_line ("  G                  = 6.67430e-11 m^3/(kg*s^2) (caliper bounded: +/- 22 ppm)");
+      text_io.put_line
+        ("  G          = 6.67430e-11 m^3/(kg*s^2) (+/- 22 ppm)");
+      text_io.put_line
+        ("  m_Planck   = 2.176434e-8 kg (derived from G, +/- 11 ppm)");
    end;
-   text_io.put_line ("  k_B                = 1.380649e-23 J/K (exact)");
-   text_io.put_line ("  R                  = 8.314462618 J/(mol*K) (exact)");
-   text_io.put_line ("  Z_0                = 376.730313 ohms");
-   text_io.put_line ("  mu_0               = 1.256637e-6 H/m");
-   text_io.put_line ("  epsilon_0          = 8.854187e-12 F/m");
+   text_io.put_line
+     ("  k_B        = 1.380649e-23 J/K (exact)");
+   text_io.put_line
+     ("  R          = 8.314462618 J/(mol*K) (exact)");
+   text_io.put_line
+     ("  Z_0        = 376.730313 ohms");
+   text_io.put_line
+     ("  mu_0       = 1.256637e-6 H/m");
+   text_io.put_line
+     ("  epsilon_0  = 8.854187e-12 F/m");
 end demo_constants;

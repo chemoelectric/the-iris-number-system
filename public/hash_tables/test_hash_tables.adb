@@ -67,7 +67,9 @@ begin
 
    idx := 10;
    while idx <= 20 loop
-      if not contains (table, idx) or else get (table, idx) /= idx * 10 then
+      if not contains (table, idx)
+        or else get (table, idx) /= idx * 10
+      then
          raise program_error with "element missing after expansion";
       end if;
       idx := idx + 1;
@@ -85,7 +87,8 @@ begin
       end loop;
 
       if capacity (table) >= peak_cap then
-         raise program_error with "table failed to shrink after deletions";
+         raise program_error with
+           "table failed to shrink after deletions";
       end if;
 
       if not contains (table, 1) or else not contains (table, 3) then

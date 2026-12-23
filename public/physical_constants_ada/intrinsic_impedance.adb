@@ -6,7 +6,8 @@ package body intrinsic_impedance is
      (relative_tolerance : in real_type := 1.0e-15)
       return real_type
    is
-      alpha_val : constant real_type := compute_alpha (relative_tolerance * 0.1);
+      alpha_val : constant real_type :=
+        compute_alpha (relative_tolerance * 0.1);
       h_val     : constant real_type := get_h;
       e_val     : constant real_type := get_e;
       r_k       : constant real_type := h_val / (e_val * e_val);

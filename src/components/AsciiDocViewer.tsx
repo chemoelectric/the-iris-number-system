@@ -1,6 +1,6 @@
 import React from 'react';
 import katex from 'katex';
-import { IrisApertureDiagram } from './IrisApertureDiagram';
+import { IrisWindowDiagram } from './IrisWindowDiagram';
 
 interface AsciiDocViewerProps {
   content: string;
@@ -564,7 +564,7 @@ export const AsciiDocViewer: React.FC<AsciiDocViewerProps> = ({ content, classNa
 
       // Custom Visualization Block: [IRIS_VISUALIZATION] or [IRIS_DIAGRAM] or [VISUALIZATION]
       if (line.startsWith('[IRIS_VISUALIZATION]') || line.startsWith('[IRIS_DIAGRAM]') || line.startsWith('[VISUALIZATION]')) {
-        nodes.push(<IrisApertureDiagram key={`iris-vis-${i}`} />);
+        nodes.push(<IrisWindowDiagram key={`iris-vis-${i}`} />);
         i++;
         continue;
       }

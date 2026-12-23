@@ -9,7 +9,8 @@ package body electron_mass is
       r_inf     : constant real_type := 10_973_731.568_160;
       h_val     : constant real_type := get_h;
       c_val     : constant real_type := get_c;
-      alpha_val : constant real_type := compute_alpha (relative_tolerance * 0.1);
+      alpha_val : constant real_type :=
+        compute_alpha (relative_tolerance * 0.1);
       alpha_sq  : constant real_type := alpha_val * alpha_val;
       m_e_val   : real_type := 0.0;
    begin

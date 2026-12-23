@@ -3,7 +3,7 @@ pragma ada_2022;
 -- boltzmann_constant.ads
 --
 -- exact boltzmann constant k_B in J / K.
--- in the modern si system, k_B is an exact fundamental conversion constant:
+-- in the si system, k_b is an exact fundamental conversion constant:
 --   k_B = 1.380649e-23 J/K
 --
 -- generic formal parameter:

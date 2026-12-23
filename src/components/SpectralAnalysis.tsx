@@ -12,34 +12,38 @@ import {
   ZAxis,
   Legend,
 } from 'recharts';
-import { computeIrisZeta, generateIrisPrimes, TAU } from '../lib/irisEngine';
-import { Activity, Sliders, Sparkles, Filter, Info } from 'lucide-react';
+import { computeIrisZeta, generateIrisPrimes } from '../lib/irisEngine';
+import { Activity, Sparkles, Filter } from 'lucide-react';
 
 export const SpectralAnalysis: React.FC = () => {
-  const [sigma, setSigma] = useState<number>(0.5); // Re(s) = 0.5 (Critical line)
+  const [sigma, setSigma] = useState<number>(0.5);
   const [maxT, setMaxT] = useState<number>(40);
-  const [primeCount, setPrimeCount] = useState<number>(120);
+  const [primeCount, setPrimeCount] = useState<number>(150);
 
-  // Compute Zeta points along the line Re(s) = sigma
+  // Compute Euler-accelerated Dirichlet eta/zeta points along Re(s) = sigma
   const zetaData = useMemo(() => {
     const points = [];
-    const step = 0.5;
-    for (let t = 0; t <= maxT; t += step) {
-      const zPoint = computeIrisZeta(sigma, t, 100);
+    const step = 0.25;
+    for (let t = 0.5; t <= maxT; t += step) {
+      const zPoint = computeIrisZeta(sigma, t, 36);
       points.push({
-        t: parseFloat(t.toFixed(1)),
+        t: parseFloat(t.toFixed(2)),
         realPart: parseFloat(zPoint.realPart.toFixed(3)),
         imagPart: parseFloat(zPoint.imagPart.toFixed(3)),
-        irisNorm: parseFloat(zPoint.irisNorm.toFixed(3)),
+        magnitude: parseFloat(zPoint.magnitude.toFixed(3)),
         isZeroCandidate: zPoint.isZeroCandidate,
       });
     }
     return points;
   }, [sigma, maxT]);
 
-  // Generate Iris primes
-  const primeData = useMemo(() => {
-    return generateIrisPrimes(primeCount);
+  // Generate primes on Sacks Archimedean spiral, split into twin vs non-twin primes
+  const { twinPrimes, otherPrimes } = useMemo(() => {
+    const all = generateIrisPrimes(primeCount);
+    return {
+      twinPrimes: all.filter((p) => p.isTwin),
+      otherPrimes: all.filter((p) => !p.isTwin),
+    };
   }, [primeCount]);
 
   return (
@@ -50,32 +54,33 @@ export const SpectralAnalysis: React.FC = () => {
           <div>
             <div className="flex items-center space-x-2">
               <Activity className="w-6 h-6 text-cyan-400" />
-              <h2 className="text-xl font-bold text-white">Zeta & Prime Spectral Visualizer</h2>
+              <h2 className="text-xl font-bold text-white">Zeta &amp; Prime Spectral Visualizer</h2>
             </div>
             <p className="text-slate-400 text-sm mt-1 max-w-2xl">
-              Examine the critical zeros of the Iris Zeta Function{' '}
-              <span className="font-mono text-amber-300">{'ζ_I(s)'}</span> and golden ratio prime distribution over the Iris metric.
+              Evaluate the finite Euler-accelerated Dirichlet eta/zeta sum{' '}
+              <span className="font-mono text-amber-300">ζ(σ + it) = η(s) / (1 - 2^(1-s))</span>{' '}
+              across the critical strip and map discrete primes on the Sacks spiral with twin-prime separation.
             </p>
           </div>
 
           <div className="flex items-center space-x-2">
             <span className="text-xs font-mono px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-slate-300">
-              Critical Line: Re(s) = {sigma}
+              Line: Re(s) = {sigma.toFixed(2)}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Grid: Zeta Chart & Control (Full Width) */}
+      {/* Zeta Chart */}
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 shadow-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-800 pb-4 gap-3">
           <div>
             <h3 className="font-bold text-white text-base flex items-center space-x-2">
               <Sparkles className="w-4 h-4 text-amber-400" />
-              <span>Iris Zeta Spectrum ζ_I(σ + i·t) Along Critical Line</span>
+              <span>Finite Dirichlet Eta / Zeta Evaluation ζ(σ + it)</span>
             </h3>
             <p className="text-xs text-slate-400">
-              Plotting Real Part, Imaginary Part, and Iris Norm ||ζ_I|| over frequency range t ∈ [0, {maxT}]
+              Real Part, Imaginary Part, and Magnitude |ζ(s)| for t ∈ [0.5, {maxT}] (first zeros near t ≈ 14.13, 21.02, 25.01, 30.42, 32.94, 37.59)
             </p>
           </div>
 
@@ -92,7 +97,7 @@ export const SpectralAnalysis: React.FC = () => {
                 onChange={(e) => setSigma(parseFloat(e.target.value))}
                 className="w-24 accent-amber-400 cursor-pointer"
               />
-              <span className="text-xs font-mono text-amber-300 w-8">{sigma}</span>
+              <span className="text-xs font-mono text-amber-300 w-8">{sigma.toFixed(2)}</span>
             </div>
 
             <div className="flex items-center space-x-2">
@@ -100,10 +105,10 @@ export const SpectralAnalysis: React.FC = () => {
               <input
                 type="range"
                 min="20"
-                max="80"
+                max="50"
                 step="5"
                 value={maxT}
-                onChange={(e) => setMaxT(parseInt(e.target.value))}
+                onChange={(e) => setMaxT(parseInt(e.target.value, 10))}
                 className="w-24 accent-cyan-400 cursor-pointer"
               />
               <span className="text-xs font-mono text-cyan-300 w-6">{maxT}</span>
@@ -111,36 +116,51 @@ export const SpectralAnalysis: React.FC = () => {
           </div>
         </div>
 
-        {/* Recharts Line Chart */}
         <div className="w-full h-72 bg-slate-950 rounded-xl p-3 border border-slate-800">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={zetaData} margin={{ top: 10, right: 20, left: -10, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-              <XAxis dataKey="t" stroke="#64748b" tick={{ fontSize: 11, fill: '#94a3b8' }} label={{ value: 't (Frequency)', position: 'insideBottomRight', offset: -5, fill: '#94a3b8', fontSize: 10 }} />
+              <XAxis
+                dataKey="t"
+                stroke="#64748b"
+                tick={{ fontSize: 11, fill: '#94a3b8' }}
+                label={{
+                  value: 't (Frequency)',
+                  position: 'insideBottomRight',
+                  offset: -5,
+                  fill: '#94a3b8',
+                  fontSize: 10,
+                }}
+              />
               <YAxis stroke="#64748b" tick={{ fontSize: 11, fill: '#94a3b8' }} />
               <Tooltip
-                contentStyle={{ backgroundColor: '#020617', borderColor: '#334155', borderRadius: '0.75rem', fontSize: '12px' }}
+                contentStyle={{
+                  backgroundColor: '#020617',
+                  borderColor: '#334155',
+                  borderRadius: '0.75rem',
+                  fontSize: '12px',
+                }}
                 itemStyle={{ fontFamily: 'monospace' }}
               />
               <Legend wrapperStyle={{ fontSize: '11px', fontFamily: 'monospace', paddingTop: '8px' }} />
-              <Line type="monotone" dataKey="realPart" name="Re(ζ_I)" stroke="#f59e0b" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="imagPart" name="Im(ζ_I)" stroke="#38bdf8" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="irisNorm" name="Iris Norm ||ζ_I||" stroke="#10b981" strokeWidth={2.5} dot={false} />
+              <Line type="monotone" dataKey="realPart" name="Re(ζ)" stroke="#f59e0b" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="imagPart" name="Im(ζ)" stroke="#38bdf8" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="magnitude" name="|ζ(σ + it)|" stroke="#10b981" strokeWidth={2.5} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      {/* Iris Primes Golden Spiral / Density */}
+      {/* Sacks Prime Spiral */}
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 shadow-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-800 pb-4 gap-3">
           <div>
             <h3 className="font-bold text-white text-base flex items-center space-x-2">
               <Filter className="w-4 h-4 text-indigo-400" />
-              <span>Iris Prime Distribution & Golden Spiral Map</span>
+              <span>Discrete Prime Distribution — Sacks Archimedean Spiral</span>
             </h3>
             <p className="text-xs text-slate-400">
-              Prime coordinates in the Iris ring ℤ[ι] organized by spectral density and modular residue mod 7
+              Coordinates (√p cos(2π√p), √p sin(2π√p)) highlighting twin-prime members (p ± 2 prime) vs. isolated primes ({twinPrimes.length} twin / {otherPrimes.length} isolated)
             </p>
           </div>
 
@@ -149,30 +169,36 @@ export const SpectralAnalysis: React.FC = () => {
             <input
               type="range"
               min="50"
-              max="250"
+              max="300"
               step="10"
               value={primeCount}
-              onChange={(e) => setPrimeCount(parseInt(e.target.value))}
+              onChange={(e) => setPrimeCount(parseInt(e.target.value, 10))}
               className="w-28 accent-indigo-400 cursor-pointer"
             />
             <span className="text-xs font-mono text-indigo-300 w-8">{primeCount}</span>
           </div>
         </div>
 
-        {/* Scatter Chart for Iris Primes Spiral */}
         <div className="w-full h-80 bg-slate-950 rounded-xl p-3 border border-slate-800 flex items-center justify-center">
           <ResponsiveContainer width="100%" height="100%">
             <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-              <XAxis type="number" dataKey="a" name="Scalar Basis (a)" stroke="#64748b" tick={{ fontSize: 11, fill: '#94a3b8' }} />
-              <YAxis type="number" dataKey="b" name="Iris Imaginary Basis (b)" stroke="#64748b" tick={{ fontSize: 11, fill: '#94a3b8' }} />
-              <ZAxis type="number" dataKey="spectralDensity" range={[40, 200]} name="Density" />
+              <XAxis type="number" dataKey="x" name="x = √p cos(2π√p)" stroke="#64748b" tick={{ fontSize: 11, fill: '#94a3b8' }} />
+              <YAxis type="number" dataKey="y" name="y = √p sin(2π√p)" stroke="#64748b" tick={{ fontSize: 11, fill: '#94a3b8' }} />
+              <ZAxis type="number" dataKey="localDensity" range={[35, 160]} name="1 / ln(p)" />
               <Tooltip
                 cursor={{ strokeDasharray: '3 3' }}
-                contentStyle={{ backgroundColor: '#020617', borderColor: '#334155', borderRadius: '0.75rem', fontSize: '12px' }}
+                contentStyle={{
+                  backgroundColor: '#020617',
+                  borderColor: '#334155',
+                  borderRadius: '0.75rem',
+                  fontSize: '12px',
+                }}
                 formatter={(val: any, name: string) => [val, name]}
               />
-              <Scatter name="Iris Primes" data={primeData} fill="#818cf8" />
+              <Legend wrapperStyle={{ fontSize: '11px', fontFamily: 'monospace' }} />
+              <Scatter name="Twin Prime Members" data={twinPrimes} fill="#f59e0b" />
+              <Scatter name="Other Primes" data={otherPrimes} fill="#818cf8" />
             </ScatterChart>
           </ResponsiveContainer>
         </div>

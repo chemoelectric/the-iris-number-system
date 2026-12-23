@@ -5,7 +5,7 @@
  * using the symmetric s-power basis and fat-line Bezier clipping.
  *
  * Written in strict C99 as pure static inline routines.
- * Designed for embedding, Gists, and single-header library distribution.
+ * Designed for embedding and single-header library distribution.
  */
 
 #ifndef SPOWER_INTERSECT_H
@@ -35,7 +35,7 @@ typedef struct {
 } sp_point;
 
 /* Quadratic curve in s-power basis:
- * C(t) = (1 - t)*P0 + t*P2 + (1 - t)*t*P1_delta,  t in [t_min, t_max] */
+ * C(t) = (1-t)*P0 + t*P2 + (1-t)*t*P1_delta, t in [t_min, t_max] */
 typedef struct {
   sp_point p0;
   sp_point p2;
@@ -44,9 +44,9 @@ typedef struct {
   intersection_real t_max;
 } sp_quad;
 
-/* -------------------------------------------------------------------------
+/* ------------------------------------------------------------------
  * Internal Helper Functions (Pure, Static Inline)
- * ------------------------------------------------------------------------- */
+ * ------------------------------------------------------------------ */
 
 static inline intersection_real
 sp_nan(void)
@@ -191,9 +191,9 @@ sp_subdivide_quad(const sp_quad *q,
   return sub;
 }
 
-/* -------------------------------------------------------------------------
+/* ------------------------------------------------------------------
  * Fat-Line Clipping for Two Quadratic Arcs (Tail Recursive)
- * ------------------------------------------------------------------------- */
+ * ------------------------------------------------------------------ */
 
 static inline intersection_record
 sp_intersect_quad_pair_tail(sp_quad p,
@@ -230,13 +230,14 @@ sp_intersect_quad_pair_tail(sp_quad p,
   p_span = p.t_max - p.t_min;
   q_span = q.t_max - q.t_min;
 
-  /* If both parameter spans are within relative tolerance, record root */
+  /* If both parameter spans are within rel_tol, record root */
   if (p_span <= rel_tol && q_span <= rel_tol) {
     intersection_real tp_cand;
     intersection_real tq_cand;
     tp_cand = (intersection_real)0.5 * (p.t_min + p.t_max);
     tq_cand = (intersection_real)0.5 * (q.t_min + q.t_max);
-    return sp_record_add(acc, tp_cand, tq_cand, rel_tol * (intersection_real)2.0);
+    return sp_record_add(acc, tp_cand, tq_cand,
+                         rel_tol * (intersection_real)2.0);
   }
 
   /* Limit recursion depth to prevent infinite loops */
@@ -245,7 +246,8 @@ sp_intersect_quad_pair_tail(sp_quad p,
     intersection_real tq_cand;
     tp_cand = (intersection_real)0.5 * (p.t_min + p.t_max);
     tq_cand = (intersection_real)0.5 * (q.t_min + q.t_max);
-    return sp_record_add(acc, tp_cand, tq_cand, rel_tol * (intersection_real)2.0);
+    return sp_record_add(acc, tp_cand, tq_cand,
+                         rel_tol * (intersection_real)2.0);
   }
 
   /* Skeleton baseline vector of curve P */
@@ -253,7 +255,7 @@ sp_intersect_quad_pair_tail(sp_quad p,
   skel_dy = p.p2.y - p.p0.y;
   skel_len_sq = skel_dx * skel_dx + skel_dy * skel_dy;
 
-  /* If curve P's skeleton has collapsed to a point, swap roles or split */
+  /* If P's skeleton collapsed to a point, swap roles or split */
   if (skel_len_sq <= abs_tol * abs_tol) {
     intersection_real q_skel_dx;
     intersection_real q_skel_dy;
@@ -265,18 +267,20 @@ sp_intersect_quad_pair_tail(sp_quad p,
     if (q_skel_len_sq <= abs_tol * abs_tol) {
       /* Both curves collapsed to points */
       if (sp_dist_sq(p.p0, q.p0) <= abs_tol * abs_tol) {
-        return sp_record_add(acc, p.t_min, q.t_min, rel_tol * (intersection_real)2.0);
+        return sp_record_add(acc, p.t_min, q.t_min,
+                             rel_tol * (intersection_real)2.0);
       }
       return acc;
     }
     /* Swap P and Q */
-    return sp_intersect_quad_pair_tail(q, p, rel_tol, abs_tol, depth + 1, acc);
+    return sp_intersect_quad_pair_tail(q, p, rel_tol, abs_tol,
+                                       depth + 1, acc);
   }
 
   skel_len = sqrt(skel_len_sq);
 
   /* Transverse deviation of P from its skeleton line:
-   * d_y = ( -skel_dy * p1_delta.x + skel_dx * p1_delta.y ) / skel_len */
+   * d_y = (-skel_dy * p1_delta.x + skel_dx * p1_delta.y) / skel_len */
   d_y = (-skel_dy * p.p1_delta.x + skel_dx * p.p1_delta.y) / skel_len;
 
   /* Extreme bounds of P along perpendicular axis:
@@ -290,9 +294,12 @@ sp_intersect_quad_pair_tail(sp_quad p,
   }
 
   /* Project Q onto perpendicular distance to P's skeleton line */
-  q0_perp = (-skel_dy * (q.p0.x - p.p0.x) + skel_dx * (q.p0.y - p.p0.y)) / skel_len;
-  q2_perp = (-skel_dy * (q.p2.x - p.p0.x) + skel_dx * (q.p2.y - p.p0.y)) / skel_len;
-  qd_perp = (-skel_dy * q.p1_delta.x + skel_dx * q.p1_delta.y) / skel_len;
+  q0_perp = (-skel_dy * (q.p0.x - p.p0.x)
+             + skel_dx * (q.p0.y - p.p0.y)) / skel_len;
+  q2_perp = (-skel_dy * (q.p2.x - p.p0.x)
+             + skel_dx * (q.p2.y - p.p0.y)) / skel_len;
+  qd_perp = (-skel_dy * q.p1_delta.x
+             + skel_dx * q.p1_delta.y) / skel_len;
 
   /* Q's perpendicular coordinate polynomial:
    * y(v) = (1 - v)*q0_perp + v*q2_perp + (1 - v)*v*qd_perp
@@ -308,7 +315,8 @@ sp_intersect_quad_pair_tail(sp_quad p,
   if (fabs(a) > (intersection_real)1e-14) {
     intersection_real v_vertex;
     v_vertex = -b / ((intersection_real)2.0 * a);
-    if (v_vertex > (intersection_real)0.0 && v_vertex < (intersection_real)1.0) {
+    if (v_vertex > (intersection_real)0.0
+        && v_vertex < (intersection_real)1.0) {
       intersection_real y_vertex;
       y_vertex = a * v_vertex * v_vertex + b * v_vertex + c;
       if (y_vertex < v_min) {
@@ -320,7 +328,7 @@ sp_intersect_quad_pair_tail(sp_quad p,
     }
   }
 
-  /* Disjoint test: if Q's perpendicular band does not overlap P's fat line */
+  /* Disjoint test: Q's band does not overlap P's fat line */
   if (v_min > d_max || v_max < d_min) {
     return acc;
   }
@@ -410,7 +418,8 @@ sp_intersect_quad_pair_tail(sp_quad p,
       for (k = 0; k < nroots; k = k + 1) {
         intersection_real r;
         r = roots[k];
-        if (r >= (intersection_real)0.0 && r <= (intersection_real)1.0) {
+        if (r >= (intersection_real)0.0
+            && r <= (intersection_real)1.0) {
           if (!has_inside || r < inside_min) {
             inside_min = r;
           }
@@ -428,28 +437,36 @@ sp_intersect_quad_pair_tail(sp_quad p,
     }
   }
 
-  /* If clipping achieved poor progress (reduction < 20%), subdivide the larger curve */
+  /* If clipping reduction < 20%, subdivide the larger curve */
   if ((u_max - u_min) > (intersection_real)0.8) {
     if (p_span >= q_span) {
       sp_quad p_left;
       sp_quad p_right;
-      p_left = sp_subdivide_quad(&p, (intersection_real)0.0, (intersection_real)0.5);
-      p_right = sp_subdivide_quad(&p, (intersection_real)0.5, (intersection_real)1.0);
+      p_left = sp_subdivide_quad(&p, (intersection_real)0.0,
+                                 (intersection_real)0.5);
+      p_right = sp_subdivide_quad(&p, (intersection_real)0.5,
+                                  (intersection_real)1.0);
 
-      acc = sp_intersect_quad_pair_tail(p_left, q, rel_tol, abs_tol, depth + 1, acc);
-      return sp_intersect_quad_pair_tail(p_right, q, rel_tol, abs_tol, depth + 1, acc);
+      acc = sp_intersect_quad_pair_tail(p_left, q, rel_tol, abs_tol,
+                                        depth + 1, acc);
+      return sp_intersect_quad_pair_tail(p_right, q, rel_tol, abs_tol,
+                                         depth + 1, acc);
     } else {
       sp_quad q_left;
       sp_quad q_right;
-      q_left = sp_subdivide_quad(&q, (intersection_real)0.0, (intersection_real)0.5);
-      q_right = sp_subdivide_quad(&q, (intersection_real)0.5, (intersection_real)1.0);
+      q_left = sp_subdivide_quad(&q, (intersection_real)0.0,
+                                 (intersection_real)0.5);
+      q_right = sp_subdivide_quad(&q, (intersection_real)0.5,
+                                  (intersection_real)1.0);
 
-      acc = sp_intersect_quad_pair_tail(p, q_left, rel_tol, abs_tol, depth + 1, acc);
-      return sp_intersect_quad_pair_tail(p, q_right, rel_tol, abs_tol, depth + 1, acc);
+      acc = sp_intersect_quad_pair_tail(p, q_left, rel_tol, abs_tol,
+                                        depth + 1, acc);
+      return sp_intersect_quad_pair_tail(p, q_right, rel_tol, abs_tol,
+                                         depth + 1, acc);
     }
   }
 
-  /* Apply clipped parameter sub-interval to Q and swap roles for rapid convergence */
+  /* Apply clipped sub-interval to Q and swap roles */
   {
     sp_quad q_clipped;
     /* Add slight margin */
@@ -465,13 +482,14 @@ sp_intersect_quad_pair_tail(sp_quad p,
     }
     q_clipped = sp_subdivide_quad(&q, m0, m1);
     /* Swap roles (tail call) */
-    return sp_intersect_quad_pair_tail(q_clipped, p, rel_tol, abs_tol, depth + 1, acc);
+    return sp_intersect_quad_pair_tail(q_clipped, p, rel_tol, abs_tol,
+                                       depth + 1, acc);
   }
 }
 
-/* -------------------------------------------------------------------------
+/* ------------------------------------------------------------------
  * Cubic Decomposition into Quadratic Arcs in s-power Basis
- * ------------------------------------------------------------------------- */
+ * ------------------------------------------------------------------ */
 
 /* Number of sub-intervals required for cubic degree reduction:
  * E_K = ||Q1_delta - Q2_delta|| / (12 * sqrt(3) * K^2) <= tol */
@@ -529,7 +547,7 @@ sp_eval_cubic(sp_point p0,
   return pt;
 }
 
-/* Extract optimal approximating quadratic arc for sub-interval [t0, t1] */
+/* Extract optimal approximating quadratic arc for [t0, t1] */
 static inline sp_quad
 sp_cubic_to_quad_sub(sp_point p0,
                      sp_point p3,
@@ -547,7 +565,8 @@ sp_cubic_to_quad_sub(sp_point p0,
   q.p0 = sp_eval_cubic(p0, p3, q1_delta, q2_delta, t0);
   q.p2 = sp_eval_cubic(p0, p3, q1_delta, q2_delta, t1);
 
-  mid = sp_eval_cubic(p0, p3, q1_delta, q2_delta, (intersection_real)0.5 * (t0 + t1));
+  mid = sp_eval_cubic(p0, p3, q1_delta, q2_delta,
+                      (intersection_real)0.5 * (t0 + t1));
   lin_mid.x = (intersection_real)0.5 * (q.p0.x + q.p2.x);
   lin_mid.y = (intersection_real)0.5 * (q.p0.y + q.p2.y);
 
@@ -557,9 +576,9 @@ sp_cubic_to_quad_sub(sp_point p0,
   return q;
 }
 
-/* -------------------------------------------------------------------------
+/* ------------------------------------------------------------------
  * Primary Public Entry Point (Static Inline, Pure)
- * ------------------------------------------------------------------------- */
+ * ------------------------------------------------------------------ */
 
 static inline intersection_record
 spower_intersect(bool p_quadratic, bool p_spower,
@@ -629,7 +648,7 @@ spower_intersect(bool p_quadratic, bool p_spower,
       p_q1_delta.x = (intersection_real)2.0 * px1 - px0 - px2;
       p_q1_delta.y = (intersection_real)2.0 * py1 - py0 - py2;
     }
-    /* Trivial degree elevation identity: Q1_delta = Q2_delta = P1_delta */
+    /* Trivial degree elevation identity: Q1_delta = Q2_delta */
     p_q2_delta = p_q1_delta;
     kp = 1;
   } else {
@@ -647,10 +666,14 @@ spower_intersect(bool p_quadratic, bool p_spower,
       /* Bernstein cubic:
        * Q1_delta = 3*P1 - 2*P0 - P3
        * Q2_delta = 3*P2 - P0 - 2*P3 */
-      p_q1_delta.x = (intersection_real)3.0 * px1 - (intersection_real)2.0 * px0 - px3;
-      p_q1_delta.y = (intersection_real)3.0 * py1 - (intersection_real)2.0 * py0 - py3;
-      p_q2_delta.x = (intersection_real)3.0 * px2 - px0 - (intersection_real)2.0 * px3;
-      p_q2_delta.y = (intersection_real)3.0 * py2 - py0 - (intersection_real)2.0 * py3;
+      p_q1_delta.x = (intersection_real)3.0 * px1
+                     - (intersection_real)2.0 * px0 - px3;
+      p_q1_delta.y = (intersection_real)3.0 * py1
+                     - (intersection_real)2.0 * py0 - py3;
+      p_q2_delta.x = (intersection_real)3.0 * px2
+                     - px0 - (intersection_real)2.0 * px3;
+      p_q2_delta.y = (intersection_real)3.0 * py2
+                     - py0 - (intersection_real)2.0 * py3;
     }
     kp = sp_cubic_subdivisions(p_q1_delta, p_q2_delta, abs_tol);
   }
@@ -683,10 +706,14 @@ spower_intersect(bool p_quadratic, bool p_spower,
       q_q2_delta.x = qx2;
       q_q2_delta.y = qy2;
     } else {
-      q_q1_delta.x = (intersection_real)3.0 * qx1 - (intersection_real)2.0 * qx0 - qx3;
-      q_q1_delta.y = (intersection_real)3.0 * qy1 - (intersection_real)2.0 * qy0 - qy3;
-      q_q2_delta.x = (intersection_real)3.0 * qx2 - qx0 - (intersection_real)2.0 * qx3;
-      q_q2_delta.y = (intersection_real)3.0 * qy2 - qy0 - (intersection_real)2.0 * qy3;
+      q_q1_delta.x = (intersection_real)3.0 * qx1
+                     - (intersection_real)2.0 * qx0 - qx3;
+      q_q1_delta.y = (intersection_real)3.0 * qy1
+                     - (intersection_real)2.0 * qy0 - qy3;
+      q_q2_delta.x = (intersection_real)3.0 * qx2
+                     - qx0 - (intersection_real)2.0 * qx3;
+      q_q2_delta.y = (intersection_real)3.0 * qy2
+                     - qy0 - (intersection_real)2.0 * qy3;
     }
     kq = sp_cubic_subdivisions(q_q1_delta, q_q2_delta, abs_tol);
   }
@@ -699,7 +726,8 @@ spower_intersect(bool p_quadratic, bool p_spower,
 
     tp0 = (intersection_real)ip / (intersection_real)kp;
     tp1 = (intersection_real)(ip + 1) / (intersection_real)kp;
-    p_sub = sp_cubic_to_quad_sub(p_pt0, p_pt3, p_q1_delta, p_q2_delta, tp0, tp1);
+    p_sub = sp_cubic_to_quad_sub(p_pt0, p_pt3,
+                                 p_q1_delta, p_q2_delta, tp0, tp1);
 
     for (iq = 0; iq < kq && acc.n < 9; iq = iq + 1) {
       intersection_real tq0;
@@ -708,9 +736,11 @@ spower_intersect(bool p_quadratic, bool p_spower,
 
       tq0 = (intersection_real)iq / (intersection_real)kq;
       tq1 = (intersection_real)(iq + 1) / (intersection_real)kq;
-      q_sub = sp_cubic_to_quad_sub(q_pt0, q_pt3, q_q1_delta, q_q2_delta, tq0, tq1);
+      q_sub = sp_cubic_to_quad_sub(q_pt0, q_pt3,
+                                   q_q1_delta, q_q2_delta, tq0, tq1);
 
-      acc = sp_intersect_quad_pair_tail(p_sub, q_sub, rel_tol, abs_tol, 0, acc);
+      acc = sp_intersect_quad_pair_tail(p_sub, q_sub, rel_tol,
+                                        abs_tol, 0, acc);
     }
   }
 

@@ -223,21 +223,27 @@ The local speed of electromagnetic influences
 relative to the mass center (center of a great amount of
 electromagnetic kinetic energy) is described by the local parameters:
 \[ v ( \mathbf{r} ) = \frac{1}{\sqrt{\varepsilon ( \mathbf{r} ) \mu (
-\mathbf{r} )}} = \frac{c}{n ( \mathbf{r} )} \] The refractive index
-field satisfies the fundamental susceptibility Poisson equation on \(
-\mathcal{G} _ N \): \[ \nabla ^ { 2 } n ( \mathbf{r} ) = \kappa \rho _
+\mathbf{r} )}} = \frac{c}{n ( \mathbf{r} )} \] The logarithmic
+refractive index field \( \ln n ( \mathbf{r} ) \) satisfies the
+susceptibility Poisson equation modeled on measurement grid \(
+\mathcal{G} _ N \): \[ \nabla ^ { 2 } \ln n ( \mathbf{r} ) = - \frac{4
+\pi G}{c ^ { 4 }} \rho _ E ( \mathbf{r} ) = - \frac{\kappa}{2} \rho _
 E ( \mathbf{r} ) \] where \( \rho _ E ( \mathbf{r} ) = \rho _ m (
 \mathbf{r} ) c ^ { 2 } \) is the localized mass-energy density, and \(
-\kappa \) is the dimensional gravitational susceptibility of the
-universal electromagnetic field: \[ \kappa = \frac{8 \pi G}{c ^ { 4 }}
-\] For an isolated, spherically symmetric mass knot of mass \( M \),
-integrating the susceptibility equation across the surrounding space
-yields: \[ n ( \mathbf {r} ) \approx 1 \plus \frac {G M} {r c ^ { 2 }}
-\] Consequently, the local speed of electromagnetic wave propagation
-in the stressed field surrounding the mass knot is: \[ v ( \mathbf{r}
-) = \frac{c}{n ( \mathbf{r} )} \approx c \left( 1 - \frac{G M}{r c ^ {
-2 }} \right) \] The speed of propagation is slightly lower nearer the
-mass knot than farther from it.
+\kappa = \frac{8 \pi G}{c ^ { 4 }} \) is the dimensional gravitational
+susceptibility of the electromagnetic field. Because \( \nabla ^ { 2 }
+( 1 / r ) = - 4 \pi \delta ^ { ( 3 ) } ( \mathbf{r} ) \), integrating
+across the surrounding space for an isolated, spherically symmetric
+mass knot of total mass \( M \) with boundary condition \( n ( \infty
+) = 1 \) yields: \[ \ln n ( \mathbf{r} ) = \frac{G M}{r c ^ { 2 }} ,
+\qquad n ( \mathbf{r} ) = \exp \left( \frac{G M}{r c ^ { 2 }} \right)
+\approx 1 \plus \frac{G M}{r c ^ { 2 }} \] Consequently, the local
+speed of electromagnetic wave propagation in the stressed field
+surrounding the mass knot is: \[ v ( \mathbf{r} ) = \frac{c}{n (
+\mathbf{r} )} = c \exp \left( - \frac{G M}{r c ^ { 2 }} \right)
+\approx c \left( 1 - \frac{G M}{r c ^ { 2 }} \right) \] The speed of
+propagation is slightly lower nearer the mass knot than farther from
+it.
 
 
 
@@ -252,7 +258,7 @@ Assume a small, circulating electromagnetic wavelike entity of finite
 diameter \( 2 R \). Place its center of mass at distance \( r \) from
 a significant mass (electromagnetic energy concentration) \( M \). The
 gradient of wave propagation speed \[ \nabla v ( \mathbf{r} ) {empty}=
-\frac{G M}{r ^ { 2 }} \hat{\mathbf{r}} \] causes different delays
+\frac{G M}{r ^ { 2 } c} \hat{\mathbf{r}} \] causes different delays
 across the wavelike entity’s physical diameter, bending the wavefront
 towards the mass \( M \). The result is an acceleration \[ \mathbf{a}
 {empty}= - \frac{G M}{r ^ { 2 }} \hat{\mathbf{r}} \] which is
@@ -281,7 +287,7 @@ Evaluating the local propagation speed across the two boundaries:
 The difference in wave speed between the outer and inner boundaries
 is: \[ \Delta v = v _ { \text{outer} } - v _ { \text{inner} } = 2 R
 \frac{\partial v}{\partial r} \] Because \( {\partial v}/{\partial r}
-{empty}= {G M}/{r ^ { 2 }} > 0 \), the outer edge of the entity
+{empty}= {G M}/{( r ^ { 2 } c )} > 0 \), the outer edge of the entity
 travels more quickly through the field than does the inner edge.
 
 _Wavefront Tilting_.
@@ -300,7 +306,7 @@ advance tilts the entity by an angle \( \Delta \theta \): \[ \Delta
 
 _Steering of Momentum._
 The entity’s momentum \( \mathbf{p} = m \mathbf{u} \) is an integral
-over the momenta of the wavefronts within with entity. Rotating the
+over the momenta of the wavefronts within the entity. Rotating the
 wavefronts thus rotates the entity’s momentum. The resulting
 acceleration is towards the central mass \( M \): \[ \mathbf{a}
 {empty}= \frac{d \mathbf{u}}{d t} {empty}= - c \left( \frac{\Delta
@@ -323,20 +329,26 @@ universal electromagnetic field).
 
 Let the gravitational field vector \( \mathbf{g} ( \mathbf{r} ) \) be
 defined as the acceleration imparted to any unit mass knot
-(concentration of electromagnetic activity): \[ \mathbf{g} (
-\mathbf{r} ) = - c \nabla v ( \mathbf{r} ) = c ^ { 2 } \nabla \left(
-\frac{1}{n ( \mathbf{r} )} \right) \approx - c ^ { 2 } \nabla n (
-\mathbf{r} ) \] Taking the spatial divergence of this field: \[ \nabla
-\cdot \mathbf{g} = - c ^ { 2 } \nabla ^ { 2 } n ( \mathbf{r} ) \]
-Substituting the field susceptibility equation \( \nabla ^ { 2 } n (
-\mathbf{r} ) = \kappa \rho _ E ( \mathbf{r} ) = \frac{8 \pi G}{c ^ { 4
-}} \left( \rho _ m c ^ { 2 } \right) \): \[ \nabla \cdot \mathbf{g} =
-- c ^ { 2 } \left( \frac{8 \pi G \rho _ m}{c ^ { 2 }} \right) \cdot
-\frac{1}{2} = - 4 \pi G \rho _ m \] where the factor of \( \frac{1}{2}
-\) arises from the isotropic decomposition of the symmetric
-stress-energy tensor. This is Gauss’s law for gravitation in
-differential form, deduced strictly as the divergence of the
-wave-refraction field.
+(concentration of electromagnetic activity). Since \( v ( \mathbf{r} )
+= c / n ( \mathbf{r} ) \), we have \( \nabla v = - c \, n ^ { - 2 }
+\nabla n = - v \nabla ( \ln n ) \), and therefore: \[ \mathbf{g} (
+\mathbf{r} ) = - c \nabla v ( \mathbf{r} ) = - c ^ { 2 } \nabla \left(
+\frac{1}{n ( \mathbf{r} )} \right) = \frac{c ^ { 2 }}{n ( \mathbf{r}
+)} \nabla ( \ln n ( \mathbf{r} ) ) \approx c ^ { 2 } \nabla ( \ln n (
+\mathbf{r} ) ) \approx c ^ { 2 } \nabla n ( \mathbf{r} ) \] Notice the
+sign: because \( n ( \mathbf{r} ) \) increases toward the central
+mass, \( \nabla ( \ln n ) \) points inward toward the mass knot, so \(
+\mathbf{g} = + c ^ { 2 } \nabla ( \ln n ) \) is strictly attractive.
+Taking the spatial divergence in the weak-field regime (\( n \approx 1
+\)): \[ \nabla \cdot \mathbf{g} = c ^ { 2 } \nabla ^ { 2 } \ln n (
+\mathbf{r} ) \] Substituting the susceptibility Poisson equation \(
+\nabla ^ { 2 } \ln n ( \mathbf{r} ) = - \frac{4 \pi G}{c ^ { 4 }} \rho
+_ E ( \mathbf{r} ) = - \frac{4 \pi G}{c ^ { 2 }} \rho _ m ( \mathbf{r}
+) \) yields directly: \[ \nabla \cdot \mathbf{g} = c ^ { 2 } \left( -
+\frac{4 \pi G}{c ^ { 2 }} \rho _ m \right) = - 4 \pi G \rho _ m \]
+This is Gauss’s law for gravitation in differential form, deduced
+strictly as the divergence of the wave-refraction field with no ad hoc
+factors.
 
 Integrating Gauss’s law over a closed discrete boundary surface \( \partial \Omega \) enclosing a total mass \( M = \int _ { \Omega } \rho _ m \, dV \) on \( \mathcal{G} _ N \):
 \[ \oint _ { \partial \Omega } \mathbf{g} \cdot d \mathbf{A} = - 4 \pi G M \]
@@ -356,18 +368,18 @@ A crucial triumph of the wave-refraction formulation is that it evaluates relati
 === Deflection of Traveling Wave Packets (Radiation)
 
 Consider a traveling wave packet passing a central mass knot \( M \) with impact parameter \( b \).
-The total angular deflection is computed directly from classical physical optics using Fermat's principle on the discrete grid \( \mathcal{G} _ N \):
-\[ \delta = \int _ { - \infty } ^ { \infty } \frac{1}{n} \left( \frac{\partial n}{\partial y} \right) \, dx \]
-Using the refractive index \( n ( \mathbf{r} ) \approx 1 + \frac{2 G M}{r c ^ { 2 }} \) (accounting for both scalar pressure and longitudinal field stress):
-\[ \frac{\partial n}{\partial y} = \frac{2 G M y}{( x ^ { 2 } + y ^ { 2 } ) ^ { 3 / 2 } c ^ { 2 }} \]
-Evaluating along the trajectory at closest approach \( y \approx b \):
+The total inward angular deflection is computed directly from classical physical optics using Fermat's principle modeled on measurement grid \( \mathcal{G} _ N \):
+\[ \delta = - \int _ { - \infty } ^ { \infty } \frac{1}{n _ { \text{eff} }} \left( \frac{\partial n _ { \text{eff} }}{\partial y} \right) \, dx \]
+Whereas a stationary matter knot responds to the static scalar refractive index \( n ( \mathbf{r} ) \approx 1 + \frac{G M}{r c ^ { 2 }} \), a freely propagating transverse electromagnetic wave packet experiences both the scalar permittivity-permeability slowdown and an equal longitudinal field-stress contribution, yielding an effective optical deflection index \( n _ { \text{eff} } ( \mathbf{r} ) \approx 1 + \frac{2 G M}{r c ^ { 2 }} \):
+\[ \frac{\partial n _ { \text{eff} }}{\partial y} = - \frac{2 G M y}{( x ^ { 2 } + y ^ { 2 } ) ^ { 3 / 2 } c ^ { 2 }} \]
+Evaluating along the trajectory at closest approach \( y \approx b \) with \( n _ { \text{eff} } \approx 1 \):
 \[ \delta = \frac{2 G M b}{c ^ { 2 }} \int _ { - \infty } ^ { \infty } \frac{dx}{( x ^ { 2 } + b ^ { 2 } ) ^ { 3 / 2 }} = \frac{4 G M}{b c ^ { 2 }} \]
 This matches the exact deflection measured empirically during solar eclipses, demonstrated purely as optical wave refraction across the field gradient.
 
 === Perihelion Advance from the Quadratic Refractive Term
 
-In the orbit of a circulating matter knot around a central mass, the non-linear expansion of the refractive index includes the quadratic (degree-2) field stress term:
-\[ n ( r ) = 1 + \frac{G M}{r c ^ { 2 }} + \frac{3}{2} \left( \frac{G M}{r c ^ { 2 }} \right) ^ { 2 } + \dots \]
+In the orbit of a circulating matter knot around a central mass, the non-linear expansion of the effective orbital refractive index \( n _ { \text{orb} } ( r ) \) includes the quadratic (degree-2) field stress term beyond the first-order scalar term \( 1 + \frac{G M}{r c ^ { 2 }} \):
+\[ n _ { \text{orb} } ( r ) = 1 + \frac{G M}{r c ^ { 2 }} + \frac{3}{2} \left( \frac{G M}{r c ^ { 2 }} \right) ^ { 2 } + \dots \]
 Writing the second-order differential equation for the inverse radial coordinate \( u ( \theta ) = 1 / r ( \theta ) \) in this refractive medium yields the Binet-type equation:
 \[ \frac{d ^ { 2 } u}{d \theta ^ { 2 }} + u = \frac{G M}{h ^ { 2 }} + \frac{3 G M}{c ^ { 2 }} u ^ { 2 } \]
 where \( h \) is the angular momentum per unit mass, the operator \( \frac{d^2}{d\theta^2} \) represents the derivative taken twice with respect to the angular coordinate \( \theta \), and \( u^2 \) is the degree-2 non-linear perturbation term.

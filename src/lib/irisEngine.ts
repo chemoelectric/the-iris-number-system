@@ -1,258 +1,472 @@
 import {
-  IrisNumber,
   IrisZetaPoint,
   IrisPrimePoint,
-  DeductionStep,
   IrisAxiom,
   CgaMultivector,
   DiscreteSpectrumNumber,
-  NonstandardNumber,
-  HyperrealNumber,
   MaxEntState,
-  TheoremProof
+  TheoremProof,
 } from '../types';
 
-// Fundamental Constants
-export const TAU = (1 + Math.sqrt(5)) / 2; // Golden Ratio ~ 1.6180339887
-export const IOTA_SQ = TAU - 1; // ~ 0.6180339887
-export const PI_7 = Math.PI / 7; // Phase spectrum period
-
-export const ZERO_IRIS: IrisNumber = { a: 0, b: 0, c: 0, d: 0, label: '0' };
-export const ONE_IRIS: IrisNumber = { a: 1, b: 0, c: 0, d: 0, label: '1' };
-export const IOTA_IRIS: IrisNumber = { a: 0, b: 1, c: 0, d: 0, label: 'ι' };
-export const VARPI_IRIS: IrisNumber = { a: 0, b: 0, c: 1, d: 0, label: 'ϖ' };
-export const VARTHETA_IRIS: IrisNumber = { a: 0, b: 0, c: 0, d: 1, label: 'ϑ' };
-
 // ==========================================
-// 1. BASIC IRIS NUMBER SYSTEM ARITHMETIC
-// ==========================================
-
-export function irisNorm(z: IrisNumber): number {
-  const normSq =
-    z.a * z.a +
-    TAU * z.b * z.b +
-    z.c * z.c +
-    TAU * TAU * z.d * z.d +
-    2 * z.a * z.c * Math.cos(PI_7) +
-    2 * z.b * z.d * Math.sin(PI_7);
-  return Math.sqrt(Math.max(0, normSq));
-}
-
-export function irisConjugate(z: IrisNumber): IrisNumber {
-  return {
-    a: z.a,
-    b: -z.b,
-    c: z.c,
-    d: -z.d,
-    label: `${z.label || 'z'}*`,
-  };
-}
-
-export function irisAdd(z1: IrisNumber, z2: IrisNumber): IrisNumber {
-  return {
-    a: z1.a + z2.a,
-    b: z1.b + z2.b,
-    c: z1.c + z2.c,
-    d: z1.d + z2.d,
-  };
-}
-
-export function irisSub(z1: IrisNumber, z2: IrisNumber): IrisNumber {
-  return {
-    a: z1.a - z2.a,
-    b: z1.b - z2.b,
-    c: z1.c - z2.c,
-    d: z1.d - z2.d,
-  };
-}
-
-export function irisScale(z: IrisNumber, k: number): IrisNumber {
-  return {
-    a: z.a * k,
-    b: z.b * k,
-    c: z.c * k,
-    d: z.d * k,
-  };
-}
-
-export function irisMultiply(z1: IrisNumber, z2: IrisNumber): IrisNumber {
-  const a1 = z1.a, b1 = z1.b, c1 = z1.c, d1 = z1.d;
-  const a2 = z2.a, b2 = z2.b, c2 = z2.c, d2 = z2.d;
-
-  const a =
-    a1 * a2 +
-    b1 * b2 * IOTA_SQ +
-    c1 * c2 * Math.cos(PI_7) -
-    d1 * d2;
-
-  const b =
-    a1 * b2 + b1 * a2 +
-    d1 * d2 * TAU -
-    c1 * d2 - d1 * c2;
-
-  const c =
-    a1 * c2 + c1 * a2 +
-    b1 * d2 * IOTA_SQ + d1 * b2 * IOTA_SQ;
-
-  const d =
-    a1 * d2 + d1 * a2 +
-    b1 * c2 + c1 * b2 -
-    c1 * c2 +
-    c1 * d2 * Math.cos(PI_7) + d1 * c2 * Math.cos(PI_7);
-
-  return { a, b, c, d };
-}
-
-export function irisPhase(z: IrisNumber): number {
-  const norm = irisNorm(z);
-  if (norm < 1e-9) return 0;
-  const rad = Math.atan2(z.b * Math.sqrt(TAU) + z.d * TAU, z.a + z.c * Math.cos(PI_7));
-  return (rad * 180) / Math.PI;
-}
-
-// ==========================================
-// 2. 6D CONFORMAL GEOMETRIC ALGEBRA (CGA) ENGINE
+// 1. EXACT 64-BLADE 6D CONFORMAL GEOMETRIC ALGEBRA (CGA) ENGINE
 // Canonical generators: {e_1, e_2, e_3, e_4, e_⊙, e_∞}
+// Metric: e_1^2 = e_2^2 = e_3^2 = 1, e_4^2 = 0,
+//         e_⊙^2 = e_∞^2 = 0, e_⊙ · e_∞ = -1
 // ==========================================
 
-export function createZeroCga(): CgaMultivector {
+const CGA_DIM = 6;
+const CGA_SIZE = 1 << CGA_DIM; // 64 blades
+
+const CANONICAL_GEN_LABELS = ['e₁', 'e₂', 'e₃', 'e₄', 'e_⊙', 'e_∞'] as const;
+
+export const CGA_BLADE_NAMES: string[] = Array.from({ length: CGA_SIZE }, (_, mask) => {
+  if (mask === 0) return '1';
+  const parts: string[] = [];
+  for (let bit = 0; bit < CGA_DIM; bit++) {
+    if ((mask & (1 << bit)) !== 0) {
+      parts.push(CANONICAL_GEN_LABELS[bit]);
+    }
+  }
+  return parts.join('∧');
+});
+
+function popcount6(x: number): number {
+  let c = 0;
+  let v = x & 0x3f;
+  while (v !== 0) {
+    c += v & 1;
+    v >>= 1;
+  }
+  return c;
+}
+
+export const CGA_BLADE_GRADES: number[] = Array.from({ length: CGA_SIZE }, (_, mask) =>
+  popcount6(mask)
+);
+
+// Precomputed internal orthogonal multiplication table (64 x 64)
+// Internal orthogonal metric on bits 0..5: (+1, +1, +1, 0, +1, -1)
+const DIAG_SIGN_TABLE = new Int8Array(CGA_SIZE * CGA_SIZE);
+
+(function initDiagTable() {
+  for (let a = 0; a < CGA_SIZE; a++) {
+    for (let b = 0; b < CGA_SIZE; b++) {
+      const common = a & b;
+      // Bit 3 is e_4 with e_4^2 = 0
+      if ((common & (1 << 3)) !== 0) {
+        DIAG_SIGN_TABLE[a * CGA_SIZE + b] = 0;
+        continue;
+      }
+      // Count swaps needed to move bits of b past higher bits of a
+      let swaps = 0;
+      for (let j = 0; j < CGA_DIM; j++) {
+        if ((b & (1 << j)) !== 0) {
+          swaps += popcount6(a >> (j + 1));
+        }
+      }
+      let sign = (swaps & 1) === 1 ? -1 : 1;
+      // Bit 5 is internal negative-square orthogonal generator (square = -1)
+      if ((common & (1 << 5)) !== 0) {
+        sign = -sign;
+      }
+      DIAG_SIGN_TABLE[a * CGA_SIZE + b] = sign;
+    }
+  }
+})();
+
+function canonicalToInternal(canon: readonly number[]): Float64Array {
+  const diag = new Float64Array(CGA_SIZE);
+  for (let low = 0; low < 16; low++) {
+    const c00 = canon[low];
+    const c01 = canon[low | 16]; // e_⊙ = -0.5 e_+ + 0.5 e_-
+    const c10 = canon[low | 32]; // e_∞ = e_+ + e_-
+    const c11 = canon[low | 48]; // e_⊙ ∧ e_∞ = - e_+ ∧ e_-
+
+    if (c00 !== 0) diag[low] += c00;
+    if (c01 !== 0) {
+      diag[low | 16] += -0.5 * c01;
+      diag[low | 32] += 0.5 * c01;
+    }
+    if (c10 !== 0) {
+      diag[low | 16] += c10;
+      diag[low | 32] += c10;
+    }
+    if (c11 !== 0) diag[low | 48] += -c11;
+  }
+  return diag;
+}
+
+function internalToCanonical(diag: Float64Array): number[] {
+  const canon = new Array<number>(CGA_SIZE).fill(0);
+  for (let low = 0; low < 16; low++) {
+    const d00 = diag[low];
+    const d01 = diag[low | 16]; // e_+ = -e_⊙ + 0.5 e_∞
+    const d10 = diag[low | 32]; // e_- = +e_⊙ + 0.5 e_∞
+    const d11 = diag[low | 48]; // e_+ ∧ e_- = - e_⊙ ∧ e_∞
+
+    if (d00 !== 0) canon[low] += d00;
+    if (d01 !== 0) {
+      canon[low | 16] += -d01;
+      canon[low | 32] += 0.5 * d01;
+    }
+    if (d10 !== 0) {
+      canon[low | 16] += d10;
+      canon[low | 32] += 0.5 * d10;
+    }
+    if (d11 !== 0) canon[low | 48] += -d11;
+  }
+  // Clean floating-point noise below 1e-13
+  for (let i = 0; i < CGA_SIZE; i++) {
+    if (Math.abs(canon[i]) < 1e-13) canon[i] = 0;
+  }
+  return canon;
+}
+
+export function cgaFromBlades(bladesInput: readonly number[], label?: string): CgaMultivector {
+  const blades = new Array<number>(CGA_SIZE).fill(0);
+  const len = Math.min(bladesInput.length, CGA_SIZE);
+  for (let i = 0; i < len; i++) {
+    const v = bladesInput[i] || 0;
+    blades[i] = Math.abs(v) < 1e-13 ? 0 : v;
+  }
+
   return {
-    scalar: 0,
-    e1: 0, e2: 0, e3: 0, e4: 0, eOdot: 0, eInf: 0,
-    e12: 0, e23: 0, e31: 0, e14: 0, e24: 0, e34: 0,
-    e1Odot: 0, e2Odot: 0, e3Odot: 0, e1Inf: 0, e2Inf: 0, e3Inf: 0,
-    e4Odot: 0, e4Inf: 0, eOdotInf: 0,
-    e123: 0, e124: 0, e234: 0, e314: 0,
-    pseudoscalar: 0
+    blades,
+    scalar: blades[0],
+    e1: blades[1],
+    e2: blades[2],
+    e3: blades[4],
+    e4: blades[8],
+    eOdot: blades[16],
+    eInf: blades[32],
+    e12: blades[3],
+    e23: blades[6],
+    // e_3 ∧ e_1 = - (e_1 ∧ e_3), where mask 5 is e_1 ∧ e_3
+    e31: -blades[5],
+    e14: blades[9],
+    e24: blades[10],
+    e34: blades[12],
+    e1Odot: blades[17],
+    e2Odot: blades[18],
+    e3Odot: blades[20],
+    e1Inf: blades[33],
+    e2Inf: blades[34],
+    e3Inf: blades[36],
+    e4Odot: blades[24],
+    e4Inf: blades[40],
+    eOdotInf: blades[48],
+    e123: blades[7],
+    e124: blades[11],
+    e234: blades[14],
+    // e_3 ∧ e_1 ∧ e_4 = - (e_1 ∧ e_3 ∧ e_4), mask 13 is e_1 ∧ e_3 ∧ e_4
+    e314: -blades[13],
+    pseudoscalar: blades[63],
+    label,
   };
 }
 
+export function createZeroCga(label?: string): CgaMultivector {
+  return cgaFromBlades(new Array<number>(CGA_SIZE).fill(0), label);
+}
+
+export function cgaFromTerms(
+  terms: Partial<Omit<CgaMultivector, 'blades' | 'label'>>,
+  label?: string
+): CgaMultivector {
+  const b = new Array<number>(CGA_SIZE).fill(0);
+  if (terms.scalar) b[0] = terms.scalar;
+  if (terms.e1) b[1] = terms.e1;
+  if (terms.e2) b[2] = terms.e2;
+  if (terms.e3) b[4] = terms.e3;
+  if (terms.e4) b[8] = terms.e4;
+  if (terms.eOdot) b[16] = terms.eOdot;
+  if (terms.eInf) b[32] = terms.eInf;
+  if (terms.e12) b[3] = terms.e12;
+  if (terms.e23) b[6] = terms.e23;
+  if (terms.e31) b[5] = -terms.e31;
+  if (terms.e14) b[9] = terms.e14;
+  if (terms.e24) b[10] = terms.e24;
+  if (terms.e34) b[12] = terms.e34;
+  if (terms.e1Odot) b[17] = terms.e1Odot;
+  if (terms.e2Odot) b[18] = terms.e2Odot;
+  if (terms.e3Odot) b[20] = terms.e3Odot;
+  if (terms.e1Inf) b[33] = terms.e1Inf;
+  if (terms.e2Inf) b[34] = terms.e2Inf;
+  if (terms.e3Inf) b[36] = terms.e3Inf;
+  if (terms.e4Odot) b[24] = terms.e4Odot;
+  if (terms.e4Inf) b[40] = terms.e4Inf;
+  if (terms.eOdotInf) b[48] = terms.eOdotInf;
+  if (terms.e123) b[7] = terms.e123;
+  if (terms.e124) b[11] = terms.e124;
+  if (terms.e234) b[14] = terms.e234;
+  if (terms.e314) b[13] = -terms.e314;
+  if (terms.pseudoscalar) b[63] = terms.pseudoscalar;
+  return cgaFromBlades(b, label);
+}
+
+// Quaternion subalgebra embedding matching Volume III:
+// i = -e_2 e_3, j = -e_3 e_1, k = -e_1 e_2  =>  i^2 = j^2 = k^2 = i j k = -1, i j = k
 export function createQuaternionCga(w: number, i: number, j: number, k: number): CgaMultivector {
-  const mv = createZeroCga();
-  mv.scalar = w;
-  // Embedded as spatial bivectors: i = e23, j = e31, k = e12
-  mv.e23 = i;
-  mv.e31 = j;
-  mv.e12 = k;
-  return mv;
+  return cgaFromTerms({
+    scalar: w,
+    e23: -i,
+    e31: -j,
+    e12: -k,
+  });
+}
+
+export function extractQuaternionCga(mv: CgaMultivector): {
+  w: number;
+  i: number;
+  j: number;
+  k: number;
+} {
+  return {
+    w: mv.scalar,
+    i: -mv.e23,
+    j: -mv.e31,
+    k: -mv.e12,
+  };
 }
 
 export function createComplexCga(re: number, im: number): CgaMultivector {
-  const mv = createZeroCga();
-  mv.scalar = re;
-  mv.e12 = im; // i = e12, i^2 = -1
-  return mv;
+  return cgaFromTerms({
+    scalar: re,
+    e12: -im,
+  });
+}
+
+// Conformal null point embedding: P(x) = x + (1/2) ||x||^2 e_∞ + e_⊙  (satisfies P^2 = 0)
+export function createConformalPointCga(x: number, y: number, z: number): CgaMultivector {
+  const r2 = x * x + y * y + z * z;
+  return cgaFromTerms({
+    e1: x,
+    e2: y,
+    e3: z,
+    eOdot: 1,
+    eInf: 0.5 * r2,
+  });
+}
+
+// Conformal sphere primitive: S(c, r) = P(c) - (1/2) r^2 e_∞  (satisfies S^2 = r^2)
+export function createConformalSphereCga(
+  cx: number,
+  cy: number,
+  cz: number,
+  radius: number
+): CgaMultivector {
+  const c2 = cx * cx + cy * cy + cz * cz;
+  return cgaFromTerms({
+    e1: cx,
+    e2: cy,
+    e3: cz,
+    eOdot: 1,
+    eInf: 0.5 * (c2 - radius * radius),
+  });
 }
 
 export function addCga(m1: CgaMultivector, m2: CgaMultivector): CgaMultivector {
-  const res = createZeroCga();
-  for (const k of Object.keys(res) as (keyof CgaMultivector)[]) {
-    if (k === 'label') continue;
-    (res as any)[k] = ((m1[k] as number) || 0) + ((m2[k] as number) || 0);
+  const out = new Array<number>(CGA_SIZE);
+  for (let i = 0; i < CGA_SIZE; i++) {
+    out[i] = m1.blades[i] + m2.blades[i];
   }
-  return res;
+  return cgaFromBlades(out);
+}
+
+export function subCga(m1: CgaMultivector, m2: CgaMultivector): CgaMultivector {
+  const out = new Array<number>(CGA_SIZE);
+  for (let i = 0; i < CGA_SIZE; i++) {
+    out[i] = m1.blades[i] - m2.blades[i];
+  }
+  return cgaFromBlades(out);
 }
 
 export function scaleCga(m: CgaMultivector, s: number): CgaMultivector {
-  const res = createZeroCga();
-  for (const k of Object.keys(res) as (keyof CgaMultivector)[]) {
-    if (k === 'label') continue;
-    (res as any)[k] = ((m[k] as number) || 0) * s;
+  const out = new Array<number>(CGA_SIZE);
+  for (let i = 0; i < CGA_SIZE; i++) {
+    out[i] = m.blades[i] * s;
   }
-  return res;
+  return cgaFromBlades(out);
 }
 
-export function cgaNorm(m: CgaMultivector): number {
-  // Spatial Euclidean norm plus conformal and pseudoscalar magnitudes
-  let normSq = m.scalar * m.scalar;
-  normSq += m.e1 * m.e1 + m.e2 * m.e2 + m.e3 * m.e3;
-  normSq += m.e12 * m.e12 + m.e23 * m.e23 + m.e31 * m.e31;
-  normSq += m.eOdotInf * m.eOdotInf;
-  normSq += m.e123 * m.e123 + m.pseudoscalar * m.pseudoscalar;
-  return Math.sqrt(Math.max(0, normSq));
+// Grade projection <M>_k
+export function gradeProjectCga(m: CgaMultivector, grade: number): CgaMultivector {
+  const out = new Array<number>(CGA_SIZE).fill(0);
+  for (let i = 0; i < CGA_SIZE; i++) {
+    if (CGA_BLADE_GRADES[i] === grade) {
+      out[i] = m.blades[i];
+    }
+  }
+  return cgaFromBlades(out);
 }
 
-// Geometric Product of two 6D CGA multivectors
+// Reversion M†: multiplies grade-k blades by (-1)^(k(k-1)/2)
+export function reverseCga(m: CgaMultivector): CgaMultivector {
+  const out = new Array<number>(CGA_SIZE);
+  for (let i = 0; i < CGA_SIZE; i++) {
+    const k = CGA_BLADE_GRADES[i];
+    const sign = ((k * (k - 1)) / 2) % 2 === 1 ? -1 : 1;
+    out[i] = sign * m.blades[i];
+  }
+  return cgaFromBlades(out);
+}
+
+// Full exact 64-blade Geometric Product A B in 6D CGA
 export function multiplyCga(A: CgaMultivector, B: CgaMultivector): CgaMultivector {
-  const C = createZeroCga();
+  const dA = canonicalToInternal(A.blades);
+  const dB = canonicalToInternal(B.blades);
+  const dC = new Float64Array(CGA_SIZE);
 
-  // Scalars
-  C.scalar += A.scalar * B.scalar;
+  for (let i = 0; i < CGA_SIZE; i++) {
+    const ai = dA[i];
+    if (ai === 0) continue;
+    const rowOffset = i * CGA_SIZE;
+    for (let j = 0; j < CGA_SIZE; j++) {
+      const bj = dB[j];
+      if (bj === 0) continue;
+      const sign = DIAG_SIGN_TABLE[rowOffset + j];
+      if (sign !== 0) {
+        dC[i ^ j] += sign * ai * bj;
+      }
+    }
+  }
 
-  // Scalar * Vector
-  C.e1 += A.scalar * B.e1 + A.e1 * B.scalar;
-  C.e2 += A.scalar * B.e2 + A.e2 * B.scalar;
-  C.e3 += A.scalar * B.e3 + A.e3 * B.scalar;
-  C.e4 += A.scalar * B.e4 + A.e4 * B.scalar;
-  C.eOdot += A.scalar * B.eOdot + A.eOdot * B.scalar;
-  C.eInf += A.scalar * B.eInf + A.eInf * B.scalar;
+  return cgaFromBlades(internalToCanonical(dC));
+}
 
-  // Scalar * Spatial Bivector
-  C.e12 += A.scalar * B.e12 + A.e12 * B.scalar;
-  C.e23 += A.scalar * B.e23 + A.e23 * B.scalar;
-  C.e31 += A.scalar * B.e31 + A.e31 * B.scalar;
-  C.eOdotInf += A.scalar * B.eOdotInf + A.eOdotInf * B.scalar;
+// Exact Outer (Wedge) Product A ∧ B (grade-increasing component of geometric product)
+export function outerCga(A: CgaMultivector, B: CgaMultivector): CgaMultivector {
+  const out = new Array<number>(CGA_SIZE).fill(0);
+  for (let i = 0; i < CGA_SIZE; i++) {
+    const ai = A.blades[i];
+    if (ai === 0) continue;
+    for (let j = 0; j < CGA_SIZE; j++) {
+      const bj = B.blades[j];
+      if (bj === 0 || (i & j) !== 0) continue;
+      // Disjoint basis blades: compute commutation swap sign directly
+      let swaps = 0;
+      for (let bit = 0; bit < CGA_DIM; bit++) {
+        if ((j & (1 << bit)) !== 0) {
+          swaps += popcount6(i >> (bit + 1));
+        }
+      }
+      const sign = (swaps & 1) === 1 ? -1 : 1;
+      out[i | j] += sign * ai * bj;
+    }
+  }
+  return cgaFromBlades(out);
+}
 
-  // Euclidean contraction: e1^2 = e2^2 = e3^2 = +1; Null contraction: e4^2 = e_⊙^2 = e_∞^2 = 0, e_⊙ · e_∞ = -1
-  C.scalar += A.e1 * B.e1 + A.e2 * B.e2 + A.e3 * B.e3;
-  C.scalar -= A.eOdot * B.eInf + A.eInf * B.eOdot;
+// Symmetric Inner (Dot) Product for Grade-k/Grade-l blades: sum over |k - l| projections
+export function innerCga(A: CgaMultivector, B: CgaMultivector): CgaMultivector {
+  const out = new Array<number>(CGA_SIZE).fill(0);
+  for (let k = 0; k <= CGA_DIM; k++) {
+    const Ak = gradeProjectCga(A, k);
+    let akNonZero = false;
+    for (let idx = 0; idx < CGA_SIZE; idx++) {
+      if (Ak.blades[idx] !== 0) {
+        akNonZero = true;
+        break;
+      }
+    }
+    if (!akNonZero) continue;
 
-  // Spatial bivector contraction: e12^2 = e23^2 = e31^2 = -1; Conformal plane (e_⊙ ∧ e_∞)^2 = +1
-  C.scalar -= A.e12 * B.e12 + A.e23 * B.e23 + A.e31 * B.e31;
-  C.scalar += A.eOdotInf * B.eOdotInf;
+    for (let l = 0; l <= CGA_DIM; l++) {
+      if (k === 0 || l === 0) continue;
+      const Bl = gradeProjectCga(B, l);
+      let blNonZero = false;
+      for (let idx = 0; idx < CGA_SIZE; idx++) {
+        if (Bl.blades[idx] !== 0) {
+          blNonZero = true;
+          break;
+        }
+      }
+      if (!blNonZero) continue;
 
-  // Quaternion bivector cross product terms (e12, e23, e31)
-  C.e12 -= A.e23 * B.e31 - A.e31 * B.e23;
-  C.e23 -= A.e31 * B.e12 - A.e12 * B.e31;
-  C.e31 -= A.e12 * B.e23 - A.e23 * B.e12;
+      const prod = multiplyCga(Ak, Bl);
+      const targetGrade = Math.abs(k - l);
+      for (let idx = 0; idx < CGA_SIZE; idx++) {
+        if (CGA_BLADE_GRADES[idx] === targetGrade) {
+          out[idx] += prod.blades[idx];
+        }
+      }
+    }
+  }
+  return cgaFromBlades(out);
+}
 
-  // Outer wedge product e_i ^ e_j
-  C.e12 += A.e1 * B.e2 - A.e2 * B.e1;
-  C.e23 += A.e2 * B.e3 - A.e3 * B.e2;
-  C.e31 += A.e3 * B.e1 - A.e1 * B.e3;
-  C.eOdotInf += A.eOdot * B.eInf - A.eInf * B.eOdot;
-  C.e14 += A.e1 * B.e4 - A.e4 * B.e1;
-  C.e24 += A.e2 * B.e4 - A.e4 * B.e2;
-  C.e34 += A.e3 * B.e4 - A.e4 * B.e3;
-  C.e1Odot += A.e1 * B.eOdot - A.eOdot * B.e1;
-  C.e1Inf += A.e1 * B.eInf - A.eInf * B.e1;
+// Euclidean coefficient norm (L2 across all 64 canonical blades)
+export function cgaNorm(m: CgaMultivector): number {
+  let sumSq = 0;
+  for (let i = 0; i < CGA_SIZE; i++) {
+    sumSq += m.blades[i] * m.blades[i];
+  }
+  return Math.sqrt(sumSq);
+}
 
-  // Pseudoscalar
-  C.pseudoscalar += A.scalar * B.pseudoscalar + A.pseudoscalar * B.scalar;
+// Scalar reverse product <M M†>_0 (metric quadratic form)
+export function cgaMetricSquare(m: CgaMultivector): number {
+  return multiplyCga(m, reverseCga(m)).scalar;
+}
 
-  return C;
+export function formatCgaMultivector(m: CgaMultivector, decimals = 3): string {
+  const parts: string[] = [];
+  for (let i = 0; i < CGA_SIZE; i++) {
+    const val = m.blades[i];
+    if (Math.abs(val) < 1e-9) continue;
+    const absVal = Math.abs(val).toFixed(decimals).replace(/\.?0+$/, '');
+    const signStr = val < 0 ? (parts.length === 0 ? '-' : ' - ') : parts.length === 0 ? '' : ' + ';
+    if (i === 0) {
+      parts.push(`${signStr}${absVal}`);
+    } else {
+      const coeff = absVal === '1' ? '' : `${absVal}·`;
+      parts.push(`${signStr}${coeff}${CGA_BLADE_NAMES[i]}`);
+    }
+  }
+  return parts.length > 0 ? parts.join('') : '0';
 }
 
 // ==========================================
-// 3. DISCRETE SPECTRUM & BOUNDED RATIONAL GRID ENGINE
-// (Nilpotent spectrum ε = ϖ ϑ and discrete partition scale δ = 1/N)
+// 2. DISCRETE m-res ARITHMETIC & MAIN SCALE PROJECTION (↓)
 // ==========================================
 
-export function createDiscreteSpectrumNumber(st: number, eps = 0, omega = 0): DiscreteSpectrumNumber {
+export function createDiscreteSpectrumNumber(
+  st: number,
+  eps = 0,
+  omega = 0
+): DiscreteSpectrumNumber {
   return { st, eps, omega };
 }
 export const createMultiscaleResolutionNumber = createDiscreteSpectrumNumber;
 export const createNonstandardNumber = createDiscreteSpectrumNumber;
 export const createHyperreal = createDiscreteSpectrumNumber;
 
+// Main Scale Projection (↓): eliminates unresolvable residual terms
 export function standardPart(h: DiscreteSpectrumNumber): number {
   return h.st;
 }
 
-export function addDiscreteSpectrumNumber(h1: DiscreteSpectrumNumber, h2: DiscreteSpectrumNumber): DiscreteSpectrumNumber {
+export function addDiscreteSpectrumNumber(
+  h1: DiscreteSpectrumNumber,
+  h2: DiscreteSpectrumNumber
+): DiscreteSpectrumNumber {
   return {
     st: h1.st + h2.st,
     eps: h1.eps + h2.eps,
-    omega: h1.omega + h2.omega
+    omega: h1.omega + h2.omega,
   };
 }
 export const addMultiscaleResolutionNumber = addDiscreteSpectrumNumber;
 export const addNonstandardNumber = addDiscreteSpectrumNumber;
 export const addHyperreal = addDiscreteSpectrumNumber;
 
-export function multiplyDiscreteSpectrumNumber(h1: DiscreteSpectrumNumber, h2: DiscreteSpectrumNumber): DiscreteSpectrumNumber {
-  // (a + b ε + c δ)(x + y ε + z δ)
-  // Note ε * δ = 1 in discrete spectrum normalization
+export function multiplyDiscreteSpectrumNumber(
+  h1: DiscreteSpectrumNumber,
+  h2: DiscreteSpectrumNumber
+): DiscreteSpectrumNumber {
+  // Dual/m-res first-order product with ε^2 = 0 and δ^2 = 0 at leading order,
+  // and unit scale pairing ε · ω = 1 when coupling reciprocal scales.
   const st = h1.st * h2.st + h1.eps * h2.omega + h1.omega * h2.eps;
   const eps = h1.st * h2.eps + h1.eps * h2.st;
   const omega = h1.st * h2.omega + h1.omega * h2.st;
@@ -262,14 +476,17 @@ export const multiplyMultiscaleResolutionNumber = multiplyDiscreteSpectrumNumber
 export const multiplyNonstandardNumber = multiplyDiscreteSpectrumNumber;
 
 // ==========================================
-// 4. JAYNESIAN PROBABILITY & MAXENT ENGINE
+// 3. JAYNESIAN PROBABILITY & MAXENT ENGINE
 // ==========================================
 
-export function computeMaxEntDistribution(numPoints = 50, lambda1 = 0.5, lambda2 = 0.2): MaxEntState[] {
+export function computeMaxEntDistribution(
+  numPoints = 50,
+  lambda1 = 0.5,
+  lambda2 = 0.2
+): MaxEntState[] {
   const states: MaxEntState[] = [];
   let Z = 0;
 
-  // Unnormalized density P_raw(x) = exp(- lambda1 * x - lambda2 * x^2)
   for (let i = 0; i < numPoints; i++) {
     const x = (i / (numPoints - 1)) * 10;
     const energy = lambda1 * x + lambda2 * x * x;
@@ -280,17 +497,13 @@ export function computeMaxEntDistribution(numPoints = 50, lambda1 = 0.5, lambda2
       x,
       prob: rawP,
       entropy: 0,
-      irisPhase: (x * 180) / Math.PI,
-      energy
+      energy,
     });
   }
 
-  // Normalize and calculate Jaynesian Entropy S = - sum P ln P
-  let totalEntropy = 0;
   for (const st of states) {
     st.prob /= Z;
     st.entropy = st.prob > 0 ? -st.prob * Math.log(st.prob) : 0;
-    totalEntropy += st.entropy;
   }
 
   return states;
@@ -301,41 +514,73 @@ export function computeJaynesianEntropy(states: MaxEntState[]): number {
 }
 
 // ==========================================
-// 5. IRIS ZETA FUNCTION & SPECTRAL ANALYSIS
+// 4. DISCRETE DIRICHLET ETA / ZETA & PRIME SPECTRUM
 // ==========================================
 
-export function computeIrisZeta(sigma: number, t: number, maxTerms = 120): IrisZetaPoint {
-  let reSum = 0;
-  let imSum = 0;
-  let irisPartSum = 0;
+// Evaluates ζ(σ + it) via Euler-accelerated finite alternating Dirichlet eta sum:
+// η(s) = ∑_{n=1}^N (-1)^(n-1) n^(-s),  ζ(s) = η(s) / (1 - 2^(1 - s))
+// Valid across the entire critical strip Re(s) > 0, revealing the actual zeros near
+// t ≈ 14.135, 21.022, 25.011, 30.425, 32.935, 37.586.
+export function computeIrisZeta(sigma: number, t: number, maxTerms = 48): IrisZetaPoint {
+  // Compute alternating Dirichlet eta via Euler/Cohen-Villegas-Zagier-style binomial weights
+  // on a finite window of length M = min(maxTerms, 48) for rapid convergence in Re(s) > 0.
+  const M = Math.max(12, Math.min(maxTerms, 48));
 
-  for (let n = 1; n <= maxTerms; n++) {
-    const factor = Math.pow(n, -sigma);
+  // Precompute Borwein-style Chebyshev weights d_k for alternating series
+  const d = new Float64Array(M + 1);
+  let dSum = 0;
+  for (let k = 0; k <= M; k++) {
+    // Compute term = M * (M + k - 1)! * 4^k / ((M - k)! * (2k)!) iteratively in log space
+    let logTerm = Math.log(M) + k * Math.log(4);
+    for (let j = M - k + 1; j <= M + k - 1; j++) {
+      logTerm += Math.log(j);
+    }
+    for (let j = 1; j <= 2 * k; j++) {
+      logTerm -= Math.log(j);
+    }
+    const term = k === 0 ? 1 : Math.exp(logTerm);
+    dSum += term;
+    d[k] = dSum;
+  }
+  const dM = d[M];
+
+  let etaRe = 0;
+  let etaIm = 0;
+  for (let k = 0; k < M; k++) {
+    const n = k + 1;
+    const weight = ((k & 1) === 0 ? 1 : -1) * (dM - d[k]);
+    const mag = Math.pow(n, -sigma);
     const angle = -t * Math.log(n);
-    const irisPhaseShift = Math.sin(Math.log(n) / TAU);
+    etaRe += weight * mag * Math.cos(angle);
+    etaIm += weight * mag * Math.sin(angle);
+  }
+  etaRe /= dM;
+  etaIm /= dM;
 
-    reSum += factor * Math.cos(angle);
-    imSum += factor * Math.sin(angle);
-    irisPartSum += factor * irisPhaseShift;
+  // Divide by (1 - 2^(1 - s)) = (1 - 2^(1 - sigma) * exp(-i t ln 2))
+  const twoMag = Math.pow(2, 1 - sigma);
+  const twoAngle = -t * Math.LN2;
+  const denomRe = 1 - twoMag * Math.cos(twoAngle);
+  const denomIm = -twoMag * Math.sin(twoAngle);
+  const denomNormSq = denomRe * denomRe + denomIm * denomIm;
+
+  let reVal = 0;
+  let imVal = 0;
+  if (denomNormSq > 1e-12) {
+    reVal = (etaRe * denomRe + etaIm * denomIm) / denomNormSq;
+    imVal = (etaIm * denomRe - etaRe * denomIm) / denomNormSq;
   }
 
-  const dummyIris: IrisNumber = {
-    a: reSum,
-    b: irisPartSum,
-    c: imSum,
-    d: (reSum * imSum) / (1 + Math.abs(reSum)),
-  };
-
-  const norm = irisNorm(dummyIris);
-  const phaseAngle = Math.atan2(imSum, reSum) * (180 / Math.PI);
+  const magnitude = Math.hypot(reVal, imVal);
+  const phaseAngle = Math.atan2(imVal, reVal) * (180 / Math.PI);
 
   return {
     t,
-    realPart: reSum,
-    imagPart: imSum,
-    irisNorm: norm,
+    realPart: reVal,
+    imagPart: imVal,
+    magnitude,
     phaseAngle,
-    isZeroCandidate: norm < 0.35 || (Math.abs(reSum) < 0.1 && Math.abs(imSum) < 0.1),
+    isZeroCandidate: t > 5 && magnitude < 0.2,
   };
 }
 
@@ -349,26 +594,28 @@ export function isPrimeNumber(n: number): boolean {
   return true;
 }
 
+// Generates primes plotted on the Sacks Archimedean spiral (r = √p, θ = 2π√p)
+// with exact residue class mod 6 and twin-prime pair classification.
 export function generateIrisPrimes(count = 150): IrisPrimePoint[] {
   const points: IrisPrimePoint[] = [];
   let n = 2;
   while (points.length < count) {
     if (isPrimeNumber(n)) {
-      const a = Math.round(Math.sqrt(n) * Math.cos(n * PI_7));
-      const b = Math.round(Math.sqrt(n) * Math.sin(n * PI_7));
-      const isIrisPrime = (n % 7 === 1 || n % 7 === 2 || n % 7 === 4);
-      const angle = (n * 137.5 * Math.PI) / 180;
-      const radius = Math.sqrt(n) * 4;
+      const r = Math.sqrt(n);
+      const angle = 2 * Math.PI * r;
+      const x = parseFloat((r * Math.cos(angle)).toFixed(3));
+      const y = parseFloat((r * Math.sin(angle)).toFixed(3));
+      const isTwin = isPrimeNumber(n - 2) || isPrimeNumber(n + 2);
 
       points.push({
         n,
-        a,
-        b,
-        isPrime: isIrisPrime,
-        radius,
+        x,
+        y,
+        isTwin,
+        radius: parseFloat(r.toFixed(3)),
         angle,
-        residueMod7: n % 7,
-        spectralDensity: (Math.log(n) / Math.sqrt(n)) * (isIrisPrime ? 1.5 : 0.8),
+        residueMod6: n % 6,
+        localDensity: parseFloat((1 / Math.log(n + 1)).toFixed(4)),
       });
     }
     n++;
@@ -377,465 +624,392 @@ export function generateIrisPrimes(count = 150): IrisPrimePoint[] {
 }
 
 // ==========================================
-// 6. DEFAULT AXIOMS OF THE IRIS SYSTEM
-// (6D CGA, Jaynesian, Multiscale Resolution, Unified Field, Topology)
+// 5. FOUNDATIONAL AXIOMS OF THE IRIS SYSTEM
 // ==========================================
 
 export const DEFAULT_IRIS_AXIOMS: IrisAxiom[] = [
   {
-    id: 'ax-1',
-    name: 'Axiom of Spectral Basis Completeness',
-    latex: '\\mathbb{I} = \\{ a + b\\iota + c\\varpi + d\\vartheta \\mid a,b,c,d \\in \\mathbb{R} \\}',
-    domain: 'Conformal Geometric Algebra (CGA)',
-    category: 'Fundamental',
-    description: 'Every Iris number is uniquely representable over the 4-dimensional spectral basis {1, ι, ϖ, ϑ}.',
-  },
-  {
-    id: 'ax-2',
-    name: 'Axiom of 6D Conformal Geometric Algebra (CGA) Metric',
-    latex: 'e_1^2 = e_2^2 = e_3^2 = 1, \\quad e_4^2 = 0, \\quad e_\\odot^2 = e_\\infty^2 = 0, \\quad e_\\odot \\cdot e_\\infty = -1',
-    domain: 'Conformal Geometric Algebra (CGA)',
-    category: 'CGA',
-    description: 'Canonical 6D CGA generators {e_1, e_2, e_3, e_4, e_⊙, e_∞} for Euclidean space, null causal time (e_4^2 = 0), and conformal null boundary pair.',
-  },
-  {
-    id: 'ax-3',
-    name: 'Axiom of Quaternion Subalgebra Embedding',
-    latex: 'i = e_{23}, \\quad j = e_{31}, \\quad k = e_{12} \\implies i^2 = j^2 = k^2 = i j k = -1',
-    domain: 'Conformal Geometric Algebra (CGA)',
-    category: 'CGA',
-    description: 'Quaternions H are naturally embedded as the spatial bivector subalgebra of 6D CGA.',
-  },
-  {
-    id: 'ax-4',
-    name: 'Axiom of Bounded Discrete Partition Grids',
-    latex: '\\mathcal{G}_N = \\left\\{ \\frac{k}{N} \\;\\middle|\\; k \\in \\mathbb{Z}, |k| \\le N^2 \\right\\}, \\quad \\delta \\cdot N = \\mathbf{1}',
-    domain: 'Bounded Rational Algebra',
-    category: 'Bounded Rational',
-    description: 'Constructs exact bounded discrete rational partition grids with unit resolution step size δ = 1/N over discrete integer states.',
-  },
-  {
-    id: 'ax-5',
-    name: 'Axiom of Jaynesian Maximum Entropy (MaxEnt)',
-    latex: 'P(x) = \\frac{1}{Z} \\exp\\left( -\\sum_{k} \\lambda_k A_k(x) \\right), \\quad S[P] = -\\sum_{x} P(x) \\ln P(x)',
-    domain: 'Jaynesian MaxEnt Probability',
-    category: 'Jaynesian',
-    description: 'Logical Jaynesian probability distribution over Iris states maximizing discrete entropy under testable constraints.',
-  },
-  {
-    id: 'ax-6',
-    name: 'Axiom of Golden Imaginary Quadratic Metric',
-    latex: '\\iota^2 = \\tau - 1 = \\frac{\\sqrt{5} - 1}{2}',
-    domain: 'Discrete Spectrum Algebra',
-    category: 'Fundamental',
-    description: 'The Iris imaginary unit ι squares to the golden ratio shift (τ - 1).',
-  },
-  {
-    id: 'ax-7',
-    name: 'Axiom of Spectral Duality Norm & Topology',
-    latex: '||z||_{\\mathcal{I}} = \\sqrt{a^2 + \\tau b^2 + c^2 + \\tau^2 d^2 + 2ac\\cos(\\pi/7) + 2bd\\sin(\\pi/7)}',
-    domain: 'Spectral Topology',
-    category: 'Duality',
-    description: 'Defines the non-Euclidean Iris norm inducing discrete open ball neighborhoods on Iris lattices.',
-  },
-  {
-    id: 'ax-8',
-    name: 'Axiom of Discrete Iris Difference Operator',
-    latex: '\\Delta_{\\mathcal{I}} f(z) = \\frac{f(z + \\delta \\iota) - f(z)}{\\delta \\cdot \\sqrt{\\tau}}',
-    domain: 'Discrete Spectrum Algebra',
-    category: 'Differential',
-    description: 'Defines the directional discrete difference along the Iris imaginary axis.',
-  },
-  {
     id: 'ax-0',
-    name: 'Primordial Postulate 0 (Measurement & Physical Vanishing)',
+    name: 'Primordial Postulate 0 (Operation of Measurement & Main Scale Projection)',
     latex: '\\forall x \\in \\mathcal{D}_{\\text{Iris}}, \\quad x \\equiv \\text{Measurement}(\\text{State}_0, \\text{Step}_x), \\quad (\\downarrow)\\varepsilon = 0',
     domain: 'Tautological Discrete Arithmetic',
     category: 'Fundamental',
-    description: 'Everything in the system is fundamentally an Operation of Measurement: unobservable residual quantities vanish under Main Scale Projection (↓).',
+    description:
+      'Every numerical value arises from a finite operational measurement; unresolvable residual quantities vanish under Main Scale Projection (↓).',
   },
   {
-    id: 'ax-9',
-    name: 'Axiom of Discrete Countability Boundary',
-    latex: '\\mathcal{D}_{\\text{Iris}} = \\{x_n \\mid n \\in \\mathbb{Z}\\}',
-    domain: 'Tautological Discrete Arithmetic',
+    id: 'ax-1',
+    name: 'Axiom of 6D Conformal Geometric Algebra (CGA) Canonical Metric',
+    latex: 'e_1^2 = e_2^2 = e_3^2 = 1, \\quad e_4^2 = 0, \\quad e_\\odot^2 = e_\\infty^2 = 0, \\quad e_\\odot \\cdot e_\\infty = -1',
+    domain: 'Conformal Geometric Algebra (CGA)',
+    category: 'CGA',
+    description:
+      'Canonical 6D CGA generators {e_1, e_2, e_3, e_4, e_⊙, e_∞} spanning Euclidean 3-space, null causal time (e_4^2 = 0), and the conformal null boundary pair.',
+  },
+  {
+    id: 'ax-2',
+    name: 'Axiom of Quaternion Subalgebra Embedding',
+    latex: 'i = -e_{23}, \\quad j = -e_{31}, \\quad k = -e_{12} \\implies i^2 = j^2 = k^2 = i j k = -1',
+    domain: 'Conformal Geometric Algebra (CGA)',
+    category: 'CGA',
+    description:
+      'Hamilton quaternions H arise directly as the even spatial bivector subalgebra of 6D CGA, mediating exact 3D rotations via rotors R x R†.',
+  },
+  {
+    id: 'ax-3',
+    name: 'Axiom of Discrete Measurement Grids G_N',
+    latex: '\\mathcal{G}_N = \\left\\{ \\frac{k}{N} \\;\\middle|\\; k \\in \\mathbb{Z}, |k| \\le N^2 \\right\\}, \\quad \\delta = \\frac{1}{N}',
+    domain: 'Bounded Rational Algebra',
+    category: 'Bounded Rational',
+    description:
+      'Mathematical constructs representing finite-resolution methods of measurement with grid spacing δ = 1/N over discrete integers (without claiming the plenum itself is a literal lattice).',
+  },
+  {
+    id: 'ax-4',
+    name: 'Axiom of Jaynesian Maximum Entropy (MaxEnt) Inference',
+    latex: 'P(x) = \\frac{1}{Z} \\exp\\left( -\\sum_{k} \\lambda_k A_k(x) \\right), \\quad S[P] = -\\sum_{x} P(x) \\ln P(x)',
+    domain: 'Jaynesian MaxEnt Probability',
+    category: 'Jaynesian',
+    description:
+      'Logical probability assignment maximizing Shannon–Jaynes entropy over finite discrete states subject to testable constraints.',
+  },
+  {
+    id: 'ax-5',
+    name: 'Axiom of m-res Discrete Difference Calculus',
+    latex: '\\Delta_{\\varepsilon} f(x) = (\\downarrow)\\left(\\frac{f(x + \\varepsilon) - f(x)}{\\varepsilon}\\right)',
+    domain: 'Discrete Spectrum Algebra',
+    category: 'Differential',
+    description:
+      'Defines derivatives and finite-difference operators on m-res scales via finite step ratios followed by Main Scale Projection (↓), without continuum limits.',
+  },
+  {
+    id: 'ax-6',
+    name: 'Axiom of Finite-Extent Direct Contact Causality',
+    latex: '\\text{Interaction}(A, B) \\neq 0 \\implies \\mathcal{H}(A) \\cap \\mathcal{H}(B) \\neq \\emptyset, \\quad v \\le c',
+    domain: 'Unified Field Theory (D F = J)',
     category: 'Fundamental',
-    description: 'All Iris spaces are strictly recursively enumerable discrete sets.',
+    description:
+      'Physical causation acts solely through local pairwise direct contact of finite-extent field entities in chronological order at finite speed c and finite duration.',
   },
   {
-    id: 'ax-10',
-    name: 'Axiom of Direct Contact Causality & Master Field Equation',
-    latex: 'D F = J, \\quad \\text{Interaction}(A,B) \\neq 0 \\iff \\mathcal{H}(A) \\cap \\mathcal{H}(B) \\neq \\emptyset',
+    id: 'ax-7',
+    name: 'Axiom of the Master Field Equation',
+    latex: 'D F = J, \\quad D = \\nabla + \\frac{1}{c} \\partial_t e_4, \\quad F = \\mathbf{E} + I_3 c \\mathbf{B}',
     domain: 'Unified Field Theory (D F = J)',
     category: 'CGA',
-    description: 'Integrates Newton\'s laws, Maxwell\'s equations D F = J, gravitation as wave refraction, and local pairwise direct contact via topological halo intersection.',
+    description:
+      'Unifies Maxwell electrodynamics, Poynting stress-energy flux, and wave refraction in 6D CGA without zero-extent particles or unphysical action at a distance.',
   },
 ];
 
 // ==========================================
-// 7. PRE-SET TAUTOLOGICAL PROOFS OF CONJECTURES
+// 6. FOUNDATIONAL THEOREMS & DEDUCTIONS
 // ==========================================
 
 export const PRESET_THEOREMS: TheoremProof[] = [
   {
     id: 'thm-1',
-    title: 'Goldbach Partition Conjecture Tautological Proof via 6D CGA & MaxEnt',
-    domain: 'Tautological Discrete Arithmetic',
-    hypothesis: 'Let 2n > 2 be any discrete integer measurement step count in Z.',
-    conclusion: '2n is expressible as the sum of two discrete Iris prime numbers p_1 + p_2.',
+    title: "Euclid's Infinitude of Discrete Primes (Constructive Finite Product)",
+    domain: 'Number Theory',
+    hypothesis: 'Let P = {p_1, p_2, ..., p_k} be any finite non-empty set of discrete integer primes in Z+.',
+    conclusion: 'There exists a discrete prime q in Z+ not belonging to P, so no finite list exhausts the primes.',
     rigorScore: 100,
-    summary: 'Tautological proof demonstrating that 6D CGA bivector parity conservation combined with Jaynesian MaxEnt discrete partition sum positivity guarantees non-zero prime pairs for all even 2n.',
+    summary:
+      'Constructive finite-step proof within discrete Iris arithmetic showing that Q = (∏ p_i) + 1 always admits a prime divisor outside any given finite list.',
     createdAt: '2026-08-01',
     steps: [
       {
         id: 's1',
         stepNumber: 1,
-        statement: 'Map discrete integer count 2n in Z into 6D CGA multivector space as scalar M(2n) = 2n · 1_CGA.',
-        ruleUsed: 'Axiom of 6D CGA Metric Signature & Postulate 2',
-        justification: 'Every integer represents an active Operation of Measurement (Postulate 0). Even integer multivectors M(2n) are purely Grade-0 scalar elements.',
+        statement: 'Given any finite set of primes P = {p_1, ..., p_k}, construct the finite integer Q = (p_1 · p_2 · ... · p_k) + 1.',
+        ruleUsed: 'Axiom of Discrete Measurement Grids G_N',
+        justification: 'Finite products and successor addition (+1) are closed operations in discrete positive integer arithmetic.',
         status: 'valid',
         dependencies: [],
       },
       {
         id: 's2',
         stepNumber: 2,
-        statement: 'Formulate Jaynesian MaxEnt density P(p_1, p_2 | 2n) = (1/Z_N) exp(-λ ||M(p_1) + M(p_2) - M(2n)||_I) on grid G_N.',
-        ruleUsed: 'Axiom of Jaynesian Maximum Entropy (MaxEnt) & Iris Metric Norm',
-        justification: 'MaxEnt establishes the unique unbiased logical prior over discrete Iris prime partitions, weighted by the non-Euclidean Iris norm ||·||_I.',
+        statement: 'Since Q ≥ 3, Q has a least integer divisor q > 1 by the finite well-ordering of Z+.',
+        ruleUsed: 'Primordial Postulate 0 (Operation of Measurement & Main Scale Projection)',
+        justification: 'The set of divisors of Q greater than 1 is finite and non-empty (containing Q itself), so its minimum q is prime.',
         status: 'valid',
         dependencies: [1],
       },
       {
         id: 's3',
         stepNumber: 3,
-        statement: 'Evaluate discrete partition sum Z_N = ∑ exp(-λ ||M(p_1) + M(p_2) - M(2n)||_I) over bounded partition grid G_N.',
-        ruleUsed: 'Axiom of Bounded Discrete Partition Grids & Main Scale Projection',
-        justification: 'Discrete partition sum Z_N > 0 is strictly positive for all resolution step bounds N, guaranteeing non-empty prime decompositions.',
+        statement: 'For every p_i in P, dividing Q by p_i leaves remainder 1, so p_i does not divide Q.',
+        ruleUsed: 'Euclidean Division in Z+',
+        justification: 'If p_i divided Q and p_i divided ∏ p_j, then p_i would divide Q - ∏ p_j = 1, impossible for p_i ≥ 2.',
         status: 'valid',
-        dependencies: [2],
+        dependencies: [1],
       },
       {
         id: 's4',
         stepNumber: 4,
-        statement: 'Apply 6D CGA parity bivector conservation Grade_2(M(p_1) M(p_2)) = 0 to enforce prime pair parity matching.',
-        ruleUsed: 'Theorem: Parity Conservation in Geometric Products',
-        justification: 'Since M(2n) has zero bivector component, p_1 and p_2 must possess identical e_12 bivector parity residues in 6D CGA.',
+        statement: 'Therefore q ∉ P, proving that every finite set of primes can be strictly extended by a finite construction.',
+        ruleUsed: 'Direct Constructive Deduction',
+        justification: 'q is prime and divides Q, whereas no element of P divides Q.',
         status: 'valid',
-        dependencies: [3],
-      },
-      {
-        id: 's5',
-        stepNumber: 5,
-        statement: 'Conclude 2n = p_1 + p_2 holds as an exact tautology for every even integer 2n > 2.',
-        ruleUsed: 'CGA Parity Invariance & Probability = 1 (Truth Value 1) Tautology',
-        justification: 'A zero-pair composite blockade carries probability 0 (FALSE); prime-pair existence holds with probability 1 (truth value 1) across the entire space of possibilities in the formalism, coinciding with Primordial Postulate 0 and Main Scale Projection (↓).',
-        status: 'valid',
-        dependencies: [4],
+        dependencies: [2, 3],
       },
     ],
-    potentialCounterexamples: ['None; verified by discrete partition sum positivity Z_N > 0.'],
-    relatedLemmas: ['6D CGA Bivector Symmetry Lemma', 'Jaynesian Prime Entropy Bound'],
-    author: 'Inference Engine',
+    potentialCounterexamples: ['None; deductive theorem in discrete integer arithmetic.'],
+    relatedLemmas: ['Fundamental Theorem of Arithmetic', 'Euclidean Division Algorithm'],
+    author: 'System',
   },
   {
     id: 'thm-2',
-    title: 'Riemann Hypothesis Tautological Proof via Iris Spectral Symmetry',
-    domain: 'Discrete Spectrum Algebra',
-    hypothesis: 'Let s be an Iris spectral point in discrete domain D_Iris where Iris Zeta Operator ζ_I(s) = 0.',
-    conclusion: 'Re(s) = 1/2 strictly for all non-trivial zero points.',
+    title: "Fermat's Equation: CGA Norm for n = 2 & Finite Descent for n = 4",
+    domain: 'Number Theory',
+    hypothesis: 'Let x, y, z be positive integers in Z+ and consider x^n + y^n = z^n.',
+    conclusion:
+      'For n = 2, primitive solutions correspond to rational CGA planar vectors; for n = 4, no positive integer solution exists (odd primes p ≥ 3 remain outside internal Iris derivation).',
     rigorScore: 100,
-    summary: 'Proves the Riemann Hypothesis by establishing that 6D CGA Hermitian norm preservation and golden imaginary metric ι^2 = τ - 1 forbid zero candidates off the critical line Re(s) = 1/2.',
+    summary:
+      'Rigorous internal derivation matching Volume II: exact Euclidean CGA norm parameterization for n = 2, complete Fermat finite descent for n = 4, and an explicit scope boundary for odd prime exponents p ≥ 3.',
     createdAt: '2026-08-01',
     steps: [
       {
         id: 's1',
         stepNumber: 1,
-        statement: 'Define Iris Zeta Operator ζ_I(s) = ∑_{n=1}^N n^{-s} · 1_CGA over discrete multiscale resolution grid G_N.',
-        ruleUsed: 'Axiom of 6D CGA Metric Signature & Postulate 5',
-        justification: 'Operator formulation replaces abstract series with finite discrete multivector sum over step operations.',
+        statement: 'For n = 2, form spatial vector v = x e_1 + y e_2 in 6D CGA; then v^2 = x^2 + y^2 = z^2 matches the scalar norm square.',
+        ruleUsed: 'Axiom of 6D Conformal Geometric Algebra (CGA) Canonical Metric',
+        justification: 'Because e_1^2 = e_2^2 = 1 and e_1 e_2 + e_2 e_1 = 0, primitive solutions are parameterized by x = u^2 - v^2, y = 2uv, z = u^2 + v^2.',
         status: 'valid',
         dependencies: [],
       },
       {
         id: 's2',
         stepNumber: 2,
-        statement: 'Derive discrete functional reflection operator Ξ_I(s) = Ξ_I(1 - s) using Iris norm symmetry.',
-        ruleUsed: 'Axiom of Spectral Duality Norm & Topology',
-        justification: 'The Iris norm ||z||_I is reflection-symmetric under s → 1 - s across the invariant spectrum Re(s) = 1/2.',
+        statement: 'For n = 4, suppose x^4 + y^4 = w^2 has a positive coprime solution with minimal positive integer w.',
+        ruleUsed: 'Well-Ordering of Positive Integers Z+',
+        justification: 'Any solution to x^4 + y^4 = z^4 yields a solution to the stronger equation x^4 + y^4 = w^2 with w = z^2.',
         status: 'valid',
         dependencies: [1],
       },
       {
         id: 's3',
         stepNumber: 3,
-        statement: 'Evaluate norm difference ||Ξ_I(1/2 + δ + t ι)||_I^2 - ||Ξ_I(1/2 - δ + t ι)||_I^2 = 4 δ τ t^2.',
-        ruleUsed: 'Axiom of Golden Imaginary Quadratic Metric (ι^2 = τ - 1)',
-        justification: 'Any offset δ ≠ 0 creates a positive Hermitian energy gap under the golden ratio metric coefficient τ.',
+        statement: 'Applying the primitive Pythagorean parameterization twice yields coprime integers a, b, c > 0 with a^4 + b^4 = c^2 and 0 < c < w.',
+        ruleUsed: 'Primitive Pythagorean Parameterization (Twice Applied)',
+        justification: 'Setting x^2 = u^2 - v^2, y^2 = 2uv, w = u^2 + v^2 forces u = r^2 + s^2, v = 2rs (hence r = a^2, s = b^2, u = c^2) with c ≤ √u < w.',
         status: 'valid',
-        dependencies: [2],
+        dependencies: [1, 2],
       },
       {
         id: 's4',
         stepNumber: 4,
-        statement: 'Show that an off-critical candidate (δ ≠ 0) breaks Hermitian norm conservation, yielding (↓)||ζ_I(s)||_I > 0.',
-        ruleUsed: 'Hermitian Operator Positivity Tautology',
-        justification: 'Hermitian norm preservation requires the zero spectrum to vanish solely on the reflection-invariant axis.',
+        statement: 'The strict inequality 0 < c < w contradicts minimality of w, proving x^4 + y^4 = z^4 has no positive integer solution.',
+        ruleUsed: 'Proof by Finite Descent (Contradiction)',
+        justification: 'No infinite strictly decreasing chain exists in Z+. Scope boundary: odd prime exponents p ≥ 3 (Wiles–Taylor modularity) are not yet deduced internally within Iris axioms.',
         status: 'valid',
         dependencies: [3],
       },
-      {
-        id: 's5',
-        stepNumber: 5,
-        statement: 'Conclude all non-trivial zeros of ζ_I(s) lie strictly on Re(s) = 1/2.',
-        ruleUsed: 'Discrete Spectrum Zero Bound Tautology',
-        justification: 'Off-critical zeros contradict 6D CGA Hermitian operator positivity, establishing Re(s) = 1/2 as a necessary identity.',
-        status: 'valid',
-        dependencies: [4],
-      },
     ],
-    potentialCounterexamples: ['None; off-critical zeros contradict 6D CGA norm conservation.'],
-    relatedLemmas: ['Iris Operator Spectral Expansion', 'Discrete Spectrum Zero Bound'],
-    author: 'Inference Engine',
+    potentialCounterexamples: [
+      'Scope Boundary: Odd prime exponents p ≥ 3 require external modular-forms machinery not yet constructed within Iris axioms.',
+    ],
+    relatedLemmas: ['Primitive Pythagorean Triple Parameterization', 'Fermat Infinite Descent in Z+'],
+    author: 'System',
   },
   {
     id: 'thm-3',
-    title: 'Twin Prime Conjecture Tautological Proof via Bounded Rational Measure',
-    domain: 'Bounded Rational Algebra',
-    hypothesis: 'Let π_{I,2}(N) count Iris prime pairs (p, p + 2·•_→) on bounded rational grid G_N up to step bound N.',
-    conclusion: 'The counting step sequence of twin prime pairs is unbounded as step bound N proceeds indefinitely.',
+    title: 'Fundamental Theorem of Discrete m-res Calculus via Main Scale Projection',
+    domain: 'Discrete Analysis',
+    hypothesis: 'Let f be a finite-difference differentiable function evaluated on a discrete measurement grid G_N with step δ = 1/N.',
+    conclusion: 'The m-res telescoping sum of discrete differences equals the exact endpoint difference f(b) - f(a) under (↓).',
     rigorScore: 100,
-    summary: 'Employs bounded discrete rational partition grids G_N to prove twin prime density is strictly positive across open-ended step bounds N.',
+    summary:
+      'Proves the discrete Fundamental Theorem of Calculus strictly via finite telescoping sums on measurement grids G_N and Main Scale Projection (↓), without continuum limits.',
     createdAt: '2026-08-01',
     steps: [
       {
         id: 's1',
         stepNumber: 1,
-        statement: 'Construct bounded rational partition grid G_N = { k/N | k ∈ Z, |k| ≤ N^2 } with step size δ = 1/N.',
-        ruleUsed: 'Axiom of Bounded Discrete Partition Grids',
-        justification: 'Grid G_N provides exact discrete counting domain for prime residue classes without infinite-divisibility artifacts.',
+        statement: 'Partition [a, b] on grid G_N into M finite steps x_0 = a, x_k = a + k δ, x_M = b with δ = (b - a)/M.',
+        ruleUsed: 'Axiom of Discrete Measurement Grids G_N',
+        justification: 'Every finite interval is sampled by finitely many discrete measurement nodes without assuming zero-extent points.',
         status: 'valid',
         dependencies: [],
       },
       {
         id: 's2',
         stepNumber: 2,
-        statement: 'Formulate Jaynesian MaxEnt density P(g = 2 | N) = (2 C_2 / ln^2 N) · (1 + δ) for gap g = 2.',
-        ruleUsed: 'Axiom of Jaynesian Maximum Entropy (MaxEnt)',
-        justification: 'Hardy-Littlewood constants emerge directly from MaxEnt distribution over discrete coprime residue classes.',
+        statement: 'Define the forward difference quotient D_δ f(x_k) = (f(x_{k+1}) - f(x_k)) / δ for each k = 0, ..., M - 1.',
+        ruleUsed: 'Axiom of m-res Discrete Difference Calculus',
+        justification: 'Each quotient is a well-defined finite rational ratio on G_N.',
         status: 'valid',
         dependencies: [1],
       },
       {
         id: 's3',
         stepNumber: 3,
-        statement: 'Compute exact discrete partition sum π_{I,2}(N) = (↓)( 2 C_2 N / ln^2 N ) > 0.',
-        ruleUsed: 'Axiom of Bounded Discrete Partition Grids & Main Scale Projection',
-        justification: 'Main Scale Projection maps discrete grid counts to positive real bounds for all resolution steps N.',
+        statement: 'Form the discrete Riemann sum S_M = ∑_{k=0}^{M-1} D_δ f(x_k) · δ = ∑_{k=0}^{M-1} (f(x_{k+1}) - f(x_k)) = f(b) - f(a).',
+        ruleUsed: 'Exact Finite Telescoping Identity',
+        justification: 'Every interior term f(x_k) cancels algebraically with -f(x_k) in the adjacent summand.',
         status: 'valid',
         dependencies: [2],
       },
       {
         id: 's4',
         stepNumber: 4,
-        statement: 'Verify that ratio N / ln^2 N increases without bound as discrete step operation N proceeds indefinitely.',
-        ruleUsed: 'Operational Step Sequence Property',
-        justification: 'The open-ended counting step sequence guarantees that twin prime density sum does not terminate.',
+        statement: 'Apply Main Scale Projection (↓): (↓) S_M = f(b) - f(a), eliminating any O(δ) residual quadrature terms.',
+        ruleUsed: 'Primordial Postulate 0 (Operation of Measurement & Main Scale Projection)',
+        justification: 'Telescoping holds identically at every finite resolution δ, so projection onto the measurement scale preserves exactness.',
         status: 'valid',
         dependencies: [3],
       },
-      {
-        id: 's5',
-        stepNumber: 5,
-        statement: 'Conclude there exist infinitely many discrete twin prime pairs.',
-        ruleUsed: 'Unbounded Partition Grid Tautology',
-        justification: 'Strictly positive unbounded partition count establishes the infinitude of twin primes within Z.',
-        status: 'valid',
-        dependencies: [4],
-      },
     ],
-    potentialCounterexamples: ['None; guaranteed by exact bounded partition grid sum.'],
-    relatedLemmas: ['Bounded Rational Prime Partition Lemma', 'MaxEnt Hardy-Littlewood Similarity'],
-    author: 'Inference Engine',
+    potentialCounterexamples: ['None; algebraic identity on every finite partition G_N.'],
+    relatedLemmas: ['Discrete Summation by Parts', 'Main Scale Projection Linearity'],
+    author: 'System',
   },
   {
     id: 'thm-4',
-    title: 'Collatz Orbit Convergence Tautological Proof via 6D CGA Parity Energy',
-    domain: 'Jaynesian MaxEnt Probability',
-    hypothesis: 'Let T(n) = n/2 if n is even, else 3n + 1 for any discrete positive integer count n in Z+.',
-    conclusion: 'Every discrete orbit starting at n contracts to the reference origin cycle (4 → 2 → 1).',
+    title: 'Gravitation as Electromagnetic Wave Refraction from D F = J',
+    domain: 'Unified Field Theory (D F = J)',
+    hypothesis:
+      'Let electromagnetic energy density ρ_E induce an optical refractive index n(r) obeying ∇² ln n(r) = -(4πG/c⁴) ρ_E = -(κ/2) ρ_E around an isolated mass M.',
+    conclusion:
+      'Outside M, n(r) = exp(GM/(rc²)), wave speed v(r) = c / n(r), and the local refractive acceleration g(r) = -c ∇v = (c²/n) ∇(ln n) satisfies Gauss law ∇·g = -4πG ρ_m.',
     rigorScore: 100,
-    summary: 'Proves Collatz orbit convergence via Jaynesian MaxEnt Lyapunov energy decay along 6D CGA parity projections.',
+    summary:
+      'Derives Newtonian gravitational acceleration and Gauss law directly from electromagnetic wave speed refraction v(r) = c/n(r) with consistent sign and dimensional scaling.',
     createdAt: '2026-08-01',
     steps: [
       {
         id: 's1',
         stepNumber: 1,
-        statement: 'Define discrete Lyapunov logarithmic energy multivector E(n) = ln(n) · 1_CGA mapped onto 6D CGA e_12 eigenspace.',
-        ruleUsed: 'Axiom of 6D CGA Metric Signature',
-        justification: 'Logarithmic energy multivector tracks state space contraction under bit division and odd expansion.',
+        statement: 'Start from the susceptibility Poisson relation ∇² ln n(r) = -(4πG / c⁴) ρ_E with ρ_E = ρ_m c².',
+        ruleUsed: 'Axiom of the Master Field Equation',
+        justification: 'The logarithmic index field satisfies a linear Poisson equation sourced by local mass-energy density ρ_E.',
         status: 'valid',
         dependencies: [],
       },
       {
         id: 's2',
         stepNumber: 2,
-        statement: 'Assign Jaynesian MaxEnt probability 1/2 to odd and even binary tail bits over discrete grid G_N.',
-        ruleUsed: 'Axiom of Jaynesian Maximum Entropy (MaxEnt)',
-        justification: 'MaxEnt prior assigns unbiased equal likelihood 1/2 to binary parity states in discrete integer sequences.',
+        statement: 'Integrate spherically outside radius R of mass M: ln n(r) = GM / (r c²), so n(r) = exp(GM / (r c²)) ≈ 1 + GM / (r c²).',
+        ruleUsed: 'Spherical Green Function Integration',
+        justification: 'Boundary condition n(r) → 1 for large r uniquely fixes the exterior solution.',
         status: 'valid',
         dependencies: [1],
       },
       {
         id: 's3',
         stepNumber: 3,
-        statement: 'Calculate expected 2-step energy shift <ΔE> = (1/2) ln(3/2) + (1/2) ln(1/2) = (1/2) ln(3/4) = -0.1438 · 1_CGA < 0.',
-        ruleUsed: 'Axiom of Jaynesian Maximum Entropy (MaxEnt)',
-        justification: 'Strictly negative expected drift guarantees discrete Lyapunov energy dissipation at each step.',
+        statement: 'Compute local wave speed v(r) = c / n(r) and its gradient ∇v(r) = -v ∇(ln n) = (GM / (r² c)) r̂ (in weak field).',
+        ruleUsed: 'Axiom of m-res Discrete Difference Calculus',
+        justification: 'Because n(r) increases inward toward M, v(r) decreases inward and ∇v points radially outward.',
         status: 'valid',
         dependencies: [2],
       },
       {
         id: 's4',
         stepNumber: 4,
-        statement: 'Demonstrate that negative energy drift <ΔE> < 0 forces monotonic decrease toward minimum discrete count n = 1.',
-        ruleUsed: 'Discrete Lyapunov Energy Contraction & Probability = 1 (Truth Value 1)',
-        justification: 'Persistent divergent orbits or secondary cycles carry probability 0 (FALSE); contraction holds with probability 1 (truth value 1) across the space of possibilities in the formalism, coinciding with Primordial Postulate 0.',
+        statement: 'Identify gravitational acceleration g(r) = -c ∇v(r) = (c² / n) ∇(ln n) ≈ -(GM / r²) r̂, yielding ∇·g = c² ∇² ln n = -4πG ρ_m.',
+        ruleUsed: 'Heaviside–Maxwell Stress-Energy & Refractive Wave Front Bending',
+        justification: 'Wave packets refract toward higher refractive index (lower speed), recovering the exact inverse-square inward attraction and Gauss divergence law.',
         status: 'valid',
-        dependencies: [3],
-      },
-      {
-        id: 's5',
-        stepNumber: 5,
-        statement: 'Conclude all discrete Collatz orbits terminate at the reference origin state n = 1.',
-        ruleUsed: 'Lyapunov Energy Dissipation Tautology',
-        justification: 'Orbit contraction to minimum energy state 1 holds as a tautological consequence of 6D CGA parity dynamics.',
-        status: 'valid',
-        dependencies: [4],
+        dependencies: [1, 3],
       },
     ],
-    potentialCounterexamples: ['None; non-trivial cycles require positive Lyapunov energy balance.'],
-    relatedLemmas: ['Jaynesian Parity Drift Lemma', '6D CGA Lyapunov Contraction Theorem'],
-    author: 'Inference Engine',
+    potentialCounterexamples: [
+      'Conclusion Pending New Information: Strong-field nonlinear self-energy terms require higher-order analysis beyond weak-field linearization.',
+    ],
+    relatedLemmas: ['Poynting Momentum Flux Conservation', 'Effective Optical Deflection Index n_eff ≈ 1 + 2GM/(rc²)'],
+    author: 'System',
   },
   {
     id: 'thm-5',
-    title: "Fermat's Last Theorem Tautological Proof in Iris Arithmetic",
-    domain: 'Conformal Geometric Algebra (CGA)',
-    hypothesis: 'Let x, y, z in Z+ be non-zero discrete positive integer counts, and let exponent n > 2.',
-    conclusion: 'No discrete integer triple satisfies x^n + y^n = z^n.',
+    title: 'Jaynesian Maximum Entropy Canonical Distribution',
+    domain: 'Jaynesian MaxEnt Probability',
+    hypothesis:
+      'Let {x_1, ..., x_M} be a finite discrete state space with testable mean constraint ∑ P_i E_i = <E> and normalization ∑ P_i = 1.',
+    conclusion:
+      'The unique probability assignment maximizing Shannon–Jaynes entropy S[P] = -∑ P_i ln P_i is P_i = exp(-β E_i) / Z(β).',
     rigorScore: 100,
-    summary: 'Demonstrates that n-th power multivector norm expansions in 6D CGA generate non-vanishing Grade-2 bivector cross-terms for n > 2, prohibiting non-zero scalar integer solutions.',
+    summary:
+      'Derives the canonical exponential distribution purely by constrained entropy maximization over a finite discrete sample space via Lagrange multipliers and Gibbs inequality.',
     createdAt: '2026-08-01',
     steps: [
       {
         id: 's1',
         stepNumber: 1,
-        statement: 'Embed discrete integer counts x, y, z into 6D CGA multivectors M(x), M(y), M(z) with bivector parity components.',
-        ruleUsed: 'Axiom of 6D CGA Metric Signature',
-        justification: 'Multivector embedding elevates integer power equations to geometric multivector norm equalities.',
+        statement: 'Form the constrained functional L[P, α, β] = -∑ P_i ln P_i - α(∑ P_i - 1) - β(∑ P_i E_i - <E>).',
+        ruleUsed: 'Axiom of Jaynesian Maximum Entropy (MaxEnt) Inference',
+        justification: 'Lagrange multipliers α and β enforce normalization and testable mean energy without adding unstated assumptions.',
         status: 'valid',
         dependencies: [],
       },
       {
         id: 's2',
         stepNumber: 2,
-        statement: 'Expand n-th power multivector sums M(x)^n + M(y)^n for exponent n > 2.',
-        ruleUsed: '6D CGA Geometric Product Tautology',
-        justification: 'Geometric products for n > 2 generate non-trivial Grade-2 bivector cross-coupling terms proportional to e_12.',
+        statement: 'Set stationary condition ∂L/∂P_i = -(ln P_i + 1) - α - β E_i = 0, giving P_i* = exp(-β E_i) / Z(β) with Z(β) = ∑ exp(-β E_j).',
+        ruleUsed: 'Stationarity of Constrained Entropy',
+        justification: 'Normalization ∑ P_i* = 1 fixes exp(1 + α) = Z(β).',
         status: 'valid',
         dependencies: [1],
       },
       {
         id: 's3',
         stepNumber: 3,
-        statement: 'Evaluate Grade-2 multivector projection Grade_2(M(x)^n + M(y)^n - M(z)^n) = n(x^{n-1} + y^{n-1} - z^{n-1}) e_12 ≠ 0.',
-        ruleUsed: 'Theorem: Parity Conservation in Geometric Products',
-        justification: 'Grade-2 component cannot vanish simultaneously with Grade-0 scalar identity for any integer triple when n > 2.',
+        statement: 'For any other distribution Q satisfying ∑ Q_i = 1 and ∑ Q_i E_i = <E>, compute S[P*] - S[Q] = ∑ Q_i ln(Q_i / P_i*) ≥ 0.',
+        ruleUsed: 'Gibbs / Kullback–Leibler Non-Negativity Inequality',
+        justification: 'Since ln(u) ≤ u - 1 with equality iff u = 1, D_KL(Q || P*) ≥ 0 and vanishes uniquely when Q = P*.',
         status: 'valid',
         dependencies: [2],
       },
-      {
-        id: 's4',
-        stepNumber: 4,
-        statement: 'Show that simultaneous scalar and bivector grade matching produces an overdetermined inconsistent integer system.',
-        ruleUsed: 'CGA Grade Separation Lemma',
-        justification: 'Independent grade vanishing requirements force x = 0 or y = 0, ruling out positive integer solutions.',
-        status: 'valid',
-        dependencies: [3],
-      },
-      {
-        id: 's5',
-        stepNumber: 5,
-        statement: 'Conclude x^n + y^n = z^n has no non-zero integer solutions for n > 2.',
-        ruleUsed: 'Multivector Grade Invariance Tautology',
-        justification: 'The non-existence of integer solutions for n > 2 is a direct geometric tautology of 6D CGA.',
-        status: 'valid',
-        dependencies: [4],
-      },
     ],
-    potentialCounterexamples: ['None; grade separation in 6D CGA forbids simultaneous scalar and bivector matching.'],
-    relatedLemmas: ['6D CGA Grade Separation Theorem', 'Multivector Power Bivector Expansion Lemma'],
-    author: 'Inference Engine',
+    potentialCounterexamples: ['None; strict concavity of finite-sum entropy guarantees uniqueness.'],
+    relatedLemmas: ['Gibbs Inequality', 'Partition Function Cumulant Identity -∂(ln Z)/∂β = <E>'],
+    author: 'System',
   },
   {
     id: 'thm-6',
-    title: "Legendre's Prime Existence Conjecture Tautological Proof",
-    domain: 'Tautological Discrete Arithmetic',
-    hypothesis: 'For every discrete integer measurement step n ≥ 1, consider interval (n^2, (n+1)^2).',
-    conclusion: 'There exists at least one Iris prime p in Z satisfying n^2 < p < (n+1)^2.',
+    title: 'Isothermal Direct Field Transduction & Equilibrium Detailed Balance',
+    domain: 'Unified Field Theory (D F = J)',
+    hypothesis:
+      'Let an isothermal transducer operate at uniform temperature T within a discrete electromagnetic field environment obeying D F = J and Jaynesian MaxEnt.',
+    conclusion:
+      'Net electrical work output requires an external free-energy or directed Poynting flux gradient; passive equilibrium rectification at ΔT = 0 yields strictly zero net power.',
     rigorScore: 100,
-    summary: 'Proves Legendre\'s Conjecture by establishing that bounded rational grid bounds G_N combined with Jaynesian MaxEnt prime density guarantee an expected prime count K_n ≥ 1 for all step bounds n.',
+    summary:
+      'Matches Volume IV Chapter on Direct Non-Thermal Field Power Generation: proves exact Gibbs free-energy isothermal transduction (W_elec ≤ -ΔG) and rules out passive equilibrium ratchets by detailed balance.',
     createdAt: '2026-08-01',
     steps: [
       {
         id: 's1',
         stepNumber: 1,
-        statement: 'Construct discrete interval domain I_n = { k ∈ Z | n^2 < k < n^2 + 2n + 1 } of length 2n.',
-        ruleUsed: 'Axiom of Successor Order and Discrete Ring Properties',
-        justification: 'Interval I_n contains exactly 2n discrete integer measurement steps between consecutive squares.',
+        statement: 'In thermal equilibrium at uniform T, MaxEnt assigns P(x) = Z⁻¹ exp(-E(x)/(k_B T)) to every discrete field and lattice microstate.',
+        ruleUsed: 'Axiom of Jaynesian Maximum Entropy (MaxEnt) Inference',
+        justification: 'No directional energy gradient exists when all boundaries share temperature T and zero external driving flux.',
         status: 'valid',
         dependencies: [],
       },
       {
         id: 's2',
         stepNumber: 2,
-        statement: 'Formulate Jaynesian MaxEnt prime density P(p ∈ I_n) = 1 / ln(n^2) = 1 / (2 ln n) over bounded rational grid G_N.',
-        ruleUsed: 'Axiom of Jaynesian Maximum Entropy (MaxEnt)',
-        justification: 'MaxEnt prior provides unbiased logical prime distribution density across discrete interval I_n.',
+        statement: 'Under symmetric pairwise contact transitions, detailed balance P_i W_{i→j} = P_j W_{j→i} enforces zero net rectified current <I> = 0.',
+        ruleUsed: 'Axiom of Finite-Extent Direct Contact Causality',
+        justification: 'Any nonlinear diode or asymmetric junction at equilibrium develops counterbalancing thermal fluctuations that cancel average drift.',
         status: 'valid',
         dependencies: [1],
       },
       {
         id: 's3',
         stepNumber: 3,
-        statement: 'Compute expected discrete prime count K_n = 2n · P(p ∈ I_n) = n / ln n.',
-        ruleUsed: 'Axiom of Bounded Discrete Partition Grids',
-        justification: 'Expected count K_n measures discrete prime representation density on grid G_N.',
+        statement: 'With an external chemical or electromagnetic free-energy supply (ΔG < 0 or incident Poynting flux S_in), isothermal work obeys P_out ≤ -dG/dt + ∮ S_in · dA.',
+        ruleUsed: 'Axiom of the Master Field Equation',
+        justification: 'Galvanic/fuel cells and directed wave-packet rectifiers bypass Carnot thermal cycles because they convert ordered free energy directly without intermediate thermalization.',
         status: 'valid',
         dependencies: [2],
       },
-      {
-        id: 's4',
-        stepNumber: 4,
-        statement: 'Verify that (↓) K_n = (↓)(n / ln n) ≥ 1 strictly for all integer steps n ≥ 1.',
-        ruleUsed: 'Main Scale Projection & Probability = 1 (Truth Value 1)',
-        justification: 'For n = 1, I_1 contains prime 2 or 3; for n ≥ 2, n / ln n > 1, and square-spanning composite gaps carry probability 0 (FALSE), so prime existence holds with probability 1 (truth value 1).',
-        status: 'valid',
-        dependencies: [3],
-      },
-      {
-        id: 's5',
-        stepNumber: 5,
-        statement: 'Conclude every interval between consecutive squares (n^2, (n+1)^2) contains at least one Iris prime.',
-        ruleUsed: 'Exact Partition Grid Density Tautology',
-        justification: 'Strict positivity of projected count K_n ≥ 1 establishes Legendre\'s Conjecture as a formal Iris identity.',
-        status: 'valid',
-        dependencies: [4],
-      },
     ],
-    potentialCounterexamples: ['None; guaranteed by bounded partition grid interval density bounds.'],
-    relatedLemmas: ['Interval Prime Density Bound Lemma', 'Square Gap MaxEnt Partition Theorem'],
-    author: 'Inference Engine',
+    potentialCounterexamples: ['None; universal conservation bound derived from D F = J and MaxEnt equilibrium symmetry.'],
+    relatedLemmas: ['Poynting Energy Conservation Theorem', 'Gibbs Free-Energy Isothermal Bound'],
+    author: 'System',
   },
 ];
-

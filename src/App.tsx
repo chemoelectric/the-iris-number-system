@@ -116,7 +116,7 @@ export default function App() {
             Iris Number System Inference Engine • Discrete Analysis & Number Theory
           </div>
           <div className="font-mono text-slate-500">
-            basis: {'{1, ι, ϖ, ϑ}'} • τ = (1+√5)/2
+            6D CGA: {'{e₁, e₂, e₃, e₄, e_⊙, e_∞}'} • D F = J
           </div>
         </div>
       </footer>

@@ -1,117 +1,127 @@
-pragma Ada_2022;
+pragma ada_2022;
 
-with Ada.Text_IO;
-with Ada.Numerics.Generic_Elementary_Functions;
+with ada.text_io;
+with ada.numerics.generic_elementary_functions;
 
-procedure Discrete_Chemistry_Engine is
-   type Real is digits 12;
-   package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-   use Math;
+procedure discrete_chemistry_engine is
+   type real is digits 12;
+   package math is new
+     ada.numerics.generic_elementary_functions (real);
+   use math;
 
-   -- Physical Constants in Atomic Units (a_0, e, m_e = 1)
-   Debye_Conversion : constant Real := 2.541746; -- a.u. dipole to Debye
+   -- physical constants in atomic units (a_0, e, m_e = 1)
+   debye_conversion : constant real := 2.541746;
 
-   type Vector_3D is record
-      X : Real := 0.0;
-      Y : Real := 0.0;
-      Z : Real := 0.0;
+   type vector_3d is record
+      x : real := 0.0;
+      y : real := 0.0;
+      z : real := 0.0;
    end record;
 
-   function Dot (A, B : in Vector_3D) return Real is
+   function dot (a, b : in vector_3d) return real is
    begin
-      return A.X * B.X + A.Y * B.Y + A.Z * B.Z;
-   end Dot;
+      return a.x * b.x + a.y * b.y + a.z * b.z;
+   end dot;
 
-   function Norm (A : in Vector_3D) return Real is
+   function norm (a : in vector_3d) return real is
    begin
-      return Sqrt (Dot (A, A));
-   end Norm;
+      return sqrt (dot (a, a));
+   end norm;
 
-   -- Compute Molecular Dipole Moment of Polar Diatomic (e.g. HF)
-   function Compute_HF_Dipole
-     (R_Equilibrium : in Real;
-      Z_Fluorine    : in Real;
-      Z_Hydrogen    : in Real;
-      Valence_Shift : in Real) return Real
-     with Pre => R_Equilibrium > 0.0 and Valence_Shift >= 0.0
+   -- compute molecular dipole moment of polar diatomic (e.g. hf)
+   function compute_hf_dipole
+     (r_equilibrium : in real;
+      z_fluorine    : in real;
+      z_hydrogen    : in real;
+      valence_shift : in real) return real
+     with pre => r_equilibrium > 0.0 and valence_shift >= 0.0
    is
-      Z_F_Pos : constant Real := -0.52;
-      Z_H_Pos : constant Real := Z_F_Pos + R_Equilibrium;
-      
-      -- Centroid of the shared bonding electron pair
-      Z_Bond_Centroid : constant Real := Z_F_Pos + Valence_Shift;
-      
-      -- Dipole moment along the Z axis
-      Dipole_AU : Real;
+      z_f_pos         : constant real := -0.52;
+      z_h_pos         : constant real := z_f_pos + r_equilibrium;
+      z_bond_centroid : constant real := z_f_pos + valence_shift;
+      dipole_au       : real;
    begin
-      Dipole_AU := Z_Hydrogen * Z_H_Pos + 
-                   (Z_Fluorine - 8.0) * Z_F_Pos - 
-                   2.0 * Z_Bond_Centroid;
-      return Dipole_AU * Debye_Conversion;
-   end Compute_HF_Dipole;
+      dipole_au := z_hydrogen * z_h_pos +
+                   (z_fluorine - 8.0) * z_f_pos -
+                   2.0 * z_bond_centroid;
+      return dipole_au * debye_conversion;
+   end compute_hf_dipole;
 
-   -- Discrete Partition Function and Entropy Calculation
-   type Energy_Array is array (Positive range <>) of Real;
+   -- discrete partition function and entropy calculation
+   type energy_array is array (positive range <>) of real;
 
-   procedure Compute_MaxEnt_Thermodynamics
-     (Energies    : in  Energy_Array;
-      Temperature : in  Real;
-      Z_Partition : out Real;
-      Entropy     : out Real)
-     with Pre => Temperature > 0.0 and Energies'Length > 0
+   procedure compute_maxent_thermodynamics
+     (energies    : in  energy_array;
+      temperature : in  real;
+      z_partition : out real;
+      entropy     : out real)
+     with pre => temperature > 0.0 and energies'length > 0
    is
-      Beta : constant Real := 1.0 / (0.0019872 * Temperature); -- kcal/mol
-      Prob : Energy_Array (Energies'Range);
-      Sum_Z : Real := 0.0;
-      S_Val : Real := 0.0;
+      -- gas constant in kcal / (mol * k)
+      beta  : constant real := 1.0 / (0.0019872 * temperature);
+      prob  : energy_array (energies'range);
+      sum_z : real := 0.0;
+      s_val : real := 0.0;
    begin
-      for I in Energies'Range loop
-         Prob (I) := Exp (-Beta * Energies (I));
-         Sum_Z := Sum_Z + Prob (I);
+      for i in energies'range loop
+         prob (i) := exp (-beta * energies (i));
+         sum_z := sum_z + prob (i);
       end loop;
 
-      for I in Energies'Range loop
-         Prob (I) := Prob (I) / Sum_Z;
-         if Prob (I) > 1.0e-15 then
-            S_Val := S_Val - Prob (I) * Log (Prob (I));
+      for i in energies'range loop
+         prob (i) := prob (i) / sum_z;
+         if prob (i) > 1.0e-15 then
+            s_val := s_val - prob (i) * log (prob (i));
          end if;
       end loop;
 
-      Z_Partition := Sum_Z;
-      Entropy     := S_Val;
-   end Compute_MaxEnt_Thermodynamics;
+      z_partition := sum_z;
+      entropy     := s_val;
+   end compute_maxent_thermodynamics;
 
-   -- Test execution
-   HF_Bond_Length : constant Real := 1.733; -- a_0 (~0.917 Angstrom)
-   HF_Shift       : constant Real := 0.42;  -- a_0 from Fluorine nucleus
-   Calculated_Dipole : Real;
+   -- test execution
+   hf_bond_length    : constant real := 1.733; -- a_0 (~0.917 angstrom)
+   hf_shift          : constant real := 0.42;  -- a_0 from f nucleus
+   calculated_dipole : real;
 
-   Vib_Levels : constant Energy_Array (1 .. 4) := 
-     (0.0, 11.85, 23.40, 34.65); -- kcal/mol for HF
-   Z_Sum : Real;
-   S_Info : Real;
+   vib_levels : constant energy_array (1 .. 4) :=
+     (0.0, 11.85, 23.40, 34.65); -- kcal/mol for hf
+   z_sum  : real;
+   s_info : real;
 begin
-   Calculated_Dipole := Compute_HF_Dipole
-     (R_Equilibrium => HF_Bond_Length,
-      Z_Fluorine    => 9.0,
-      Z_Hydrogen    => 1.0,
-      Valence_Shift => HF_Shift);
+   calculated_dipole := compute_hf_dipole
+     (r_equilibrium => hf_bond_length,
+      z_fluorine    => 9.0,
+      z_hydrogen    => 1.0,
+      valence_shift => hf_shift);
 
-   Ada.Text_IO.Put_Line ("==================================================");
-   Ada.Text_IO.Put_Line ("Discrete Physical Chemistry Engine on Grid G_N");
-   Ada.Text_IO.Put_Line ("==================================================");
-   Ada.Text_IO.Put_Line ("Hydrogen Fluoride (HF) Bond Analysis:");
-   Ada.Text_IO.Put_Line ("  Equilibrium Bond Length: " & Real'Image (HF_Bond_Length) & " a_0");
-   Ada.Text_IO.Put_Line ("  Calculated Dipole Moment:" & Real'Image (Calculated_Dipole) & " Debye");
+   ada.text_io.put_line
+     ("==================================================");
+   ada.text_io.put_line
+     ("Discrete Physical Chemistry Engine on Grid G_N");
+   ada.text_io.put_line
+     ("==================================================");
+   ada.text_io.put_line
+     ("Hydrogen Fluoride (HF) Bond Analysis:");
+   ada.text_io.put_line
+     ("  Equilibrium Bond Length: " &
+      real'image (hf_bond_length) & " a_0");
+   ada.text_io.put_line
+     ("  Calculated Dipole Moment:" &
+      real'image (calculated_dipole) & " Debye");
 
-   Compute_MaxEnt_Thermodynamics
-     (Energies    => Vib_Levels,
-      Temperature => 298.15,
-      Z_Partition => Z_Sum,
-      Entropy     => S_Info);
+   compute_maxent_thermodynamics
+     (energies    => vib_levels,
+      temperature => 298.15,
+      z_partition => z_sum,
+      entropy     => s_info);
 
-   Ada.Text_IO.Put_Line ("Finite MaxEnt Vibrational Thermodynamics (T = 298.15 K):");
-   Ada.Text_IO.Put_Line ("  Vibrational Partition Sum Z: " & Real'Image (Z_Sum));
-   Ada.Text_IO.Put_Line ("  Discrete Shannon Entropy S:  " & Real'Image (S_Info));
-   Ada.Text_IO.Put_Line ("==================================================");
-end Discrete_Chemistry_Engine;
+   ada.text_io.put_line
+     ("Finite MaxEnt Vibrational Thermodynamics (298.15 K):");
+   ada.text_io.put_line
+     ("  Vibrational Partition Sum Z: " & real'image (z_sum));
+   ada.text_io.put_line
+     ("  Discrete Shannon Entropy S:  " & real'image (s_info));
+   ada.text_io.put_line
+     ("==================================================");
+end discrete_chemistry_engine;

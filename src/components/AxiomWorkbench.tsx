@@ -1,17 +1,28 @@
 import React, { useState } from 'react';
+import katex from 'katex';
 import { IrisAxiom, IrisDomain } from '../types';
 import { DEFAULT_IRIS_AXIOMS } from '../lib/irisEngine';
-import { ShieldAlert, Plus, CheckCircle2, Search, Layers, Lock } from 'lucide-react';
+import { ShieldAlert, Plus } from 'lucide-react';
+
+function renderLatexHtml(latex: string): string {
+  try {
+    return katex.renderToString(latex, {
+      displayMode: false,
+      throwOnError: false,
+    });
+  } catch {
+    return latex;
+  }
+}
 
 export const AxiomWorkbench: React.FC = () => {
   const [axioms, setAxioms] = useState<IrisAxiom[]>(DEFAULT_IRIS_AXIOMS);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [isAdding, setIsAdding] = useState<boolean>(false);
 
-  // New Axiom form
   const [name, setName] = useState('');
   const [latex, setLatex] = useState('');
-  const [domain, setDomain] = useState<IrisDomain>('Number Theory');
+  const [domain, setDomain] = useState<IrisDomain>('Conformal Geometric Algebra (CGA)');
   const [category, setCategory] = useState<IrisAxiom['category']>('Fundamental');
   const [description, setDescription] = useState('');
 
@@ -50,7 +61,7 @@ export const AxiomWorkbench: React.FC = () => {
               <h2 className="text-xl font-bold text-white">Iris System Axiom Workbench</h2>
             </div>
             <p className="text-slate-400 text-sm mt-1 max-w-2xl">
-              Inspect and extend fundamental axioms defining algebraic relations, spectral norms, and discrete operators in the Iris framework.
+              Inspect and extend foundational axioms defining canonical 6D CGA relations, discrete measurement grids, Jaynesian MaxEnt inference, and the Master Field Equation.
             </p>
           </div>
 
@@ -64,9 +75,9 @@ export const AxiomWorkbench: React.FC = () => {
         </div>
       </div>
 
-      {/* Category Pills */}
+      {/* Category Filter */}
       <div className="flex items-center space-x-1.5 overflow-x-auto pb-1 scrollbar-none">
-        {['All', 'Fundamental', 'CGA', 'Jaynesian', 'Bounded Rational', 'Duality', 'Convergence', 'Modular', 'Differential'].map((cat) => (
+        {['All', 'Fundamental', 'CGA', 'Jaynesian', 'Bounded Rational', 'Differential'].map((cat) => (
           <button
             key={cat}
             onClick={() => setSelectedCategory(cat)}
@@ -100,7 +111,7 @@ export const AxiomWorkbench: React.FC = () => {
               <label className="block text-xs font-mono text-slate-300 mb-1">Axiom Name:</label>
               <input
                 type="text"
-                placeholder="e.g. Axiom of Non-commutative Spectrum Shift"
+                placeholder="e.g. Axiom of Conformal Point Normalization"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-white font-mono focus:outline-none focus:border-indigo-500"
@@ -112,7 +123,7 @@ export const AxiomWorkbench: React.FC = () => {
               <label className="block text-xs font-mono text-slate-300 mb-1">LaTeX Formulation:</label>
               <input
                 type="text"
-                placeholder="e.g. \iota \cdot \varpi = -\varpi \cdot \iota + \tau"
+                placeholder="e.g. P(x) = x + \frac{1}{2} x^2 e_\infty + e_\odot, \quad P^2 = 0"
                 value={latex}
                 onChange={(e) => setLatex(e.target.value)}
                 className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-white font-mono focus:outline-none focus:border-indigo-500"
@@ -126,13 +137,13 @@ export const AxiomWorkbench: React.FC = () => {
               <label className="block text-xs font-mono text-slate-300 mb-1">Category:</label>
               <select
                 value={category}
-                onChange={(e) => setCategory(e.target.value as any)}
+                onChange={(e) => setCategory(e.target.value as IrisAxiom['category'])}
                 className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white font-mono focus:outline-none focus:border-indigo-500"
               >
                 <option value="Fundamental">Fundamental</option>
-                <option value="Duality">Duality</option>
-                <option value="Convergence">Convergence</option>
-                <option value="Modular">Modular</option>
+                <option value="CGA">CGA</option>
+                <option value="Jaynesian">Jaynesian</option>
+                <option value="Bounded Rational">Bounded Rational</option>
                 <option value="Differential">Differential</option>
               </select>
             </div>
@@ -144,10 +155,12 @@ export const AxiomWorkbench: React.FC = () => {
                 onChange={(e) => setDomain(e.target.value as IrisDomain)}
                 className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white font-mono focus:outline-none focus:border-indigo-500"
               >
-                <option value="Number Theory">Number Theory</option>
+                <option value="Conformal Geometric Algebra (CGA)">Conformal Geometric Algebra (CGA)</option>
+                <option value="Tautological Discrete Arithmetic">Tautological Discrete Arithmetic</option>
+                <option value="Bounded Rational Algebra">Bounded Rational Algebra</option>
+                <option value="Jaynesian MaxEnt Probability">Jaynesian MaxEnt Probability</option>
                 <option value="Discrete Spectrum Algebra">Discrete Spectrum Algebra</option>
-                <option value="Abstract Algebra">Abstract Algebra</option>
-                <option value="Spectral Topology">Spectral Topology</option>
+                <option value="Unified Field Theory (D F = J)">Unified Field Theory (D F = J)</option>
               </select>
             </div>
           </div>
@@ -197,9 +210,10 @@ export const AxiomWorkbench: React.FC = () => {
 
             <h3 className="text-sm font-bold text-white">{ax.name}</h3>
 
-            <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 font-mono text-amber-300 text-xs text-center overflow-x-auto">
-              ${ax.latex}$
-            </div>
+            <div
+              className="p-3 bg-slate-950 rounded-xl border border-slate-800 text-amber-300 text-xs text-center overflow-x-auto"
+              dangerouslySetInnerHTML={{ __html: renderLatexHtml(ax.latex) }}
+            />
 
             <p className="text-xs text-slate-400">{ax.description}</p>
           </div>

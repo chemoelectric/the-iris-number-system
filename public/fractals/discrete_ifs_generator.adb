@@ -34,7 +34,8 @@ procedure discrete_ifs_generator is
    grid_w : constant natural := 60;
    grid_h : constant natural := 30;
 
-   type char_grid is array (0 .. grid_h - 1, 0 .. grid_w - 1) of character;
+   type char_grid is
+     array (0 .. grid_h - 1, 0 .. grid_w - 1) of character;
 
    display : char_grid := [others => [others => ' ']];
    x       : real := 0.0;
@@ -50,9 +51,12 @@ procedure discrete_ifs_generator is
    c_idx   : natural;
 
 begin
-   ada.text_io.put_line ("================================================");
-   ada.text_io.put_line ("   discrete ifs barnsley fern generator (ada)   ");
-   ada.text_io.put_line ("================================================");
+   ada.text_io.put_line
+     ("================================================");
+   ada.text_io.put_line
+     ("   discrete ifs barnsley fern generator (ada)   ");
+   ada.text_io.put_line
+     ("================================================");
    while step < 50000 loop
       r := next_rand;
       if r < fern (1).prob_accum then
@@ -64,13 +68,17 @@ begin
       else
          map_idx := 4;
       end if;
-      nxt_x := fern (map_idx).a * x + fern (map_idx).b * y + fern (map_idx).e;
-      nxt_y := fern (map_idx).c * x + fern (map_idx).d * y + fern (map_idx).f;
+      nxt_x :=
+        fern (map_idx).a * x + fern (map_idx).b * y + fern (map_idx).e;
+      nxt_y :=
+        fern (map_idx).c * x + fern (map_idx).d * y + fern (map_idx).f;
       x := nxt_x;
       y := nxt_y;
       if step > 20 then
-         px := integer (real'floor ((x + 2.5) / 5.5 * real (grid_w - 1)));
-         py := integer (real'floor ((10.0 - y) / 10.0 * real (grid_h - 1)));
+         px := integer
+           (real'floor ((x + 2.5) / 5.5 * real (grid_w - 1)));
+         py := integer
+           (real'floor ((10.0 - y) / 10.0 * real (grid_h - 1)));
          if px in 0 .. grid_w - 1 and py in 0 .. grid_h - 1 then
             display (py, px) := '#';
          end if;

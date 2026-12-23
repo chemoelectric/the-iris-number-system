@@ -229,7 +229,7 @@ where midpoint \( x = \frac { p + q } { 2 } \) and offset \( y = \frac { q - p }
 
 1. _Exact Difference-of-Squares Equivalence:_ Candidate midpoint \( x \) yields a non-trivial factor pair if and only if \( x ^ 2 - N = y ^ 2 \) is a perfect square in \( \mathbb { Z } ^ + \) , giving factors \( p = x - y \) and \( q = x + y \) .
 
-2. _Legendre Square-Window Bounded Sieve Slicing:_ Setting square boundary index \( n = \lfloor \sqrt { N } \rfloor \) , Legendre's Prime Existence Theorem ensures that the interval \( [ n ^ 2 , ( n + 1 ) ^ 2 ] \) contains at least one prime. For trial factor search up to \( \sqrt { N } \) , this establishes a deterministic upper bound on candidate search gap step sizes \( \le 2 \lfloor \sqrt { N } \rfloor + 1 \) , providing bounded interval slicing for parallel sieve buffers without relying on heuristic gap guesses.
+2. _Legendre Square-Window Bounded Sieve Slicing:_ Setting square boundary index \( n = \lfloor \sqrt { N } \rfloor \) , the square-window interval \( [ n ^ { 2 } , ( n + 1 ) ^ { 2 } ] \) has width \( 2 n + 1 \) and Jaynesian MaxEnt expected prime count \( n / \ln n \) , providing a practical bounded-width slice \( \le 2 \lfloor \sqrt { N } \rfloor + 1 \) for parallel sieve buffers (while Bertrand’s postulate guarantees a prime deterministically within every doubling window \( ( m , 2 m ) \) ).
 
 3. _Goldbach Mirror-Symmetric Midpoint Probing:_ Parametrizing candidate midpoint \( x = \lceil \sqrt { N } \rceil + k \) and invoking conformal midpoint sphere symmetry \( S ( x , y ) = x e _ 1 + \frac { 1 } { 2 } ( x ^ 2 - y ^ 2 ) e _ \infty + e _ \odot \) (where \( 2 x = p + q \) with \( p = x - y \) , \( q = x + y \) ) turns 2D factor searches into 1D mirror-symmetric offset probes \( x \pm y \) , maximizing cache locality and pipeline vectorization.
 
@@ -237,7 +237,7 @@ _Proof:_
 
 . _Algebraic Mapping:_ Represent composite step count \( N \) as Grade-0 CGA scalar \( M ( N ) = N \cdot \mathbf { 1 } \) . Since \( N \) is odd, factors \( p , q \) are odd integers, ensuring \( x = ( q + p ) / 2 \) and \( y = ( q - p ) / 2 \) are discrete positive integers in \( \mathbb { Z } ^ + \) . Expanding yields \( x ^ 2 - y ^ 2 = \frac { ( q + p ) ^ 2 - ( q - p ) ^ 2 } { 4 } = N \) .
 
-. _Legendre Interval Bound:_ By Legendre's Prime Existence Theorem, every interval \( ( n ^ 2 , ( n + 1 ) ^ 2 ) \) contains a prime. The step length of this interval is \( ( n + 1 ) ^ 2 - n ^ 2 - 1 = 2 n \) . Setting \( n = \lfloor \sqrt { N } \rfloor \) guarantees that the maximum distance to the next trial prime factor within \( [ 2 , \sqrt { N } ] \) cannot exceed \( 2 \lfloor \sqrt { N } \rfloor + 1 \) , yielding a deterministic step bound for bounded-sieve slice buffers.
+. _Square-Window Slicing Width:_ The interval \( ( n ^ { 2 } , ( n + 1 ) ^ { 2 } ) \) has discrete length \( ( n + 1 ) ^ { 2 } - n ^ { 2 } - 1 = 2 n \) . Partitioning trial factor search up to \( \sqrt { N } \) into windows of width \( 2 \lfloor \sqrt { N } \rfloor + 1 \) yields uniform, bounded sieve slice buffers whose MaxEnt prime expectation grows as \( n / \ln n \) .
 
 . _Conformal Midpoint Sphere Symmetry:_ Intersecting the CGA sphere \( S ( x , y ) = x e _ 1 + \frac { 1 } { 2 } ( x ^ 2 - y ^ 2 ) e _ \infty + e _ \odot \) with the number-line axis yields the pair \( P _ \pm = ( x \pm y ) e _ 1 + \frac { 1 } { 2 } ( x \pm y ) ^ 2 e _ \infty + e _ \odot \) whose CGA inner product satisfies \( P _ + \cdot P _ - = - 2 y ^ 2 \) while \( P _ + \) and \( P _ - \) remain mirror-symmetric around midpoint \( x \) across sub-grids \( \mathcal { G } _ { N , k } \) .
 
@@ -503,25 +503,23 @@ where the 4-blade \( E _ { 0 } \wedge e _ { 12 } \) satisfies \( ( E _ { 0 } \we
 . _Tautological Conclusion by Contradiction:_ Assume for contradiction that some non-trivial zero has \( \delta _ { m } \neq 0 \) . By conformal pairing across \( S _ { 0 } \) , the zero carrying positive offset \( + | \delta _ { m } | > 0 \) contributes an oscillatory prime-counting wave whose amplitude scales as \( x ^ { 1 / 2 + | \delta _ { m } | } \) , strictly exceeding \( C \sqrt { x } \ln ^ { 2 } x \) along \( \mathcal { G } _ { \omega } \) and contradicting the probability- \( 1 \) basis-vector equipartition bound. Therefore \( \delta _ { m } = 0 \) for every non-trivial zero, forcing \( \sinh ( \delta _ { m } u _ { k } ) = 0 \) , annihilating the dilation-phase 4-blade \( E _ { 0 } \wedge e _ { 12 } \) , and restricting all non-trivial zeros strictly to the unit inversion sphere \( S _ { 0 } \) ( \( \text { Re } ( s ) = 1 / 2 \) ). \( \square \)
 ====
 
-=== Infinitude of Discrete Twin Prime Pairs
+=== Unbounded MaxEnt Twin Prime Expectation on Measurement Grids
 
 [#ref-th-infinitude-of-discrete-twin-prime-pairs]
 [THEOREM]
-.Theorem: Infinitude of Discrete Twin Prime Pairs
+.Theorem: Unbounded MaxEnt Twin Prime Expectation on Measurement Grids
 ====
-The counting step sequence of discrete Iris twin prime pairs \( ( p , p + 2 \cdot \bullet _ { \to } ) \) on bounded rational grid \( \mathcal { G } _ N \) is unbounded as step bound \( N \) proceeds indefinitely.
+Under the Jaynesian maximum-entropy prime-residue distribution on a finite integer interval \( [ 1 , N ] \) , the expected count of twin prime pairs \( ( p , p + 2 ) \) satisfies the Hardy–Littlewood asymptotic scaling:
+\[ \mathbb { E } _ { \text { MaxEnt } } [ \pi _ { 2 } ( N ) ] = \frac { 2 C _ { 2 } N } { ( \ln N ) ^ { 2 } } \]
+where \( C _ { 2 } = \prod _ { p \ge 3 } \left( 1 - \frac { 1 } { ( p - 1 ) ^ { 2 } } \right) \approx 0.66016 \) is the twin prime constant. This expected count grows without bound as \( N \) increases indefinitely, whereas a purely deterministic deductive proof that infinitely many twin prime pairs exist in \( \mathbb { Z } ^ { + } \) remains open.
 
 _Proof:_
 
-. _Bounded Partition Grid:_ Construct grid \( \mathcal { G } _ N = \{ k / N \mid k \in \mathbb { Z } , | k | \le N ^ 2 \} \) with step size \( \delta = 1 / N \), providing an exact discrete counting domain for residue classes.
+. _Coprime Residue Constraints:_ For any prime \( q \ge 3 \) , avoiding divisibility by \( q \) for both \( n \) and \( n + 2 \) yields the local singular factor \( 1 - \frac { 1 } { ( q - 1 ) ^ { 2 } } \) relative to independent prime densities, while \( q = 2 \) contributes a factor \( 2 \) .
 
-. _Jaynesian MaxEnt Density:_ Formulate MaxEnt density \( P ( g = 2 \mid N ) = \frac { 2 C _ 2 } { \ln ^ 2 N } ( 1 + \delta ) \) for gap \( g = 2 \), where \( C _ 2 \) is the Hardy-Littlewood twin prime constant derived from coprime residue entropy maximization.
+. _Jaynesian MaxEnt Pair Density:_ Maximizing Shannon entropy subject to the mean prime density \( 1 / \ln n \) and the coprime residue constraints yields \( P _ { \text { MaxEnt } } ( n , n + 2 \text { both prime} ) \approx \frac { 2 C _ { 2 } } { ( \ln n ) ^ { 2 } } \) .
 
-. _Exact Partition Sum:_ Compute discrete partition sum \( \pi _ { \mathcal { I } , 2 } ( N ) = ( \downarrow ) \left ( \frac { 2 C _ 2 N } { \ln ^ 2 N } \right ) > 0 \).
-
-. _Unbounded Operational Progression:_ The open-ended counting step sequence guarantees that the ratio \( N / \ln ^ 2 N \) increases without bound as step operations proceed.
-
-. _Tautological Conclusion:_ Twin prime pairs recur indefinitely across the discrete integer domain \( \mathbb { Z } \). \( \square \)
+. _Divergence of Expectation vs. Deterministic Proof:_ Summing over \( n \le N \) yields \( \mathbb { E } _ { \text { MaxEnt } } [ \pi _ { 2 } ( N ) ] \sim \frac { 2 C _ { 2 } N } { ( \ln N ) ^ { 2 } } \) , which diverges with \( N \) . This supplies strong Jaynesian inductive support (Conclusion Pending New Information) without conflating diverging expectation with a deterministic deductive proof. \( \square \)
 ====
 
 === Universal Collatz Orbit Convergence to Origin State 1
@@ -545,46 +543,48 @@ _Proof:_
 . _Tautological Conclusion:_ Every orbit contracts to the minimum count \( n = 1 \) cycle \( ( 4 \to 2 \to 1 ) \) . \( \square \)
 ====
 
-=== Non-Existence of Integer Solutions to Fermat's Equation for n > 2
+=== Fermat’s Equation for n = 2 (CGA Norm) and n = 4 (Finite Descent)
 
 [#ref-th-non-existence-of-integer-solutions-to]
 [THEOREM]
-.Theorem: Non-Existence of Integer Solutions to Fermat's Equation for n > 2
+.Theorem: Fermat’s Equation for n = 2 (CGA Norm) and n = 4 (Finite Descent)
 ====
-For any discrete positive integer counts \( x , y , z \in \mathbb { Z } ^ + \) and integer exponent \( n > 2 \) , no solution satisfies \( x ^ n + y ^ n = z ^ n \) .
+For positive integer counts \( x , y , z \in \mathbb { Z } ^ { + } \) :
 
-_Proof:_
+. For \( n = 2 \) , the quadratic CGA Euclidean vector norm \( ( x e _ { 1 } + y e _ { 2 } ) ^ { 2 } = ( x ^ { 2 } + y ^ { 2 } ) \mathbf { 1 } = z ^ { 2 } \mathbf { 1 } \) admits infinitely many primitive solutions parameterized constructively by coprime integers \( m > k > 0 \) of opposite parity: \( x = m ^ { 2 } - k ^ { 2 } \) , \( y = 2 m k \) , \( z = m ^ { 2 } + k ^ { 2 } \) .
 
-. _Quadratic CGA Sphere Case vs. Higher Exponents:_ For \( n = 2 \) , orthogonal vector addition in the CGA Euclidean plane \( \{ e _ 1 , e _ 2 \} \) satisfies \( ( x e _ 1 + y e _ 2 ) ^ 2 = ( x ^ 2 + y ^ 2 ) \mathbf { 1 } = z ^ 2 \mathbf { 1 } \) , corresponding directly to rational points on the unit conformal sphere \( S _ 0 = e _ \odot - \frac { 1 } { 2 } e _ \infty \) . For \( n > 2 \) , this quadratic bilinear Clifford norm relation fails, and by finite descent it suffices to consider odd prime exponents \( p \ge 3 \) and exponent \( n = 4 \) .
+. For \( n = 4 \) , the stronger equation \( x ^ { 4 } + y ^ { 4 } = z ^ { 2 } \) —and hence \( x ^ { 4 } + y ^ { 4 } = z ^ { 4 } \) —admits no positive integer solutions.
 
-. _Frey Conformal Cross-Ratio and Torus Lattice in CGA:_ Suppose for contradiction a primitive positive triple satisfies \( a ^ p + b ^ p = c ^ p \) (with \( b \) even and \( a \equiv - 1 \pmod 4 \) ). Embed the four branch points \( \{ 0 , a ^ p , - b ^ p , \infty \} \) on the CGA real line into the conformal plane \( \{ e _ 1 , e _ 2 , e _ \odot , e _ \infty \} \) with conformal cross-ratio \( \lambda = a ^ p / c ^ p \) , generating the semistable Frey elliptic rotor lattice \( Y ^ 2 = X ( X - a ^ p ) ( X + b ^ p ) \) whose period lattice lies in the \( e _ { 12 } \) bivector plane.
+_Proof (Self-Contained Finite Descent for \( n = 4 \)):_
 
-. _Modular Level-Lowering Obstruction:_ Because the discriminant \( \Delta _ F = 16 ( a b c ) ^ { 2 p } \) is a \( p \)-th power up to \( 16 \) , the Galois phase-representation of the Frey rotor lattice modulo \( p \) is minimally ramified outside level \( 2 \) . By modularity of semistable elliptic lattices and Ribet's level-lowering descent, the Frey representation must descend to a non-zero weight-2 modular eigenform on the trivial level-2 discrete grid \( \Gamma _ 0 ( 2 ) \) .
+. _Minimal Counterexample Assumption:_ Suppose positive integers satisfy \( x ^ { 4 } + y ^ { 4 } = z ^ { 2 } \) with \( z > 0 \) minimal; then \( \gcd ( x , y ) = 1 \) , and \( x , y \) cannot both be odd. Without loss of generality let \( y \) be even and \( x , z \) be odd.
 
-. _Empty Eigenmode Space at Level 2:_ The genus of the level-2 modular curve \( X _ 0 ( 2 ) \) is identically zero, so the space of weight-2 cusp eigenforms at level \( 2 \) has dimension \( 0 \) .
+. _First Pythagorean Parameterization:_ Because \( ( x ^ { 2 } , y ^ { 2 } , z ) \) is a primitive Pythagorean triple, write \( x ^ { 2 } = u ^ { 2 } - v ^ { 2 } \) , \( y ^ { 2 } = 2 u v \) , \( z = u ^ { 2 } + v ^ { 2 } \) for coprime \( u > v > 0 \) of opposite parity.
 
-. _Tautological Conclusion:_ The existence of a positive triple \( ( a , b , c ) \) for \( n > 2 \) forces a non-zero eigenmode inside a zero-dimensional space; hence \( x ^ n + y ^ n = z ^ n \) admits no positive integer solutions for \( n > 2 \) . \( \square \)
+. _Second Pythagorean Parameterization:_ From \( x ^ { 2 } + v ^ { 2 } = u ^ { 2 } \) with \( x \) odd, \( v \) is even and \( u \) is odd; write \( v = 2 r s \) , \( x = r ^ { 2 } - s ^ { 2 } \) , \( u = r ^ { 2 } + s ^ { 2 } \) for coprime \( r > s > 0 \) of opposite parity.
+
+. _Constructive Strict Descent:_ Substituting gives \( ( y / 2 ) ^ { 2 } = r s ( r ^ { 2 } + s ^ { 2 } ) \) with pairwise coprime factors, so \( r = a ^ { 2 } \) , \( s = b ^ { 2 } \) , \( r ^ { 2 } + s ^ { 2 } = c ^ { 2 } \) , producing a smaller positive solution \( a ^ { 4 } + b ^ { 4 } = c ^ { 2 } \) with \( 0 < c \le u < z \) , contradicting the minimality of \( z \) . \( \square \)
 ====
 
-=== Existence of Iris Primes Between Consecutive Squares
+_Scope Boundary (Conclusion Pending Internal Iris Derivation):_ For odd prime exponents \( p \ge 3 \) , the Frey–Ribet–Wiles proof depends on external Galois-representation and modularity machinery not yet deduced inside the Iris axiomatic system; the odd-prime case is therefore recorded as external to the internal Iris deductive core pending a constructive Iris derivation.
+
+=== Jaynesian MaxEnt Expected Prime Count Between Consecutive Squares
 
 [#ref-th-existence-of-iris-primes-between-consecutive]
 [THEOREM]
-.Theorem: Existence of Iris Primes Between Consecutive Squares
+.Theorem: Jaynesian MaxEnt Expected Prime Count Between Consecutive Squares
 ====
-For every discrete integer measurement step \( n \ge 1 \) , the interval \( ( n ^ 2 , ( n + 1 ) ^ 2 ) \) contains at least one discrete Iris prime \( p \in \mathbb { Z } \) .
+For every positive integer \( n \ge 2 \) , the discrete interval \( \mathcal { I } _ { n } = \{ k \in \mathbb { Z } \mid n ^ { 2 } < k < ( n + 1 ) ^ { 2 } \} \) of length \( 2 n \) carries a Jaynesian maximum-entropy expected prime count:
+\[ \mathbb { E } _ { \text { MaxEnt } } [ K _ { n } ] = 2 n \cdot \frac { 1 } { \ln ( n ^ { 2 } ) } = \frac { n } { \ln n } \]
+which exceeds \( 1 \) for all \( n \ge 2 \) and diverges with \( n \) , assigning MaxEnt absence probability \( P _ { \text { MaxEnt } } ( K _ { n } = 0 ) \approx \exp ( - n / \ln n ) \) . A purely deterministic deductive proof for all \( n \ge 1 \) (Legendre’s conjecture) remains open.
 
 _Proof:_
 
-. _Discrete Interval Domain:_ Construct discrete interval \( \mathcal { I } _ n = \{ k \in \mathbb { Z } \mid n ^ 2 < k < n ^ 2 + 2n + 1 \} \) of length \( 2n \) .
+. _Interval Cardinality:_ Between \( n ^ { 2 } \) and \( ( n + 1 ) ^ { 2 } \) lie exactly \( 2 n \) integers.
 
-. _Jaynesian MaxEnt Prime Density:_ Over \( \mathcal { I } _ n \) , Jaynesian MaxEnt density yields \( P ( p \in \mathcal { I } _ n ) = \frac { 1 } { \ln ( n ^ 2 ) } = \frac { 1 } { 2 \ln n } \) .
+. _Jaynesian MaxEnt Prime Density:_ Under local prime density \( 1 / ( 2 \ln n ) \) across \( \mathcal { I } _ { n } \) , the expected prime count is \( \mathbb { E } _ { \text { MaxEnt } } [ K _ { n } ] = n / \ln n \) .
 
-. _Expected Discrete Prime Count:_ The expected count of primes on grid \( \mathcal { G } _ N \) is \( K _ n = 2n \cdot P ( p \in \mathcal { I } _ n ) = \frac { n } { \ln n } \) .
-
-. _Strict Positivity:_ Main Scale Projection yields \( ( \downarrow ) K _ n = ( \downarrow ) \left ( \frac { n } { \ln n } \right ) \ge 1 \) for all steps \( n \ge 1 \) (for \( n = 1 \) , \( \mathcal { I } _ 1 \) contains 2 or 3; for \( n \ge 2 \) , \( n / \ln n > 1 \) ; large composite gaps spanning an entire square interval carry probability \( 0 \) , _FALSE_ , and are excluded with probability \( 1 \) , truth value \( 1 \) , under prime-basis equipartition).
-
-. _Tautological Conclusion:_ At least one Iris prime exists between any consecutive squares \( n ^ 2 \) and \( ( n + 1 ) ^ 2 \) . \( \square \)
+. _Expectation vs. Deterministic Guarantee:_ A diverging expectation provides strong Jaynesian inductive support (Conclusion Pending New Information) without deductively excluding a zero realization; Bertrand’s postulate provides the proven deterministic guarantee over \( ( n , 2 n ) \) . \( \square \)
 ====
 
 === Non-Existence of Odd Perfect Numbers in CGA
@@ -747,10 +747,10 @@ This index lists all formal Postulates, Theorems, and Definitions established ac
 * xref:ref-th-montgomery-domain-division-elimination-theorem[_Theorem: Montgomery Domain Division Elimination Theorem_]  -- Chapter: _Theorems of Number Theory_ | Section: _Montgomery Domain Division Elimination Theorem_
 * xref:ref-th-goldbach-partition-tautology-in-cga[_Theorem: Goldbach Partition Tautology in CGA_]  -- Chapter: _Theorems of Number Theory_ | Section: _Goldbach Partition Tautology in CGA_
 * xref:ref-th-strict-critical-line-zero-spectrum-of[_Theorem: Strict Critical Line Zero Spectrum of the Iris Zeta Operator_]  -- Chapter: _Theorems of Number Theory_ | Section: _Strict Critical Line Zero Spectrum of the Iris Zeta Operator_
-* xref:ref-th-infinitude-of-discrete-twin-prime-pairs[_Theorem: Infinitude of Discrete Twin Prime Pairs_]  -- Chapter: _Theorems of Number Theory_ | Section: _Infinitude of Discrete Twin Prime Pairs_
+* xref:ref-th-infinitude-of-discrete-twin-prime-pairs[_Theorem: Unbounded MaxEnt Twin Prime Expectation on Measurement Grids_]  -- Chapter: _Theorems of Number Theory_ | Section: _Unbounded MaxEnt Twin Prime Expectation on Measurement Grids_
 * xref:ref-th-universal-collatz-orbit-convergence-to-origin[_Theorem: Universal Collatz Orbit Convergence to Origin State 1_]  -- Chapter: _Theorems of Number Theory_ | Section: _Universal Collatz Orbit Convergence to Origin State 1_
-* xref:ref-th-non-existence-of-integer-solutions-to[_Theorem: Non-Existence of Integer Solutions to Fermat's Equation for n > 2_]  -- Chapter: _Theorems of Number Theory_ | Section: _Non-Existence of Integer Solutions to Fermat's Equation for n > 2_
-* xref:ref-th-existence-of-iris-primes-between-consecutive[_Theorem: Existence of Iris Primes Between Consecutive Squares_]  -- Chapter: _Theorems of Number Theory_ | Section: _Existence of Iris Primes Between Consecutive Squares_
+* xref:ref-th-non-existence-of-integer-solutions-to[_Theorem: Fermat’s Equation for n = 2 (CGA Norm) and n = 4 (Finite Descent)_]  -- Chapter: _Theorems of Number Theory_ | Section: _Fermat’s Equation for n = 2 (CGA Norm) and n = 4 (Finite Descent)_
+* xref:ref-th-existence-of-iris-primes-between-consecutive[_Theorem: Jaynesian MaxEnt Expected Prime Count Between Consecutive Squares_]  -- Chapter: _Theorems of Number Theory_ | Section: _Jaynesian MaxEnt Expected Prime Count Between Consecutive Squares_
 * xref:ref-th-non-existence-of-odd-perfect-numbers[_Theorem: Non-Existence of Odd Perfect Numbers in CGA_]  -- Chapter: _Theorems of Number Theory_ | Section: _Non-Existence of Odd Perfect Numbers in CGA_
 * xref:ref-th-infinitude-of-arbitrary-even-prime-gaps[_Theorem: Infinitude of Arbitrary Even Prime Gaps_]  -- Chapter: _Theorems of Number Theory_ | Section: _Infinitude of Arbitrary Even Prime Gaps_
 * xref:ref-th-infinitude-of-discrete-mersenne-primes[_Theorem: Infinitude of Discrete Mersenne Primes_]  -- Chapter: _Theorems of Number Theory_ | Section: _Infinitude of Discrete Mersenne Primes_

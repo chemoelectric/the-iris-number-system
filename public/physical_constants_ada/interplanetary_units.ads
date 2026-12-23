@@ -22,13 +22,13 @@ package interplanetary_units is
    c_second_cycles : constant := 6_579_683_920_501_762;
    c_speed_si      : constant := 299_792_458;
 
-   -- 5a. ip-natural base time: hydrogen chronon tau_h = 1 / (2 * c * r_inf)
+   -- 5a. ip-natural base time: hydrogen chronon tau_h = 1/(2*c*r_inf)
    function natural_time_tau_h return real_type
    with
       post => natural_time_tau_h'result > 1.519e-16 and
               natural_time_tau_h'result < 1.520e-16;
 
-   -- 5b. ip-natural base length: hydrogen metron lambda_h = 1 / (2 * r_inf)
+   -- 5b. ip-natural base length: hydrogen metron lambda_h = 1/(2*r_inf)
    function natural_length_lambda_h return real_type
    with
       post => natural_length_lambda_h'result > 4.556e-8 and

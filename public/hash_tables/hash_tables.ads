@@ -82,11 +82,11 @@ private
    type bucket_array_access is access bucket_array;
 
    type map is limited record
-      buckets          : bucket_array_access := null;
-      element_count    : natural             := 0;
-      min_capacity     : positive            := default_initial_capacity;
-      expand_pct       : positive            := expand_threshold_percent;
-      shrink_pct       : natural             := shrink_threshold_percent;
+      buckets       : bucket_array_access := null;
+      element_count : natural             := 0;
+      min_capacity  : positive            := default_initial_capacity;
+      expand_pct    : positive            := expand_threshold_percent;
+      shrink_pct    : natural             := shrink_threshold_percent;
    end record;
 
    use type node_access;

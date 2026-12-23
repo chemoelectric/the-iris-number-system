@@ -14,9 +14,10 @@ procedure discrete_fractal_engine is
       b : real; -- bivector component (y * e_12)
    end record;
 
-   -- cl(2,0) multivector squaring: (x + y e_12)^2 = (x^2 - y^2) + (2xy) e_12
+   -- cl(2,0) squaring: (x + y e_12)^2 = (x^2 - y^2) + (2xy) e_12
    function square (in_z : in cl20_even) return cl20_even
-   with inline, post => square'result.s = in_z.s * in_z.s - in_z.b * in_z.b
+   with inline,
+        post => square'result.s = in_z.s * in_z.s - in_z.b * in_z.b
    is
       res : cl20_even;
    begin
@@ -26,7 +27,8 @@ procedure discrete_fractal_engine is
    end square;
 
    -- multivector addition
-   function add (in_a : in cl20_even; in_b : in cl20_even) return cl20_even
+   function add
+     (in_a : in cl20_even; in_b : in cl20_even) return cl20_even
    with inline
    is
       res : cl20_even;
@@ -50,7 +52,8 @@ procedure discrete_fractal_engine is
       in_bulb : boolean;
    begin
       in_card := (q * (q + x_off) <= 0.25 * in_c.b * in_c.b);
-      in_bulb := ((in_c.s + 1.0) * (in_c.s + 1.0) + in_c.b * in_c.b <= 0.0625);
+      in_bulb :=
+        ((in_c.s + 1.0) * (in_c.s + 1.0) + in_c.b * in_c.b <= 0.0625);
       return in_card or in_bulb;
    end in_main_cardioid;
 
@@ -92,9 +95,12 @@ procedure discrete_fractal_engine is
    dy     : constant real := (y_max - y_min) / real (height - 1);
 
 begin
-   ada.text_io.put_line ("================================================");
-   ada.text_io.put_line (" discrete cl(2,0) mandelbrot vernier rasterizer ");
-   ada.text_io.put_line ("================================================");
+   ada.text_io.put_line
+     ("================================================");
+   ada.text_io.put_line
+     (" discrete cl(2,0) mandelbrot vernier rasterizer ");
+   ada.text_io.put_line
+     ("================================================");
    row := 0;
    while row < height loop
       c_pt.b := y_max - real (row) * dy;

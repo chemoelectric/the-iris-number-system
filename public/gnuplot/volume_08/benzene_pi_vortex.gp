@@ -1,5 +1,5 @@
 # Gnuplot script: 3D High-Detail Close-Up Wireframe of Benzene (C6H6) Pi-Electron Vortex Sheets
-# Depicts the instantaneous electromagnetic architecture on G_N:
+# Depicts a finite-epoch snapshot of the electromagnetic architecture on G_N:
 # - Hexagonal Carbon-Carbon sigma bonding framework
 # - Upper and Lower Delocalized Pi-Electron Toroidal Current Vortex Sheets
 # - Six peripheral Carbon-Hydrogen sigma bond spines
@@ -51,7 +51,7 @@ x_pi_dn(u, v) = (r_pi_maj + r_pi_min * cos(v)) * cos(u)
 y_pi_dn(u, v) = (r_pi_maj + r_pi_min * cos(v)) * sin(u)
 z_pi_dn(u, v) = -z_pi + r_pi_min * sin(v)
 
-# 3. Hexagonal Carbon Frame Tube (Continuous parametric toroid framing the 6 vertices)
+# 3. Hexagonal Carbon Frame Tube (Piecewise-connected parametric toroid framing the 6 vertices)
 r_sig = 0.22
 # Modulation creating hexagonal corners
 r_hex(u) = R_C * (cos(pi/6.0) / cos(u - (2.0*pi/6.0)*floor((6.0*u + pi)/(2.0*pi))))

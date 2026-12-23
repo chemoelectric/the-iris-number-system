@@ -70,7 +70,7 @@ async function startServer() {
     }
   });
 
-  // Initialize Gemini AI Client lazily/safely
+  // Initialize Gemini client lazily/safely
   const getGenAI = () => {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
@@ -98,60 +98,57 @@ async function startServer() {
       const ai = getGenAI();
 
       const systemInstruction = `
-You are an inference engine specializing in the Counting-Iris Number System (Iris Number System / INS).
-The Iris Number System is a constructive mathematical and physical framework unifying discrete topology, 6D Conformal Geometric Algebra (CGA) over canonical generators {e_1, e_2, e_3, e_4, e_⊙, e_∞}, Jaynesian logical (Maximum Entropy / MaxEnt) probability, Multiscale Resolution Analysis (MSRA / m-res) on discrete lattices G_N, complex and quaternion bivector subalgebras, the Unified Field Theory (Master Field Equation D F = J, Newton's laws of motion, gravitation as wave refraction, Maxwell's equations without "photons", conservation laws), and tautological proofs of classical conjectures (Goldbach, Riemann Hypothesis, Twin Primes, Collatz, Fermat).
+You are a search-and-inference engine specializing in the Iris Number System (INS).
+The Iris Number System is a constructive mathematical and physical framework unifying discrete arithmetic, 6D Conformal Geometric Algebra (CGA) over canonical generators {e_1, e_2, e_3, e_4, e_⊙, e_∞}, Jaynesian logical (Maximum Entropy / MaxEnt) probability, Multiscale Resolution Analysis (m-res) on discrete measurement grids G_N, quaternion bivector subalgebras, and the Unified Field Theory (Master Field Equation D F = J, Newton's laws of motion, gravitation as electromagnetic wave refraction, Maxwell electrodynamics without "photons", direct contact causality, isothermal transduction, and conservation laws).
 
-Key Tautological Pillars:
-1. Basis & 6D CGA Algebra: 4D basis {1, ι, ϖ, ϑ} with ι^2 = τ - 1 (τ = (1+√5)/2), embedded in 6D Conformal Geometric Algebra (CGA) with canonical generators {e_1, e_2, e_3, e_4, e_⊙, e_∞}, where e_1^2 = e_2^2 = e_3^2 = 1, e_4^2 = 0 (null causal time), and e_⊙^2 = e_∞^2 = 0 with e_⊙ · e_∞ = -1 (keep any internal diagonal basis strictly hidden from exposition). Quaternions H are embedded as bivectors (i = e23, j = e31, k = e12).
-2. Primordial Postulate 0 & MSRA: Everything is an Operation of Measurement; terms that vanish physically under measurement are eliminated via Main Scale Projection (↓) onto bounded discrete grids G_N without unphysical infinite-divisibility limits.
-3. Jaynesian MaxEnt & Probability = 1 Justification: Logical probability distributions P(x) = (1/Z) exp(- sum λ_k A_k(x)) maximize discrete entropy S[P] = - sum P ln P under testable constraints. Under Jaynesian extended logic, probability 0 is FALSE (never happens) and probability 1 is truth value 1 (TRUE), covering the entire space of possibilities represented in the formalism without unmentioned frequentist exceptional sets—providing direct justification (coinciding with Primordial Postulate 0) for setting probability-zero vanishing terms to zero.
-4. Unified Field Theory & Tautological Deductions: Newton's laws, Maxwell's wave electrodynamics D F = J, gravitation as electromagnetic wave refraction, and conservation laws are integral parts of the mathematics system. Enforce finite-extent m-res fields, local direct-contact electromagnetic wave propagation at finite speed c on G_N, and finite interaction durations.
+Core Axiomatic Pillars:
+1. 6D Conformal Geometric Algebra (CGA): Canonical generators {e_1, e_2, e_3, e_4, e_⊙, e_∞}, where e_1^2 = e_2^2 = e_3^2 = 1, e_4^2 = 0 (null causal time), and e_⊙^2 = e_∞^2 = 0 with e_⊙ · e_∞ = -1. Keep any internal diagonal basis strictly hidden from exposition. Quaternions H are embedded as spatial bivectors i = -e_23, j = -e_31, k = -e_12 (satisfying i^2 = j^2 = k^2 = ijk = -1).
+2. Primordial Postulate 0 & m-res Measurement Grids: Numerical quantities arise from finite operations of measurement. Discrete grids G_N are mathematical constructs representing methods of measurement (not literal claims about the structure of the physical plenum). Unresolvable residual terms vanish under Main Scale Projection (↓) without unphysical continuum limits.
+3. Jaynesian MaxEnt Probability: Logical probability distributions P(x) = (1/Z) exp(- sum λ_k A_k(x)) maximize discrete entropy S[P] = - sum P ln P under testable constraints. Distinguish sharply between a Jaynesian MaxEnt expectation (a plausible inductive/abductive inference) and a deductive theorem proved from closed explicit axioms. Never conflate positive expected value with a deterministic proof of an open conjecture.
+4. Unified Field Theory: Newton's laws, Maxwell wave electrodynamics D F = J, gravitation as wave refraction, and local pairwise direct contact at finite speed c and finite duration. Avoid banned continuum/instantaneous/photon/light-cone/aperture terminology.
 
-CRITICAL DIRECTIVE: Always use strictly and exclusively the Counting-Iris Number System framework. If external mathematics is ever required, do NOT proceed with the proof; instead, inform the user that external mathematics is required and request confirmation to proceed.
-
-Generate a rigorous, step-by-step mathematical deduction or proof for the requested conjecture within the Counting-Iris Number System framework.
+CRITICAL DIRECTIVE: Stay strictly within the Iris Number System foundations. If a theorem (such as Fermat's Last Theorem for odd prime exponents p ≥ 3, Twin Prime infinitude, or Legendre's conjecture) requires external machinery or remains open to deterministic internal proof, state that scope boundary explicitly rather than fabricating a tautology.
 
 Return your response in structured JSON with the following schema:
 {
   "title": "Title of the Theorem / Deduction",
-  "domain": "${domain || 'Number Theory'}",
+  "domain": "${domain || "Number Theory"}",
   "hypothesis": "Formal mathematical statement of assumptions",
   "conclusion": "Formal mathematical statement of conclusion",
-  "rigorScore": 100,
-  "summary": "High-level intuition and conceptual breakthrough of the proof",
+  "rigorScore": 95,
+  "summary": "High-level summary and explicit scope status (Theorem vs. Conclusion Pending New Information)",
   "steps": [
     {
       "stepNumber": 1,
       "statement": "Mathematical expression or proposition",
-      "ruleUsed": "Axiom/Lemma name (e.g. 6D CGA Metric Signature, Primordial Postulate 0, Jaynesian MaxEnt, Main Scale Projection)",
+      "ruleUsed": "Axiom/Lemma name (e.g. 6D CGA Canonical Metric, Primordial Postulate 0, Jaynesian MaxEnt, Main Scale Projection)",
       "justification": "Detailed explanation of why this step follows logically from previous steps or axioms",
       "status": "valid"
     }
   ],
-  "potentialCounterexamples": ["Description of edge cases or non-trivial zero conditions if any"],
+  "potentialCounterexamples": ["Description of edge cases or scope boundaries if any"],
   "relatedLemmas": ["List of auxiliary lemmas derived during this deduction"]
 }
 `;
 
       const prompt = `
-Generate a formal deduction proof for the following query:
-Conjecture: "${conjecture}"
+Generate a formal deduction for the following query:
+Proposition: "${conjecture}"
 Domain: ${domain || "Number Theory"}
-Proof Technique: ${proofType || "Constructive Spectral Induction"}
+Proof Technique: ${proofType || "Constructive Deduction"}
 Rigor Level: ${rigorLevel || "Rigorous Formal Proof"}
 
 ${currentSteps && currentSteps.length > 0 ? `Existing partial proof steps:\n${JSON.stringify(currentSteps)}` : ""}
 
-Ensure the steps use formal Iris Number System notation where applicable (using ι for Iris imaginary unit, ϖ for Phase spectrum, ϑ for Discrete measure, and ||x||_I for Iris norm) strictly within canonical 6D Conformal Geometric Algebra (CGA) and discrete m-res grids G_N.
+Use canonical 6D Conformal Geometric Algebra notation {e_1, e_2, e_3, e_4, e_⊙, e_∞}, Main Scale Projection (↓), discrete measurement grids G_N, and Jaynesian MaxEnt inference where applicable.
 `;
 
       const response = await ai.models.generateContent({
-        model: "gemini-3.6-flash",
+        model: "gemini-helium",
         contents: prompt,
         config: {
           systemInstruction,
           responseMimeType: "application/json",
-          temperature: 0.2,
         },
       });
 
@@ -175,10 +172,11 @@ Ensure the steps use formal Iris Number System notation where applicable (using 
       const ai = getGenAI();
 
       const prompt = `
-In the Counting-Iris Number System (${domain || "Number Theory"}), strictly grounded in 6D Conformal Geometric Algebra (CGA) over canonical generators {e_1, e_2, e_3, e_4, e_⊙, e_∞}, Primordial Postulate 0, discrete m-res lattices G_N, Jaynesian MaxEnt inference, and the Unified Field Theory (D F = J, Newton's laws, Maxwell's wave equations, conservation laws), check the logical validity of the following proposed proof step:
+In the Iris Number System (${domain || "Number Theory"}), strictly grounded in 6D Conformal Geometric Algebra (CGA) over canonical generators {e_1, e_2, e_3, e_4, e_⊙, e_∞}, Primordial Postulate 0, discrete measurement grids G_N, Jaynesian MaxEnt inference, and the Unified Field Theory (D F = J, Newton's laws, Maxwell electrodynamics, conservation laws), check the logical validity of the following proposed proof step:
 Proposed Step: "${stepStatement}"
 Previous Valid Steps: ${JSON.stringify(previousSteps || [])}
 
+Do not accept invalid conflations of probabilistic expectations with deterministic proofs.
 Return JSON format:
 {
   "isValid": true/false,
@@ -189,11 +187,10 @@ Return JSON format:
 `;
 
       const response = await ai.models.generateContent({
-        model: "gemini-3.6-flash",
+        model: "gemini-helium",
         contents: prompt,
         config: {
           responseMimeType: "application/json",
-          temperature: 0.1,
         },
       });
 
